@@ -49,6 +49,7 @@ const de: Messages = {
 	'settings.api_keys.info_name': 'API-Keys',
 	'settings.api_keys.info_desc': 'Keys liegen im Schlüsselbund von Obsidian auf diesem Gerät, nicht im Vault. Je Anbieter einen Eintrag wählen oder anlegen: beliebiger Name wie mistral-api-key, als Wert der Key des Anbieters. Auf weiteren Geräten den Key unter demselben Namen anlegen.',
 	'settings.mistral.name': 'Mistral (Voxtral Mini)',
+	'settings.mistral.hint': 'Erfordert einen aktiven Plan in der Mistral-Console, z. B. Pay-as-you-go; Guthaben allein reicht nicht.',
 	'settings.groq.name': 'Groq (Whisper large v3 turbo)',
 	'settings.api_key.desc_optional': 'Nur, wenn der Endpunkt einen braucht.',
 	'settings.custom.heading': 'Eigener Endpunkt',

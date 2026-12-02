@@ -46,6 +46,9 @@ Engine implementiert `TranscriptionEngine` (`src/transcription/engine.ts`) und k
   (ersetzen oder anhängen), Größenprüfung vor dem Upload. `menu_tooltips.ts` gelöscht.
 - Einstellungen: eine gemeinsame Erklärung zu API-Keys, je Anbieter Link „Key erstellen“.
 - Mistral nimmt m4a an (Desktop-Test).
+- Mistral-API braucht einen aktiven Plan (Pay-as-you-go), Guthaben allein ergibt „you need a
+  subscription to use this key“. Hinweis dazu in den Einstellungen beim Mistral-Key, Link „Key erstellen“ in eigener
+  Zeile – getestet (Desktop).
 
 ## Notizen zur Sitzung 2026-12-02
 

@@ -59,6 +59,7 @@ export class SettingsTab extends PluginSettingTab {
 						'mistralSecret',
 						t('settings.mistral.name'),
 						PROVIDER_PRESETS.mistral.key_page,
+						t('settings.mistral.hint'),
 					),
 					this.key_item(
 						'groqSecret',
@@ -75,10 +76,16 @@ export class SettingsTab extends PluginSettingTab {
 		];
 	}
 
-	/** API key field of a built-in provider with a link to the provider's key page. */
-	private key_item(key: SecretKey, name: string, key_page: string): SettingDefinition {
+	/** API key field of a built-in provider with an optional hint and a link to its key page. */
+	private key_item(
+		key: SecretKey,
+		name: string,
+		key_page: string,
+		hint?: string,
+	): SettingDefinition {
 		const desc = createFragment((frag) => {
-			frag.createEl('a', { href: key_page, text: t('settings.api_key.create_link') });
+			if (hint) frag.createDiv({ text: hint });
+			frag.createDiv().createEl('a', { href: key_page, text: t('settings.api_key.create_link') });
 		});
 		return { name, desc, control: { type: 'secret', key } };
 	}

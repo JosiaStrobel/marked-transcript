@@ -47,6 +47,7 @@ const en = {
 	'settings.api_keys.info_name': 'API keys',
 	'settings.api_keys.info_desc': 'Keys are stored in Obsidian\'s keychain on this device, not in the vault. For each provider, pick or add an entry: any name such as mistral-api-key, the key from the provider as value. On other devices, add the key under the same name.',
 	'settings.mistral.name': 'Mistral (Voxtral Mini)',
+	'settings.mistral.hint': 'Requires an active plan in the Mistral console, e.g. pay-as-you-go; credit alone is not enough.',
 	'settings.groq.name': 'Groq (Whisper large v3 turbo)',
 	'settings.api_key.desc_optional': 'Only if the endpoint needs one.',
 	'settings.custom.heading': 'Custom endpoint',
