@@ -1,0 +1,9 @@
+{
+	"id": "voice-notes",
+	"name": "Voice Notes",
+	"version": "0.1.0",
+	"minAppVersion": "1.13.0",
+	"description": "Record voice notes, review the transcript, transcribe offline (Whisper) or online (Mistral Voxtral).",
+	"author": "Josias Strobel",
+	"isDesktopOnly": false
+}

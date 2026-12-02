@@ -1,0 +1,33 @@
+/* Plugin styles; use Obsidian CSS variables only. */
+
+.voice-notes-hidden {
+	display: none;
+}
+
+.voice-notes-status {
+	color: var(--text-error);
+}
+
+.side-dock-ribbon-action.voice-notes-recording {
+	color: var(--text-error);
+}
+
+.voice-notes-review-text {
+	width: 100%;
+	min-height: 8em;
+	resize: vertical;
+}
+
+/* Text input: show the window at the top on mobile so the keyboard has room. */
+.is-mobile .modal-container.voice-notes-top-modal {
+	align-items: flex-start;
+}
+
+.is-mobile .modal-container.voice-notes-top-modal .modal {
+	margin-top: calc(var(--safe-area-inset-top) + var(--size-4-4));
+}
+
+/* Trash button on the left, away from the insert buttons. */
+.voice-notes-review-buttons .voice-notes-discard {
+	margin-inline-end: auto;
+}

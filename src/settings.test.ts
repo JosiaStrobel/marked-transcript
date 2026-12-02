@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_SETTINGS, parse_settings } from './settings';
+
+describe('parse_settings', () => {
+	it('returns defaults for missing data', () => {
+		expect(parse_settings(null)).toEqual(DEFAULT_SETTINGS);
+	});
+
+	it('keeps valid values and drops invalid ones', () => {
+		expect(parse_settings({ saveAudio: false }).saveAudio).toBe(false);
+		expect(parse_settings({ saveAudio: 'no' }).saveAudio).toBe(true);
+		expect(parse_settings({ linkAudio: false }).linkAudio).toBe(false);
+	});
+
+	it('cleans the audio folder', () => {
+		expect(parse_settings({ audioFolder: ' /Audio/Notes/ ' }).audioFolder).toBe('Audio/Notes');
+		expect(parse_settings({ audioFolder: '/' }).audioFolder).toBe('Voice Notes');
+		expect(parse_settings({ audioFolder: 3 }).audioFolder).toBe('Voice Notes');
+	});
+});
