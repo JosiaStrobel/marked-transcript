@@ -30,6 +30,10 @@ export class OnlineEngine implements TranscriptionEngine {
 	/** Upload the recording and return the transcript. */
 	async transcribe(audio: Blob, opts: TranscribeOptions): Promise<string> {
 		const headers = this.auth_headers();
+		const { max_bytes } = this.endpoint;
+		if (max_bytes !== null && audio.size > max_bytes) {
+			throw new TranscriptionError('too-large', `${audio.size} bytes > ${max_bytes} bytes`);
+		}
 		throw_if_aborted(opts.signal);
 		opts.on_progress?.({ phase: 'uploading' });
 		const { body, content_type } = build_multipart(

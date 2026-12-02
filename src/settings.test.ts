@@ -24,11 +24,6 @@ describe('parse_settings', () => {
 		expect(parse_settings({ language: 'german' }).language).toBe('de');
 	});
 
-	it('accepts only known providers', () => {
-		expect(parse_settings({ onlineProvider: 'groq' }).onlineProvider).toBe('groq');
-		expect(parse_settings({ onlineProvider: 'openai' }).onlineProvider).toBe('mistral');
-	});
-
 	it('keeps only http(s) URLs for the custom endpoint', () => {
 		const url = 'http://localhost:8080/v1/audio/transcriptions';
 		expect(parse_settings({ customUrl: ` ${url} ` }).customUrl).toBe(url);

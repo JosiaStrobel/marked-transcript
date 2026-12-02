@@ -1,7 +1,7 @@
 /** Current version of the stored settings format. */
 export const SETTINGS_SCHEMA_VERSION = 1;
 
-/** Online transcription providers selectable in the settings. */
+/** Online transcription providers; each configured one gets a button in the review window. */
 export const ONLINE_PROVIDERS = ['mistral', 'groq', 'custom'] as const;
 export type OnlineProvider = (typeof ONLINE_PROVIDERS)[number];
 
@@ -16,8 +16,6 @@ export interface PluginSettings {
 	linkAudio: boolean;
 	/** Spoken language as ISO 639-1 code; empty lets the provider detect it. */
 	language: string;
-	/** Provider used by the "online" button. */
-	onlineProvider: OnlineProvider;
 	/** Names of the API key secrets in Obsidian's SecretStorage (never the key itself). */
 	mistralSecret: string;
 	groqSecret: string;
@@ -26,6 +24,8 @@ export interface PluginSettings {
 	customUrl: string;
 	/** Model name sent to the custom endpoint. */
 	customModel: string;
+	/** Button label of the custom endpoint; empty uses the default label. */
+	customName: string;
 }
 
 /** Defaults for missing or invalid settings. */
@@ -35,12 +35,12 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	saveAudio: true,
 	linkAudio: true,
 	language: 'de',
-	onlineProvider: 'mistral',
 	mistralSecret: '',
 	groqSecret: '',
 	customSecret: '',
 	customUrl: '',
 	customModel: '',
+	customName: '',
 };
 
 /** True for plain objects. */
@@ -78,11 +78,6 @@ export function is_valid_url(value: string): boolean {
 	}
 }
 
-/** True if the value names a known online provider. */
-function is_provider(value: unknown): value is OnlineProvider {
-	return ONLINE_PROVIDERS.includes(value as OnlineProvider);
-}
-
 /** Validate raw stored data, migrate old schema versions and fill in defaults. */
 export function parse_settings(raw: unknown): PluginSettings {
 	const settings: PluginSettings = { ...DEFAULT_SETTINGS };
@@ -92,12 +87,12 @@ export function parse_settings(raw: unknown): PluginSettings {
 	if (typeof raw.saveAudio === 'boolean') settings.saveAudio = raw.saveAudio;
 	if (typeof raw.linkAudio === 'boolean') settings.linkAudio = raw.linkAudio;
 	settings.language = clean_language(raw.language) ?? settings.language;
-	if (is_provider(raw.onlineProvider)) settings.onlineProvider = raw.onlineProvider;
 	settings.mistralSecret = trimmed(raw.mistralSecret) ?? settings.mistralSecret;
 	settings.groqSecret = trimmed(raw.groqSecret) ?? settings.groqSecret;
 	settings.customSecret = trimmed(raw.customSecret) ?? settings.customSecret;
 	const url = trimmed(raw.customUrl);
 	if (url !== null && is_valid_url(url)) settings.customUrl = url;
 	settings.customModel = trimmed(raw.customModel) ?? settings.customModel;
+	settings.customName = trimmed(raw.customName) ?? settings.customName;
 	return settings;
 }

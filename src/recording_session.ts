@@ -3,7 +3,10 @@ import { t } from './i18n';
 import { audio_embed, capture_target, insert_text, type InsertTarget } from './insert_target';
 import type MainPlugin from './main';
 import { Recorder, type RecordingResult } from './recorder';
+import { OnlineEngine } from './transcription/online_engine';
+import { configured_endpoints, type OnlineEndpoint } from './transcription/providers';
 import { ReviewModal } from './views/review_modal';
+import type { EngineChoice } from './views/transcribe_bar';
 import {
 	audio_base_name,
 	available_path,
@@ -71,7 +74,7 @@ export class RecordingSession {
 				return;
 			}
 			const audio = await this.save_audio(result);
-			this.open_review(audio, this.target);
+			this.open_review(audio, result.blob, this.target);
 		} finally {
 			this.stopping = false;
 			this.hide_indicator();
@@ -122,10 +125,13 @@ export class RecordingSession {
 	}
 
 	/** Open the review window for a finished recording. */
-	private open_review(audio: TFile | null, target: InsertTarget | null): void {
+	private open_review(audio: TFile | null, recording: Blob, target: InsertTarget | null): void {
 		const { app, settings } = this.plugin;
 		new ReviewModal(app, {
 			audio,
+			recording,
+			engines: this.engine_choices(),
+			language: settings.language,
 			save_audio: settings.saveAudio,
 			link_audio: settings.linkAudio,
 			on_insert: async (text, link, new_note) => {
@@ -140,6 +146,21 @@ export class RecordingSession {
 				if (drop && audio) void this.trash(audio);
 			},
 		}).open();
+	}
+
+	/** One engine button per set-up online provider, in fixed order. */
+	private engine_choices(): EngineChoice[] {
+		const { app, settings } = this.plugin;
+		const has_secret = (name: string) => app.secretStorage.getSecret(name) !== null;
+		const label = (endpoint: OnlineEndpoint): string => {
+			if (endpoint.provider === 'mistral') return 'Mistral';
+			if (endpoint.provider === 'groq') return 'Groq';
+			return settings.customName || t('review.engine_custom');
+		};
+		return configured_endpoints(settings, has_secret).map((endpoint) => ({
+			label: label(endpoint),
+			engine: new OnlineEngine(app, endpoint),
+		}));
 	}
 
 	/** Move an unwanted recording to the trash (respects Obsidian's "Deleted files" setting). */

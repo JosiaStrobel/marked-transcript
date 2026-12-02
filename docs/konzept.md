@@ -12,7 +12,7 @@ offline mit Whisper `small` (langsam, ohne Internet) oder online mit Mistral Vox
 
 1. **Aufnehmen**: Ribbon-Icon oder Befehl startet, erneut stoppt. Statusleiste zeigt Timer.
 2. **Fenster nach der Aufnahme** (Modal, auf Mobile oben):
-   - Knöpfe **Offline** / **Online**; während der Transkription Fortschritt und Abbrechen.
+   - Knöpfe **Offline** und je Online-Anbieter einer; während der Transkription Fortschritt und Abbrechen.
    - Danach im selben Fenster:
      - editierbares Textfeld mit dem Transkript
      - Schalter **Audio speichern**
@@ -63,7 +63,17 @@ interface TranscriptionEngine {
   und kein Einfügen am Cursor. Daher eigenes Plugin; übernommen werden Online-Transkription und
   ggf. Pause/Fortsetzen (`audioRecord.ts`). UI dort in React, passt nicht zum Preset.
 - **Online-Anbieter offen** (2026-12-02): Mistral Voxtral Mini und Groq Whisper large-v3-turbo
-  werden beide unterstützt; Auswahl in den Einstellungen.
+  werden beide unterstützt.
+- **Anbieter erst im Fenster wählen** (2026-12-02, ersetzt Auswahl in den Einstellungen): Im Fenster
+  nach der Aufnahme ein Knopf je eingerichtetem Anbieter (`Mistral`, `Groq`, eigener Endpunkt mit
+  frei wählbarem Namen; später `Offline`) in einer eigenen Zeile über dem Textfeld. Eingerichtet =
+  Key in `SecretStorage` vorhanden bzw. URL und Modell gesetzt. Kein Standard-Anbieter.
+- **Text bei erneuter Transkription** (2026-12-02): ist das Textfeld leer oder unverändert seit der
+  letzten Transkription, wird ersetzt; hat der Nutzer etwas geschrieben oder geändert, wird das neue
+  Transkript mit Leerzeile angehängt (nichts geht verloren).
+- **Größengrenzen** (2026-12-02, Doku-Stand): Groq Free Tier 25 MiB, Mistral 500 MB bzw. 60 min.
+  Vor dem Upload prüfen, zu große Dateien gar nicht senden. Aufteilen in Stücke vorerst nicht
+  (25 MiB ≈ über 1 h Sprache bei Opus/AAC mit niedriger Bitrate).
 - **Netzwerk** (Ausnahme von der Preset-Regel „Offline“): nur bei Klick auf **Online** und für den
   einmaligen Modell-Download. Keine automatischen Online-Aufrufe.
 - **API-Key in Obsidians `SecretStorage`** (2026-12-02, ersetzt `saveLocalStorage`): Einstellung
@@ -98,9 +108,8 @@ interface TranscriptionEngine {
 | Audio-Ordner | `Voice Notes` |
 | Audio speichern (Vorgabe im Fenster) | an |
 | Audio verlinken (Vorgabe im Fenster) | an |
-| Online-Anbieter | Mistral |
 | API-Key je Anbieter (Name des Secrets in `SecretStorage`) | leer |
-| URL und Modell (nur eigener Endpunkt) | leer |
+| URL, Modell und Name (nur eigener Endpunkt) | leer |
 | Offline-Modell | `small` (Desktop) |
 
 ## Teilschritte
@@ -108,9 +117,9 @@ interface TranscriptionEngine {
 1. Aufnahme (Start/Stop, Statusleiste), Audio speichern, Fenster mit manuellem Text, Einfügen und
    Verlinken. Noch ohne Transkription.
 2. Online-Engine (Mistral, Groq, eigener Endpunkt).
-   - 2a: Einstellungen (Anbieter, Secrets, eigener Endpunkt, Sprache), Schnittstelle
+   - 2a: Einstellungen (Secrets, eigener Endpunkt, Sprache), Schnittstelle
      `TranscriptionEngine`, OpenAI-kompatible Engine über `requestUrl`.
-   - 2b: Knopf **Online** im Fenster mit Fortschritt und Abbrechen; Größengrenzen prüfen.
+   - 2b: Knöpfe je Anbieter im Fenster mit Fortschritt und Abbrechen; Größengrenzen prüfen.
 3. Offline-Engine Whisper (neue Abhängigkeit `@huggingface/transformers`, vorher bestätigen).
 4. Ersetzungsliste für Namen und Fachbegriffe (`clean.ts` aus voice-scribe). Beim Korrigieren im
    Fenster korrigierte Wörter direkt in die Ersetzungs- bzw. Eigennamenliste übernehmen können
@@ -120,8 +129,9 @@ interface TranscriptionEngine {
 
 ## Offen
 
-- Größengrenzen für Uploads bei Mistral und Groq (Free Tier) prüfen; ab welcher Länge aufteilen?
+- keine
 
 ## Geklärt
 
+- Mistral nimmt m4a an (Desktop-Test 2026-12-02), obwohl die Doku es nicht nennt.
 - WebM/Opus geht direkt an Voxtral, keine Umwandlung nach WAV nötig (so macht es Scribe).

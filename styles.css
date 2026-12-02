@@ -31,3 +31,28 @@
 .voice-notes-review-buttons .voice-notes-discard {
 	margin-inline-end: auto;
 }
+
+/* Engine buttons above the text field; wraps on narrow screens. */
+.voice-notes-transcribe-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-2);
+	margin-bottom: var(--size-4-2);
+}
+
+.voice-notes-transcribe-status {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	margin-bottom: var(--size-4-2);
+	color: var(--text-muted);
+}
+
+.voice-notes-transcribe-status.voice-notes-hidden {
+	display: none;
+}
+
+.voice-notes-hint {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}

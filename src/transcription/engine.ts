@@ -25,8 +25,8 @@ export interface TranscriptionEngine {
 /** Error kinds the review window maps to user messages. */
 export type TranscriptionErrorKind =
 	| 'aborted'
-	| 'not-configured'
 	| 'missing-key'
+	| 'too-large'
 	| 'network'
 	| 'http'
 	| 'bad-response';

@@ -7,10 +7,12 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Plugin aus Preset angelegt (2026-12-02)
 - [x] Konzept in `docs/konzept.md` festgelegt (2026-12-02)
 - [x] Teilschritt 1: Aufnahme, Fenster, Einfügen und Verlinken (ohne Transkription) – getestet 2026-12-02
-- [ ] Teilschritt 2: Online-Engine (Mistral, Groq, eigener Endpunkt)
+- [x] Teilschritt 2: Online-Engine (Mistral, Groq, eigener Endpunkt)
   - [x] 2a: Einstellungen, `TranscriptionEngine`, `OnlineEngine` (`src/transcription/`) – getestet
     2026-12-02 (Einstellungsseite; echter Upload erst mit 2b)
-  - [ ] 2b: Knopf **Online** im Fenster, Fortschritt, Abbrechen, Größengrenzen
+  - [x] 2b: Knopf je Anbieter im Fenster, Fortschritt, Abbrechen, Größengrenzen – getestet
+    2026-12-02 (Desktop)
+- [ ] Teilschritt 3: Offline-Engine Whisper
 
 ## Bekannte Probleme
 
@@ -23,14 +25,15 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Offen
 
-- `src/views/menu_tooltips.ts` (aus Preset) noch ungenutzt: in Teilschritt 2 verwenden oder löschen
-- Größengrenzen für Uploads (siehe Konzept, „Offen“)
+- Tablet-Test von Teilschritt 2: Knöpfe umbrechen, Bildschirmtastatur verdeckt Knöpfe (Textfeld hat
+  beim Öffnen den Fokus)?, webm-Upload, Schlüsselbund auf Android
 
 ## Nächster Schritt
 
-2b: Knopf **Online** in
-`src/views/review_modal.ts`, Audio aus dem Vault lesen, `resolve_endpoint` + `OnlineEngine`
-aufrufen, Fehlerarten (`TranscriptionError.kind`) auf Notices abbilden.
+Teilschritt 3: Offline-Engine Whisper. Vorher bestätigen: neue Abhängigkeit
+`@huggingface/transformers`. Code und Erfahrungen aus voice-scribe übernehmen (Konzept, „Engines“);
+Engine implementiert `TranscriptionEngine` (`src/transcription/engine.ts`) und kommt als Knopf
+`Offline` in `src/views/transcribe_bar.ts`.
 
 ## Notizen zur Sitzung 2026-12-02 (2)
 
@@ -38,6 +41,11 @@ aufrufen, Fehlerarten (`TranscriptionError.kind`) auf Notices abbilden.
 - API-Key über `SecretStorage` entschieden (Konzept), `minAppVersion` → 1.13.2.
 - 2a umgesetzt: Einstellungen Sprache, Anbieter, API-Key (`secret`), eigener Endpunkt;
   `src/transcription/` (Schnittstelle, Anbieter-Tabelle, Multipart-Format, `OnlineEngine`).
+- Konzept geändert: Anbieter erst im Fenster wählen (Knopf je eingerichtetem Anbieter), kein
+  Dropdown mehr. 2b umgesetzt: `src/views/transcribe_bar.ts`, `src/transcription/merge.ts`
+  (ersetzen oder anhängen), Größenprüfung vor dem Upload. `menu_tooltips.ts` gelöscht.
+- Einstellungen: eine gemeinsame Erklärung zu API-Keys, je Anbieter Link „Key erstellen“.
+- Mistral nimmt m4a an (Desktop-Test).
 
 ## Notizen zur Sitzung 2026-12-02
 

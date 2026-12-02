@@ -6,7 +6,11 @@ import {
 } from 'obsidian';
 import { t } from './i18n';
 import type MainPlugin from './main';
+import { PROVIDER_PRESETS } from './transcription/providers';
 import { clean_language, is_valid_url, type OnlineProvider, parse_settings } from './settings';
+
+/** Settings fields holding API key secret names. */
+type SecretKey = `${OnlineProvider}Secret`;
 
 /** Settings tab of the plugin (declarative settings API). */
 export class SettingsTab extends PluginSettingTab {
@@ -48,39 +52,45 @@ export class SettingsTab extends PluginSettingTab {
 			},
 			{
 				type: 'group',
-				heading: t('settings.online.heading'),
-				items: this.online_items(),
+				heading: t('settings.api_keys.heading'),
+				items: [
+					{ name: t('settings.api_keys.info_name'), desc: t('settings.api_keys.info_desc') },
+					this.key_item(
+						'mistralSecret',
+						t('settings.mistral.name'),
+						PROVIDER_PRESETS.mistral.key_page,
+					),
+					this.key_item(
+						'groqSecret',
+						t('settings.groq.name'),
+						PROVIDER_PRESETS.groq.key_page,
+					),
+				],
+			},
+			{
+				type: 'group',
+				heading: t('settings.custom.heading'),
+				items: this.custom_items(),
 			},
 		];
 	}
 
-	/** Provider choice, its API key secret and the custom endpoint fields. */
-	private online_items(): SettingDefinition[] {
-		const is = (provider: OnlineProvider) => () =>
-			this.plugin.settings.onlineProvider === provider;
-		const secret = (provider: OnlineProvider): SettingDefinition => ({
-			name: t('settings.api_key.name'),
-			desc: t(provider === 'custom' ? 'settings.api_key.desc_optional' : 'settings.api_key.desc'),
-			control: { type: 'secret', key: `${provider}Secret` },
-			visible: is(provider),
+	/** API key field of a built-in provider with a link to the provider's key page. */
+	private key_item(key: SecretKey, name: string, key_page: string): SettingDefinition {
+		const desc = createFragment((frag) => {
+			frag.createEl('a', { href: key_page, text: t('settings.api_key.create_link') });
 		});
+		return { name, desc, control: { type: 'secret', key } };
+	}
+
+	/** Name, URL, model and optional key of the custom endpoint. */
+	private custom_items(): SettingDefinition[] {
 		return [
 			{
-				name: t('settings.provider.name'),
-				desc: t('settings.provider.desc'),
-				control: {
-					type: 'dropdown',
-					key: 'onlineProvider',
-					options: {
-						mistral: t('settings.provider.mistral'),
-						groq: t('settings.provider.groq'),
-						custom: t('settings.provider.custom'),
-					},
-				},
+				name: t('settings.custom_name.name'),
+				desc: t('settings.custom_name.desc'),
+				control: { type: 'text', key: 'customName', placeholder: t('review.engine_custom') },
 			},
-			secret('mistral'),
-			secret('groq'),
-			secret('custom'),
 			{
 				name: t('settings.custom_url.name'),
 				desc: t('settings.custom_url.desc'),
@@ -91,13 +101,16 @@ export class SettingsTab extends PluginSettingTab {
 					validate: (value) =>
 						is_valid_url(value.trim()) ? undefined : t('settings.custom_url.invalid'),
 				},
-				visible: is('custom'),
 			},
 			{
 				name: t('settings.custom_model.name'),
 				desc: t('settings.custom_model.desc'),
 				control: { type: 'text', key: 'customModel', placeholder: 'whisper-1' },
-				visible: is('custom'),
+			},
+			{
+				name: t('settings.api_key.name'),
+				desc: t('settings.api_key.desc_optional'),
+				control: { type: 'secret', key: 'customSecret' },
 			},
 		];
 	}
@@ -106,6 +119,5 @@ export class SettingsTab extends PluginSettingTab {
 	async setControlValue(key: string, value: unknown): Promise<void> {
 		this.plugin.settings = parse_settings({ ...this.plugin.settings, [key]: value });
 		await this.plugin.save_settings();
-		if (key === 'onlineProvider') this.refreshDomState();
 	}
 }

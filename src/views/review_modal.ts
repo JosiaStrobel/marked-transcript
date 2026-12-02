@@ -1,6 +1,8 @@
 import { type App, ButtonComponent, Modal, Notice, Setting, TextAreaComponent, type TFile } from 'obsidian';
 import { t } from '../i18n';
+import { merge_transcript } from '../transcription/merge';
 import { LongPressLabels } from './long_press_labels';
+import { type EngineChoice, TranscribeBar } from './transcribe_bar';
 
 /** How the review window was closed. */
 export type ReviewOutcome =
@@ -15,6 +17,12 @@ export type ReviewOutcome =
 export interface ReviewOptions {
 	/** Recording already written to the vault, or null if saving failed. */
 	audio: TFile | null;
+	/** Recorded audio for transcription (also available if saving failed). */
+	recording: Blob;
+	/** One button per set-up engine. */
+	engines: EngineChoice[];
+	/** Spoken language passed to the engines. */
+	language: string;
 	save_audio: boolean;
 	link_audio: boolean;
 	/**
@@ -29,6 +37,10 @@ export interface ReviewOptions {
 /** Window after a recording: edit the text, choose what happens with the audio, insert. */
 export class ReviewModal extends Modal {
 	private text = '';
+	/** Text field content that is still an unchanged transcript (replaced by the next run). */
+	private untouched: string | null = null;
+	private transcribe_bar: TranscribeBar | null = null;
+	private text_area: TextAreaComponent | null = null;
 	private save_audio: boolean;
 	private link_audio: boolean;
 	private busy = false;
@@ -50,10 +62,17 @@ export class ReviewModal extends Modal {
 		this.setTitle(t('review.title'));
 		const { contentEl } = this;
 
+		this.transcribe_bar = new TranscribeBar(contentEl, {
+			choices: this.opts.engines,
+			recording: this.opts.recording,
+			language: this.opts.language,
+			on_result: (transcript) => this.apply_transcript(transcript),
+		});
 		const text_area = new TextAreaComponent(contentEl)
 			.setPlaceholder(t('review.text_placeholder'))
 			.onChange((value) => (this.text = value));
 		text_area.inputEl.addClass('voice-notes-review-text');
+		this.text_area = text_area;
 
 		if (this.opts.audio) this.add_audio_toggles(contentEl);
 		this.add_buttons(contentEl);
@@ -67,8 +86,18 @@ export class ReviewModal extends Modal {
 
 	/** Report how the window was closed. */
 	onClose(): void {
+		this.transcribe_bar?.abort();
 		this.contentEl.empty();
 		this.opts.on_close(this.outcome);
+	}
+
+	/** Put a transcript into the text field (replace or append, see merge_transcript). */
+	private apply_transcript(transcript: string): void {
+		const merged = merge_transcript(this.text, this.untouched, transcript);
+		this.text = merged.text;
+		this.untouched = merged.untouched;
+		this.text_area?.setValue(merged.text);
+		this.text_area?.inputEl.focus();
 	}
 
 	/** Toggles "save audio" and "link audio" (link only while saving). */
