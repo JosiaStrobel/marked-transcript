@@ -129,7 +129,20 @@ interface TranscriptionEngine {
 
 ## Offen
 
-- keine
+- **Offline-Engine (Teilschritt 3, zurückgestellt 2026-12-02):** Analyse von voice-scribe (Whisper
+  über transformers.js 3.8.1, ~1 900 Zeilen):
+  - Rechnet in einem Web Worker, der beim Build als String in `main.js` eingebettet wird
+    (`esbuild.config.mjs`, `asr-worker.ts`, `protocol.ts`); Node-Pakete `onnxruntime-node` und
+    `sharp` per Stub ersetzt.
+  - ORT-Runtime (`.wasm`, 21 MB) wird beim ersten Start von GitHub/jsDelivr geladen, die Glue-Datei
+    gepatcht (Node-Erkennung in Electron aus). Verstößt gegen „kein Nachladen von Code“ und gegen
+    die Store-Richtlinien; Alternative Einbetten (~29 MB `main.js`).
+  - Modell-Cache am Desktop per Node `fs` unter `~/.cache` (verstößt gegen „keine Node-APIs“),
+    Mobile per Cache API.
+  - Vorschlag (nicht bestätigt): transformers.js 3.8.1 (aktuell 4.3.2, Patches dann neu), Runtime
+    einmalig laden mit fester Version und SHA-256-Prüfung, Modell-Cache über die Cache API, gleich
+    mit Worker. Teilschritte 3a Build/Audio-Dekodierung/Runtime, 3b Worker und `OfflineEngine`,
+    3c Einstellung Modell (`small`/`base`) und Cache leeren.
 
 ## Geklärt
 

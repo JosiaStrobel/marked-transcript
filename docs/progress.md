@@ -12,7 +12,9 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
     2026-12-02 (Einstellungsseite; echter Upload erst mit 2b)
   - [x] 2b: Knopf je Anbieter im Fenster, Fortschritt, Abbrechen, Größengrenzen – getestet
     2026-12-02 (Desktop)
-- [ ] Teilschritt 3: Offline-Engine Whisper
+- [ ] Teilschritt 3: Offline-Engine Whisper – zurückgestellt (Analyse und offene Entscheidungen im
+  Konzept, „Offen“)
+- [ ] Teilschritt 4: Ersetzungsliste
 
 ## Bekannte Probleme
 
@@ -30,10 +32,9 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Nächster Schritt
 
-Teilschritt 3: Offline-Engine Whisper. Vorher bestätigen: neue Abhängigkeit
-`@huggingface/transformers`. Code und Erfahrungen aus voice-scribe übernehmen (Konzept, „Engines“);
-Engine implementiert `TranscriptionEngine` (`src/transcription/engine.ts`) und kommt als Knopf
-`Offline` in `src/views/transcribe_bar.ts`.
+Offen: Teilschritt 4 (Ersetzungsliste, Bedienung zuerst im Konzept abstimmen) oder Tablet-Test von
+Teilschritt 2. Teilschritt 3 (Offline) zurückgestellt; vor Beginn die Entscheidungen im Konzept
+(„Offen“) bestätigen.
 
 ## Notizen zur Sitzung 2026-12-02 (2)
 
