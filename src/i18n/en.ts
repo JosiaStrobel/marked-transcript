@@ -28,6 +28,23 @@ const en = {
 	'settings.save_audio.desc': 'Default for "save audio" in the window after recording.',
 	'settings.link_audio.name': 'Link audio',
 	'settings.link_audio.desc': 'Default for "link audio": embed the recording below the text.',
+	'settings.language.name': 'Language',
+	'settings.language.desc': 'Spoken language as two-letter code (e.g. de, en). Empty: detect automatically.',
+	'settings.language.invalid': 'Use a two- or three-letter code such as de or en.',
+	'settings.online.heading': 'Online transcription',
+	'settings.provider.name': 'Provider',
+	'settings.provider.desc': 'Service used by the online button. The recording is uploaded only when you click it.',
+	'settings.provider.mistral': 'Mistral (Voxtral Mini)',
+	'settings.provider.groq': 'Groq (Whisper large v3 turbo)',
+	'settings.provider.custom': 'Custom endpoint',
+	'settings.api_key.name': 'API key',
+	'settings.api_key.desc': 'Stored in Obsidian\'s keychain on this device, not in the vault.',
+	'settings.api_key.desc_optional': 'Optional. Stored in Obsidian\'s keychain on this device, not in the vault.',
+	'settings.custom_url.name': 'Endpoint URL',
+	'settings.custom_url.desc': 'OpenAI-compatible transcription URL.',
+	'settings.custom_url.invalid': 'Enter a full http or https URL.',
+	'settings.custom_model.name': 'Model',
+	'settings.custom_model.desc': 'Model name sent to the endpoint.',
 } as const;
 
 export type MessageKey = keyof typeof en;

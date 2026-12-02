@@ -8,10 +8,18 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Konzept in `docs/konzept.md` festgelegt (2026-12-02)
 - [x] Teilschritt 1: Aufnahme, Fenster, Einfügen und Verlinken (ohne Transkription) – getestet 2026-12-02
 - [ ] Teilschritt 2: Online-Engine (Mistral, Groq, eigener Endpunkt)
+  - [x] 2a: Einstellungen, `TranscriptionEngine`, `OnlineEngine` (`src/transcription/`) – getestet
+    2026-12-02 (Einstellungsseite; echter Upload erst mit 2b)
+  - [ ] 2b: Knopf **Online** im Fenster, Fortschritt, Abbrechen, Größengrenzen
 
 ## Bekannte Probleme
 
 - keine
+
+## Zu prüfen
+
+- SecretStorage: pro Vault getrennt? (Desktop-Code legt es per `saveLocalStorage` ab.) Verhalten
+  auf Android.
 
 ## Offen
 
@@ -20,10 +28,16 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Nächster Schritt
 
-Teilschritt 2: Online-Engine. Schnittstelle `TranscriptionEngine` laut Konzept, Knopf **Online** im
-Fenster (`src/views/review_modal.ts`), Aufruf über `requestUrl`. Vorlage: `mistralTranscriber.ts` und
-`obsidianFetch.ts` aus Scribe. Für den API-Key den deklarativen Control-Typ `secret`
-(Obsidian 1.13, SecretStorage) als Alternative zu `saveLocalStorage` prüfen und im Konzept entscheiden.
+2b: Knopf **Online** in
+`src/views/review_modal.ts`, Audio aus dem Vault lesen, `resolve_endpoint` + `OnlineEngine`
+aufrufen, Fehlerarten (`TranscriptionError.kind`) auf Notices abbilden.
+
+## Notizen zur Sitzung 2026-12-02 (2)
+
+- Repo mit GitHub verbunden (`origin`, Branch `main`).
+- API-Key über `SecretStorage` entschieden (Konzept), `minAppVersion` → 1.13.2.
+- 2a umgesetzt: Einstellungen Sprache, Anbieter, API-Key (`secret`), eigener Endpunkt;
+  `src/transcription/` (Schnittstelle, Anbieter-Tabelle, Multipart-Format, `OnlineEngine`).
 
 ## Notizen zur Sitzung 2026-12-02
 

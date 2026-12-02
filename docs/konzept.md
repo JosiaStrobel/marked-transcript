@@ -66,7 +66,15 @@ interface TranscriptionEngine {
   werden beide unterstützt; Auswahl in den Einstellungen.
 - **Netzwerk** (Ausnahme von der Preset-Regel „Offline“): nur bei Klick auf **Online** und für den
   einmaligen Modell-Download. Keine automatischen Online-Aufrufe.
-- **API-Key** gerätelokal per `saveLocalStorage`, nie in `data.json` (Git-Sync).
+- **API-Key in Obsidians `SecretStorage`** (2026-12-02, ersetzt `saveLocalStorage`): Einstellung
+  über den deklarativen Control-Typ `secret`; `data.json` enthält nur den Namen des Secrets (z. B.
+  `mistral-api-key`), den Key holt das Plugin über `app.secretStorage.getSecret()`. Laut Code von
+  Obsidian 1.15.1 liegen die Secrets außerhalb des Vaults (Desktop: localStorage der App, per
+  Electron `safeStorage` verschlüsselt; Mobile: nativer Speicher), werden also nicht per Git
+  synchronisiert. Auf jedem Gerät den Key einmal unter demselben Namen anlegen. Vorteil: fertige
+  Auswahl in den Einstellungen, Key auch für andere Plugins nutzbar. Braucht `minAppVersion` 1.13.2.
+- **Abbrechen online**: `requestUrl` kennt kein `AbortSignal`; Abbrechen verwirft nur das Ergebnis,
+  die Anfrage läuft im Hintergrund zu Ende.
 - **Audio** wird direkt nach der Aufnahme in den Audio-Ordner geschrieben (geht bei Absturz nicht
   verloren); bei „Audio speichern“ aus wird die Datei nach dem Fenster in den Papierkorb verschoben.
   Dateiname `voice-YYYY-MM-DD-HH-mm-ss.<ext>`, Format m4a wenn unterstützt, sonst webm.
@@ -91,7 +99,8 @@ interface TranscriptionEngine {
 | Audio speichern (Vorgabe im Fenster) | an |
 | Audio verlinken (Vorgabe im Fenster) | an |
 | Online-Anbieter | Mistral |
-| API-Key je Anbieter (gerätelokal) | leer |
+| API-Key je Anbieter (Name des Secrets in `SecretStorage`) | leer |
+| URL und Modell (nur eigener Endpunkt) | leer |
 | Offline-Modell | `small` (Desktop) |
 
 ## Teilschritte
@@ -99,6 +108,9 @@ interface TranscriptionEngine {
 1. Aufnahme (Start/Stop, Statusleiste), Audio speichern, Fenster mit manuellem Text, Einfügen und
    Verlinken. Noch ohne Transkription.
 2. Online-Engine (Mistral, Groq, eigener Endpunkt).
+   - 2a: Einstellungen (Anbieter, Secrets, eigener Endpunkt, Sprache), Schnittstelle
+     `TranscriptionEngine`, OpenAI-kompatible Engine über `requestUrl`.
+   - 2b: Knopf **Online** im Fenster mit Fortschritt und Abbrechen; Größengrenzen prüfen.
 3. Offline-Engine Whisper (neue Abhängigkeit `@huggingface/transformers`, vorher bestätigen).
 4. Ersetzungsliste für Namen und Fachbegriffe (`clean.ts` aus voice-scribe). Beim Korrigieren im
    Fenster korrigierte Wörter direkt in die Ersetzungs- bzw. Eigennamenliste übernehmen können

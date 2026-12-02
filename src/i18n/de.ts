@@ -30,6 +30,23 @@ const de: Messages = {
 	'settings.save_audio.desc': 'Vorgabe für „Audio speichern“ im Fenster nach der Aufnahme.',
 	'settings.link_audio.name': 'Audio verlinken',
 	'settings.link_audio.desc': 'Vorgabe für „Audio verlinken“: Aufnahme unter dem Text einbetten.',
+	'settings.language.name': 'Sprache',
+	'settings.language.desc': 'Gesprochene Sprache als Kürzel (z. B. de, en). Leer: automatisch erkennen.',
+	'settings.language.invalid': 'Kürzel aus zwei oder drei Buchstaben, z. B. de oder en.',
+	'settings.online.heading': 'Online-Transkription',
+	'settings.provider.name': 'Anbieter',
+	'settings.provider.desc': 'Dienst für den Knopf „Online“. Die Aufnahme wird nur beim Klick darauf hochgeladen.',
+	'settings.provider.mistral': 'Mistral (Voxtral Mini)',
+	'settings.provider.groq': 'Groq (Whisper large v3 turbo)',
+	'settings.provider.custom': 'Eigener Endpunkt',
+	'settings.api_key.name': 'API-Key',
+	'settings.api_key.desc': 'Liegt im Schlüsselbund von Obsidian auf diesem Gerät, nicht im Vault.',
+	'settings.api_key.desc_optional': 'Optional. Liegt im Schlüsselbund von Obsidian auf diesem Gerät, nicht im Vault.',
+	'settings.custom_url.name': 'Endpunkt-URL',
+	'settings.custom_url.desc': 'OpenAI-kompatible Transkriptions-URL.',
+	'settings.custom_url.invalid': 'Vollständige http- oder https-URL eingeben.',
+	'settings.custom_model.name': 'Modell',
+	'settings.custom_model.desc': 'Modellname, der an den Endpunkt geht.',
 };
 
 export default de;

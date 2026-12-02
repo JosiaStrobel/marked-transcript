@@ -1,0 +1,50 @@
+/** Progress report of a running transcription. */
+export interface ProgressInfo {
+	/** Current phase, shown in the review window. */
+	phase: 'loading-model' | 'uploading' | 'transcribing';
+	/** Completed share 0…1, if the engine can tell. */
+	fraction?: number;
+}
+
+/** Options of a single transcription run. */
+export interface TranscribeOptions {
+	/** ISO 639-1 code; empty lets the engine detect the language. */
+	language: string;
+	/** Aborts the run; the engine rejects with a `TranscriptionError` of kind "aborted". */
+	signal: AbortSignal;
+	on_progress?: (info: ProgressInfo) => void;
+}
+
+/** Common interface of offline and online engines. */
+export interface TranscriptionEngine {
+	readonly id: string;
+	/** Transcribe a recording and return the plain text. */
+	transcribe(audio: Blob, opts: TranscribeOptions): Promise<string>;
+}
+
+/** Error kinds the review window maps to user messages. */
+export type TranscriptionErrorKind =
+	| 'aborted'
+	| 'not-configured'
+	| 'missing-key'
+	| 'network'
+	| 'http'
+	| 'bad-response';
+
+/** Failure of a transcription with a kind for the UI and technical details for the console. */
+export class TranscriptionError extends Error {
+	constructor(
+		readonly kind: TranscriptionErrorKind,
+		message: string,
+		/** HTTP status for kind "http". */
+		readonly status?: number,
+	) {
+		super(message);
+		this.name = 'TranscriptionError';
+	}
+}
+
+/** Throw a TranscriptionError of kind "aborted" if the signal is aborted. */
+export function throw_if_aborted(signal: AbortSignal): void {
+	if (signal.aborted) throw new TranscriptionError('aborted', 'Transcription aborted');
+}

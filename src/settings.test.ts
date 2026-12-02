@@ -17,4 +17,22 @@ describe('parse_settings', () => {
 		expect(parse_settings({ audioFolder: '/' }).audioFolder).toBe('Voice Notes');
 		expect(parse_settings({ audioFolder: 3 }).audioFolder).toBe('Voice Notes');
 	});
+
+	it('validates the language code', () => {
+		expect(parse_settings({ language: ' EN ' }).language).toBe('en');
+		expect(parse_settings({ language: '' }).language).toBe('');
+		expect(parse_settings({ language: 'german' }).language).toBe('de');
+	});
+
+	it('accepts only known providers', () => {
+		expect(parse_settings({ onlineProvider: 'groq' }).onlineProvider).toBe('groq');
+		expect(parse_settings({ onlineProvider: 'openai' }).onlineProvider).toBe('mistral');
+	});
+
+	it('keeps only http(s) URLs for the custom endpoint', () => {
+		const url = 'http://localhost:8080/v1/audio/transcriptions';
+		expect(parse_settings({ customUrl: ` ${url} ` }).customUrl).toBe(url);
+		expect(parse_settings({ customUrl: 'ftp://x' }).customUrl).toBe('');
+		expect(parse_settings({ customUrl: 'no url' }).customUrl).toBe('');
+	});
 });
