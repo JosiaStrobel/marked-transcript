@@ -66,6 +66,8 @@ export function audio_extension(mime_type: string): string {
 		'audio/mpeg': 'mp3',
 		'audio/wav': 'wav',
 		'audio/x-wav': 'wav',
+		'audio/flac': 'flac',
+		'audio/3gpp': '3gp',
 	};
 	return known[base] ?? 'webm';
 }

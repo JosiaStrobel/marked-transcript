@@ -100,6 +100,23 @@ interface TranscriptionEngine {
 - **Mobile-Anzeige** (2026-12-02): keine Statusleiste auf Mobile, stattdessen dauerhafte Notice mit
   Timer; Tippen darauf stoppt.
 
+- **Vorhandene Audiodateien transkribieren** (2026-12-02): Einstieg über das Kontextmenü einer
+  Audiodatei im Vault („Transkribieren“, auch per Gedrückthalten) und den Befehl „Audiodatei
+  transkribieren“ (ID `transcribe-audio-file`): Suchliste der Audiodateien im Vault (neueste
+  zuerst), oben immer der Eintrag „Vom Gerät wählen …“ (Dateiauswahl des Systems). Audio = die
+  Endungen, die Obsidian als Audio kennt (`mp3`, `m4a`, `wav`, `webm`, `ogg`, `flac`, `3gp`).
+  Danach dasselbe Fenster wie nach einer Aufnahme, Titel = Dateiname, Ziel = Cursor der zuletzt
+  aktiven Notiz. Vorhandene Dateien werden nie gelöscht:
+
+  | | Datei aus dem Vault | Datei vom Gerät |
+  |---|---|---|
+  | „Audio speichern“ | ausgeblendet, Datei bleibt | sichtbar (Vorgabe aus Einstellungen); an = erst beim Einfügen in den Audio-Ordner kopieren (Originalname, bei Kollision `-2`, `-3` …) |
+  | „Audio verlinken“ | bettet die vorhandene Datei ein | nur zusammen mit „Audio speichern“ |
+  | Mülleimer | verwirft nur den Text | verwirft nur den Text |
+
+- **Audio-Player im Fenster** (2026-12-02): `<audio controls>` über den Transkriptions-Knöpfen,
+  spielt die Aufnahme bzw. Datei ab (Object-URL, beim Schließen freigegeben).
+
 ## Einstellungen
 
 | Einstellung | Standard |
@@ -125,7 +142,11 @@ interface TranscriptionEngine {
    Fenster korrigierte Wörter direkt in die Ersetzungs- bzw. Eigennamenliste übernehmen können
    (Wunsch 2026-12-02; Bedienung im Konzept abstimmen, z. B. Wort markieren → Knopf/Menü „Zur
    Liste hinzufügen“ mit Vorschlag falsch → richtig aus dem Vergleich mit dem Original-Transkript).
-5. Tablet: Bedienung, Speicher, Modellgröße.
+5. Vorhandene Audiodateien transkribieren.
+   - 5a: Fenster für vorhandene Dateien (Schalter, Mülleimer, Kopieren beim Einfügen).
+   - 5b: Kontextmenü „Transkribieren“ an Audiodateien.
+   - 5c: Befehl mit Suchliste (Vault-Dateien und „Vom Gerät wählen …“).
+6. Tablet: Bedienung, Speicher, Modellgröße.
 
 ## Offen
 

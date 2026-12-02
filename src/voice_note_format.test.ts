@@ -5,7 +5,10 @@ import {
 	build_insert_text,
 	file_timestamp,
 	format_duration,
+	is_audio_extension,
+	audio_mime,
 	mime_to_ext,
+	split_file_name,
 } from './voice_note_format';
 
 describe('mime_to_ext', () => {
@@ -47,5 +50,31 @@ describe('build_insert_text', () => {
 		expect(build_insert_text('Hallo', null)).toBe('Hallo');
 		expect(build_insert_text(' ', '![[a.webm]]')).toBe('![[a.webm]]');
 		expect(build_insert_text('', null)).toBe('');
+	});
+});
+
+describe('audio extensions', () => {
+	it('recognises audio extensions case-insensitively', () => {
+		expect(is_audio_extension('m4a')).toBe(true);
+		expect(is_audio_extension('MP3')).toBe(true);
+		expect(is_audio_extension('md')).toBe(false);
+		expect(is_audio_extension('constructor')).toBe(false);
+	});
+
+	it('maps extensions to MIME types', () => {
+		expect(audio_mime('m4a')).toBe('audio/mp4');
+		expect(audio_mime('FLAC')).toBe('audio/flac');
+		expect(audio_mime('txt')).toBe('');
+	});
+});
+
+describe('split_file_name', () => {
+	it('splits at the last dot', () => {
+		expect(split_file_name('talk.2024.MP3')).toEqual({ base: 'talk.2024', ext: 'mp3' });
+	});
+
+	it('handles names without extension and dot files', () => {
+		expect(split_file_name('recording')).toEqual({ base: 'recording', ext: '' });
+		expect(split_file_name('.hidden')).toEqual({ base: '.hidden', ext: '' });
 	});
 });

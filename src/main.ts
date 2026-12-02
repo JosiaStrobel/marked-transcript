@@ -1,4 +1,5 @@
 import { getLanguage, Plugin } from 'obsidian';
+import { register_audio_file_actions } from './audio_file_review';
 import { set_language, t } from './i18n';
 import { RecordingSession } from './recording_session';
 import { DEFAULT_SETTINGS, parse_settings, type PluginSettings } from './settings';
@@ -33,6 +34,7 @@ export default class MainPlugin extends Plugin {
 				return true;
 			},
 		});
+		register_audio_file_actions(this);
 	}
 
 	/** Load and validate settings from data.json. */

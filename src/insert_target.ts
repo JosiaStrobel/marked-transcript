@@ -8,9 +8,15 @@ export interface InsertTarget {
 	pos: EditorPosition;
 }
 
-/** Remember the active note and cursor; null if no note is open in an editor. */
+/**
+ * Remember the active note and cursor; null if no note is open in an editor. Falls back to the most
+ * recent note tab, e.g. while the file explorer has the focus.
+ */
 export function capture_target(app: App): InsertTarget | null {
-	const view = app.workspace.getActiveViewOfType(MarkdownView);
+	const recent = app.workspace.getMostRecentLeaf()?.view;
+	const view =
+		app.workspace.getActiveViewOfType(MarkdownView) ??
+		(recent instanceof MarkdownView ? recent : null);
 	const file = view?.file;
 	if (!view || !file) return null;
 	return { file_path: file.path, pos: view.editor.getCursor('head') };

@@ -15,6 +15,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [ ] Teilschritt 3: Offline-Engine Whisper – zurückgestellt (Analyse und offene Entscheidungen im
   Konzept, „Offen“)
 - [ ] Teilschritt 4: Ersetzungsliste
+- [ ] Teilschritt 5: Vorhandene Audiodateien transkribieren (Kontextmenü, Befehl mit Suchliste und
+  Dateiauswahl vom Gerät, Audio-Player im Fenster) – getestet 2026-12-03 (Desktop), Tablet offen
 
 ## Bekannte Probleme
 
@@ -32,9 +34,22 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Nächster Schritt
 
-Offen: Teilschritt 4 (Ersetzungsliste, Bedienung zuerst im Konzept abstimmen) oder Tablet-Test von
-Teilschritt 2. Teilschritt 3 (Offline) zurückgestellt; vor Beginn die Entscheidungen im Konzept
-(„Offen“) bestätigen.
+Teilschritt 5 auf dem Tablet testen. Dann Teilschritt 4
+(Ersetzungsliste, Bedienung zuerst im Konzept abstimmen) oder Tablet-Test von Teilschritt 2.
+Teilschritt 3 (Offline) zurückgestellt; vor Beginn die Entscheidungen im Konzept („Offen“)
+bestätigen.
+
+## Notizen zur Sitzung 2026-12-02 (3)
+
+- Mistral-Key: Hinweis auf aktiven Plan in den Einstellungen.
+- Offline-Engine zurückgestellt, Analyse von voice-scribe im Konzept.
+- Teilschritt 5 umgesetzt: `src/audio_file_review.ts` (Kontextmenü, Befehl, Dateiauswahl),
+  `src/views/audio_file_suggest.ts`, `src/audio_store.ts` und `src/transcription/engine_choices.ts`
+  aus `RecordingSession` ausgelagert. `ReviewModal` mit `audio_toggles` (`save-and-link`,
+  `link-only`, `none`) und `discards_audio`. `capture_target` fällt auf den zuletzt aktiven Tab
+  zurück (Rechtsklick im Dateiexplorer).
+- Audio-Player oben im Prüffenster (über den Transkriptions-Knöpfen), spielt neue Aufnahme bzw.
+  gewählte Datei; am Desktop getestet.
 
 ## Notizen zur Sitzung 2026-12-02 (2)
 

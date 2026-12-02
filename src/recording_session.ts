@@ -1,19 +1,12 @@
-import { Notice, normalizePath, Platform, type TFile } from 'obsidian';
+import { Notice, Platform, type TFile } from 'obsidian';
+import { save_audio_file } from './audio_store';
 import { t } from './i18n';
 import { audio_embed, capture_target, insert_text, type InsertTarget } from './insert_target';
 import type MainPlugin from './main';
 import { Recorder, type RecordingResult } from './recorder';
-import { OnlineEngine } from './transcription/online_engine';
-import { configured_endpoints, type OnlineEndpoint } from './transcription/providers';
+import { engine_choices } from './transcription/engine_choices';
 import { ReviewModal } from './views/review_modal';
-import type { EngineChoice } from './views/transcribe_bar';
-import {
-	audio_base_name,
-	available_path,
-	build_insert_text,
-	format_duration,
-	mime_to_ext,
-} from './voice_note_format';
+import { audio_base_name, build_insert_text, format_duration, mime_to_ext } from './voice_note_format';
 
 /** Refresh interval of the recording timer, in ms. */
 const TIMER_MS = 1000;
@@ -97,16 +90,14 @@ export class RecordingSession {
 
 	/** Write the recording to the audio folder right away (survives crashes). */
 	private async save_audio(result: RecordingResult): Promise<TFile | null> {
-		const { vault } = this.plugin.app;
-		const folder = normalizePath(this.plugin.settings.audioFolder);
 		try {
-			await this.ensure_folder(folder);
-			const path = available_path(
-				normalizePath(`${folder}/${audio_base_name(new Date())}`),
+			return await save_audio_file(
+				this.plugin.app,
+				this.plugin.settings.audioFolder,
+				audio_base_name(new Date()),
 				mime_to_ext(result.mime),
-				(p) => vault.getAbstractFileByPath(p) !== null,
+				await result.blob.arrayBuffer(),
 			);
-			return await vault.createBinary(path, await result.blob.arrayBuffer());
 		} catch (e) {
 			console.error('voice-notes: saving audio failed', e);
 			new Notice(t('notice.save_failed'));
@@ -114,29 +105,20 @@ export class RecordingSession {
 		}
 	}
 
-	/** Create the folder and its parents if missing. */
-	private async ensure_folder(folder: string): Promise<void> {
-		const { vault } = this.plugin.app;
-		let path = '';
-		for (const part of folder.split('/')) {
-			path = path ? `${path}/${part}` : part;
-			if (!vault.getFolderByPath(path)) await vault.createFolder(path);
-		}
-	}
-
 	/** Open the review window for a finished recording. */
 	private open_review(audio: TFile | null, recording: Blob, target: InsertTarget | null): void {
 		const { app, settings } = this.plugin;
 		new ReviewModal(app, {
-			audio,
 			recording,
-			engines: this.engine_choices(),
+			engines: engine_choices(app, settings),
 			language: settings.language,
+			audio_toggles: audio ? 'save-and-link' : 'none',
+			discards_audio: audio !== null,
 			save_audio: settings.saveAudio,
 			link_audio: settings.linkAudio,
-			on_insert: async (text, link, new_note) => {
-				const dest = new_note ? null : target;
-				const embed = link && audio ? audio_embed(app, audio, dest) : null;
+			on_insert: async (text, choice) => {
+				const dest = choice.new_note ? null : target;
+				const embed = choice.link_audio && audio ? audio_embed(app, audio, dest) : null;
 				await insert_text(app, dest, build_insert_text(text, embed));
 			},
 			on_close: (outcome) => {
@@ -146,21 +128,6 @@ export class RecordingSession {
 				if (drop && audio) void this.trash(audio);
 			},
 		}).open();
-	}
-
-	/** One engine button per set-up online provider, in fixed order. */
-	private engine_choices(): EngineChoice[] {
-		const { app, settings } = this.plugin;
-		const has_secret = (name: string) => app.secretStorage.getSecret(name) !== null;
-		const label = (endpoint: OnlineEndpoint): string => {
-			if (endpoint.provider === 'mistral') return 'Mistral';
-			if (endpoint.provider === 'groq') return 'Groq';
-			return settings.customName || t('review.engine_custom');
-		};
-		return configured_endpoints(settings, has_secret).map((endpoint) => ({
-			label: label(endpoint),
-			engine: new OnlineEngine(app, endpoint),
-		}));
 	}
 
 	/** Move an unwanted recording to the trash (respects Obsidian's "Deleted files" setting). */

@@ -46,3 +46,36 @@ export function available_path(base: string, ext: string, exists: (path: string)
 	for (let i = 2; exists(path); i++) path = `${base}-${i}.${ext}`;
 	return path;
 }
+
+/** Extensions Obsidian treats as audio, with the MIME type sent to transcription services. */
+const AUDIO_MIME: Readonly<Record<string, string>> = {
+	mp3: 'audio/mpeg',
+	m4a: 'audio/mp4',
+	wav: 'audio/wav',
+	webm: 'audio/webm',
+	ogg: 'audio/ogg',
+	flac: 'audio/flac',
+	'3gp': 'audio/3gpp',
+};
+
+/** Audio extensions for file pickers, e.g. ".mp3,.m4a". */
+export const AUDIO_ACCEPT = Object.keys(AUDIO_MIME)
+	.map((ext) => `.${ext}`)
+	.join(',');
+
+/** True if Obsidian treats files with this extension as audio (case-insensitive). */
+export function is_audio_extension(ext: string): boolean {
+	return Object.prototype.hasOwnProperty.call(AUDIO_MIME, ext.toLowerCase());
+}
+
+/** MIME type for an audio extension; empty string if unknown. */
+export function audio_mime(ext: string): string {
+	return AUDIO_MIME[ext.toLowerCase()] ?? '';
+}
+
+/** Split "name.ext" into base name and lower-case extension (empty if there is none). */
+export function split_file_name(name: string): { base: string; ext: string } {
+	const dot = name.lastIndexOf('.');
+	if (dot <= 0) return { base: name, ext: '' };
+	return { base: name.slice(0, dot), ext: name.slice(dot + 1).toLowerCase() };
+}

@@ -12,6 +12,12 @@
 	color: var(--text-error);
 }
 
+.voice-notes-player {
+	display: block;
+	width: 100%;
+	margin-bottom: var(--size-4-2);
+}
+
 .voice-notes-review-text {
 	width: 100%;
 	min-height: 8em;
