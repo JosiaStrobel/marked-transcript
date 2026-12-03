@@ -6,6 +6,7 @@ import {
 	MAX_BIAS_TERMS,
 	MAX_PROMPT_CHARS,
 	parse_transcription,
+	select_terms,
 	transcription_fields,
 	vocabulary_fields,
 } from './openai_format';
@@ -100,6 +101,17 @@ describe('vocabulary_fields', () => {
 		const [field] = vocabulary_fields(Array(10).fill(term), 'prompt');
 		expect(field?.[1].length).toBeLessThanOrEqual(MAX_PROMPT_CHARS);
 		expect(field?.[1].split(', ').every((part) => part === term)).toBe(true);
+	});
+});
+
+describe('select_terms', () => {
+	it('counts what fits into the limit', () => {
+		const many = Array.from({ length: MAX_BIAS_TERMS + 5 }, (_, i) => `t${i}`);
+		expect(select_terms(many, 'context_bias')).toHaveLength(MAX_BIAS_TERMS);
+		const long = Array.from({ length: 100 }, () => 'abcdefghi');
+		const sent = select_terms(long, 'prompt');
+		expect(sent.join(', ').length).toBeLessThanOrEqual(MAX_PROMPT_CHARS);
+		expect([...sent, 'abcdefghi'].join(', ').length).toBeGreaterThan(MAX_PROMPT_CHARS);
 	});
 });
 

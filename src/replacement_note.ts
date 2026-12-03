@@ -1,6 +1,7 @@
 import { type App, normalizePath } from 'obsidian';
 import { create_with_folder } from './insert_target';
-import { append_lines, format_list_line } from './list_suggestions';
+import { insert_replace_only_lines, insert_sent_lines } from './list_sections';
+import { format_list_line } from './list_suggestions';
 import {
 	apply_replacements,
 	compile_replacements,
@@ -47,14 +48,21 @@ export class ReplacementNote {
 		return { ...result, marks: mark_terms(result.text, list.terms, result.marks) };
 	}
 
-	/** Append rules as list lines at the end of the note; creates note and folder if missing. */
-	async append(rules: readonly ReplacementRule[]): Promise<void> {
-		const lines = rules.map(format_list_line);
+	/**
+	 * Add rules as list lines: `sent` at the end of the sent part, `replace_only` into the
+	 * replace-only section. Creates note and folder if missing.
+	 */
+	async append(
+		sent: readonly ReplacementRule[],
+		replace_only: readonly ReplacementRule[] = [],
+	): Promise<void> {
+		const edit = (data: string) =>
+			insert_replace_only_lines(
+				insert_sent_lines(data, sent.map(format_list_line)),
+				replace_only.map(format_list_line),
+			);
 		const file = this.app.vault.getFileByPath(this.path);
-		if (file) {
-			await this.app.vault.process(file, (data) => append_lines(data, lines));
-			return;
-		}
-		await create_with_folder(this.app, this.path, append_lines('', lines));
+		if (file) await this.app.vault.process(file, edit);
+		else await create_with_folder(this.app, this.path, edit(''));
 	}
 }

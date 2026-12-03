@@ -22,6 +22,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
     (Desktop, hell und dunkel; Tablet offen)
   - [x] 4e: Listenbegriffe vom Modell gepunktet unterstreichen, gelöschte Wörter rot – getestet
     2026-12-03 (Desktop; Tablet offen)
+  - [x] 4f: Abschnitt `replace-only`, Schalter „senden“ in „Zur Liste“, Hinweis bei Limit –
+    getestet 2026-12-03
 - [x] Teilschritt 5: Vorhandene Audiodateien transkribieren (Kontextmenü, Befehl mit Suchliste und
   Dateiauswahl vom Gerät, Audio-Player im Fenster) – getestet 2026-12-03 (Desktop und Tablet)
 - [ ] Teilschritt 7: Gedankenablage
@@ -53,6 +55,11 @@ Teilschritt 3 (Offline) zurückgestellt; vor Beginn die Entscheidungen im Konzep
 bestätigen.
 
 ## Notizen zur Sitzung 2026-12-03
+
+- 4f umgesetzt: `src/list_sections.ts` (Abschnitte erkennen, Zeilen einfügen, rein, mit Tests),
+  Parser nutzt `scan_lines`; `select_terms` in `openai_format.ts`, `count_sent_terms` an der
+  Engine, `TermsSent` an `on_result`; Dialog „Zur Liste“ mit Symbol-Schalter `send` je Zeile
+  (bei Begriffen und Löschungen gesperrt), `ReplacementNote.append(sent, replace_only)`.
 
 - 7a umgesetzt: `append_dump_entry` in `voice_note_format.ts` (mit Tests), `deliver_text` in
   `insert_target.ts` (Cursor, neue Notiz, Gedankenablage; ersetzt die doppelte Einfüge-Logik in

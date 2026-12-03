@@ -10,6 +10,7 @@ import {
 	build_multipart,
 	error_message,
 	parse_transcription,
+	select_terms,
 	transcription_fields,
 } from './openai_format';
 import type { OnlineEndpoint } from './providers';
@@ -53,6 +54,11 @@ export class OnlineEngine implements TranscriptionEngine {
 		const response = await this.post(body, content_type, headers, opts.signal);
 		throw_if_aborted(opts.signal);
 		return this.read_text(response);
+	}
+
+	/** How many of the terms fit into the endpoint's limit. */
+	count_sent_terms(terms: readonly string[]): number {
+		return select_terms(terms, this.endpoint.vocabulary).length;
 	}
 
 	/** Authorization header from SecretStorage; throws if a required key is missing. */

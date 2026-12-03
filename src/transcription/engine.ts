@@ -22,6 +22,8 @@ export interface TranscriptionEngine {
 	readonly id: string;
 	/** Transcribe a recording and return the plain text. */
 	transcribe(audio: Blob, opts: TranscribeOptions): Promise<string>;
+	/** How many of the terms the engine sends (limits); missing: it ignores terms. */
+	count_sent_terms?(terms: readonly string[]): number;
 }
 
 /** Error kinds the review window maps to user messages. */

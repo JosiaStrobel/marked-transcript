@@ -18,8 +18,14 @@ export interface TranscribeBarOptions {
 	language: string;
 	/** Vocabulary terms for the engine, loaded before each run. */
 	load_terms: () => Promise<readonly string[]>;
-	/** Receives the transcript of a successful run. */
-	on_result: (text: string) => void;
+	/** Receives the transcript of a successful run and how many terms were sent of how many. */
+	on_result: (text: string, terms: TermsSent) => void;
+}
+
+/** Terms sent with a run: `sent` of `total` (fewer if the endpoint's limit cut the list). */
+export interface TermsSent {
+	sent: number;
+	total: number;
 }
 
 /** Row of engine buttons; while running, a status line with elapsed time and a cancel button. */
@@ -79,7 +85,8 @@ export class TranscribeBar {
 				terms,
 			});
 			if (controller.signal.aborted) return;
-			if (text) this.opts.on_result(text);
+			const sent = choice.engine.count_sent_terms?.(terms) ?? 0;
+			if (text) this.opts.on_result(text, { sent, total: terms.length });
 			else new Notice(t('notice.transcript_empty'));
 		} catch (e) {
 			this.report(e, choice.label);

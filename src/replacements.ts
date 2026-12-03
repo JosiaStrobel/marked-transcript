@@ -3,6 +3,7 @@
  * learn, and they do so consistently, so one list "heard -> written" fixes it for good.
  * Matching rules adapted from clean.ts of voice-scribe (MIT, see LICENSE). No Obsidian dependency.
  */
+import { scan_lines } from './list_sections';
 import type { TextMark } from './text_marks';
 
 /** One rule "heard -> written"; an empty `to` deletes the match (filler words). */
@@ -36,7 +37,6 @@ export interface ReplacementResult {
 const LIST_ITEM_RE = /^\s*[-*+]\s+(.*)$/;
 /** Up to the first separator ("->", "→" or "=") is heard, after it is written. */
 const RULE_RE = /^(.*?)\s*(?:->|→|=)\s*(.*)$/;
-const FENCE_RE = /^\s*(```|~~~)/;
 const RX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
 /**
  * Private-use characters around replaced words and at deleted ones, so their positions survive
@@ -49,43 +49,29 @@ const MARK_CHARS_RE = /[\uE000-\uE002]/g;
 /** Deletion marks with the spaces around them: marks first, so the tidying sees the spaces. */
 const DELETED_RUN_RE = / *(?:\uE002 *)+/g;
 
-/** Lines of the note body, without frontmatter and fenced code blocks. */
-function body_lines(markdown: string): string[] {
-	const lines = markdown.split(/\r?\n/);
-	let start = 0;
-	if (lines[0]?.trim() === '---') {
-		const end = lines.findIndex((line, i) => i > 0 && line.trim() === '---');
-		if (end > 0) start = end + 1;
-	}
-	const out: string[] = [];
-	let in_fence = false;
-	for (const line of lines.slice(start)) {
-		if (FENCE_RE.test(line)) in_fence = !in_fence;
-		else if (!in_fence) out.push(line);
-	}
-	return out;
-}
-
-/** Read rules and terms from the list items of a note; all other lines are ignored. */
+/**
+ * Read rules and terms from the list items of a note; all other lines are ignored. Rules in a
+ * replace-only section yield no term, stand-alone terms there are ignored.
+ */
 export function parse_replacement_list(markdown: string): ReplacementList {
 	const rules: ReplacementRule[] = [];
 	const terms: string[] = [];
 	const add_term = (term: string) => {
 		if (term && !terms.includes(term)) terms.push(term);
 	};
-	for (const line of body_lines(markdown)) {
-		const item = LIST_ITEM_RE.exec(line)?.[1]?.trim();
+	for (const line of scan_lines(markdown.split(/\r?\n/))) {
+		const item = LIST_ITEM_RE.exec(line.text)?.[1]?.trim();
 		if (!item) continue;
 		const rule = RULE_RE.exec(item);
 		if (!rule) {
-			add_term(item);
+			if (!line.replace_only) add_term(item);
 			continue;
 		}
 		const from = rule[1]?.trim() ?? '';
 		const to = rule[2]?.trim() ?? '';
 		if (!from) continue;
 		rules.push({ from, to });
-		add_term(to);
+		if (!line.replace_only) add_term(to);
 	}
 	return { rules, terms };
 }

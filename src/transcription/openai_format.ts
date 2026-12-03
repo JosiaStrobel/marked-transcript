@@ -98,19 +98,26 @@ export function transcription_fields(
 	return fields.concat(vocabulary_fields(terms, style));
 }
 
+/** Terms within the endpoint's limit, in list order: what is actually sent. */
+export function select_terms(terms: readonly string[], style: VocabularyStyle): string[] {
+	const clean = terms.map((term) => term.replace(/\s+/g, ' ').trim()).filter(Boolean);
+	if (style === 'context_bias') return clean.slice(0, MAX_BIAS_TERMS);
+	const out: string[] = [];
+	let length = 0;
+	for (const term of clean) {
+		const next = length + (out.length > 0 ? 2 : 0) + term.length;
+		if (next > MAX_PROMPT_CHARS) break;
+		out.push(term);
+		length = next;
+	}
+	return out;
+}
+
 /** Vocabulary terms as `context_bias` fields or as one comma-separated `prompt` within budget. */
 export function vocabulary_fields(terms: readonly string[], style: VocabularyStyle): FormField[] {
-	const clean = terms.map((term) => term.replace(/\s+/g, ' ').trim()).filter(Boolean);
-	if (style === 'context_bias') {
-		return clean.slice(0, MAX_BIAS_TERMS).map((term): FormField => ['context_bias', term]);
-	}
-	let prompt = '';
-	for (const term of clean) {
-		const next = prompt ? `${prompt}, ${term}` : term;
-		if (next.length > MAX_PROMPT_CHARS) break;
-		prompt = next;
-	}
-	return prompt ? [['prompt', prompt]] : [];
+	const selected = select_terms(terms, style);
+	if (style === 'context_bias') return selected.map((term): FormField => ['context_bias', term]);
+	return selected.length > 0 ? [['prompt', selected.join(', ')]] : [];
 }
 
 /** True for plain objects. */

@@ -177,6 +177,23 @@ interface TranscriptionEngine {
     reine Einfügungen ergeben keinen Vorschlag, gelöschte Wörter eine Lösch-Regel; Gruppen über
     4 Wörter gelten als Umformulierung und fallen weg; Einträge, die schon in der Liste stehen,
     werden nicht angeboten. Fehlt die Notiz, wird sie samt Ordner angelegt.
+  - **Nur ersetzen, nicht senden** (4f, 2026-12-03): Eine Ersetzung behebt einen gleichbleibenden
+    Fehler auch ohne Senden; Senden lohnt nur für häufige oder wechselnd verhörte Wörter. Seltene
+    Wörter kosten bei jeder Aufnahme Platz im Limit (Mistral 100 Begriffe, Groq 450 Zeichen).
+    - Abschnitt per Überschrift `replace-only` (beliebige Ebene, Groß-/Kleinschreibung egal; Name
+      englisch wie alle Namen, die das Plugin liest). Er reicht bis zur nächsten Überschrift gleicher
+      oder höherer Ebene, Unterüberschriften zum Gruppieren sind erlaubt. Mehrere solche
+      Abschnitte sind möglich.
+    - Regeln darin werden angewendet, ihre rechten Seiten aber nicht gesendet und nicht als
+      Listenbegriffe markiert (4e). Allein stehende Begriffe darin sind wirkungslos und werden
+      ignoriert.
+    - „Zur Liste“ (4c): je Zeile Schalter „senden“ (Standard an). An: wie bisher ans Ende der
+      Notiz, außer das Ende liegt in einem `replace-only`-Abschnitt, dann direkt vor dessen
+      Überschrift. Aus: ans Ende des letzten `replace-only`-Abschnitts; fehlt er, wird
+      `## replace-only` am Ende der Notiz angelegt. Symbol-Schalter `send`; bei Begriffen (immer
+      gesendet) und Löschungen (nichts zu senden) gesperrt.
+    - Greift das Limit, zeigt die Hinweiszeile zusätzlich „n von m Begriffen gesendet“ (sonst
+      wurde bisher still abgeschnitten, und zwar die neuesten Einträge am Ende zuerst).
   - Entfernen von Whisper-Halluzinationen (`cleanTranscript`) erst mit der Offline-Engine.
 
 - **Gedankenablage** (2026-12-03): Notiz zum schnellen Sammeln von Gedanken, die später sortiert
@@ -223,6 +240,8 @@ interface TranscriptionEngine {
    - 4c: Knopf „Zur Liste“: Wortvergleich (rein, mit Tests), Dialog, Anhängen an die Notiz.
    - 4d: Ersetzte Wörter im Textfeld markieren, gehörtes Wort per Hover bzw. Cursor anzeigen.
    - 4e: Listenbegriffe, die das Modell selbst geschrieben hat, gepunktet unterstreichen.
+   - 4f: Abschnitt `replace-only` (nur ersetzen, nicht senden), Schalter „senden“ im Dialog
+     „Zur Liste“, Hinweis bei abgeschnittenen Begriffen.
 5. Vorhandene Audiodateien transkribieren.
    - 5a: Fenster für vorhandene Dateien (Schalter, Mülleimer, Kopieren beim Einfügen).
    - 5b: Kontextmenü „Transkribieren“ an Audiodateien.

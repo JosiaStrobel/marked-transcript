@@ -9,7 +9,7 @@ import { AddToListModal } from './add_to_list_modal';
 import { merge_transcript } from '../transcription/merge';
 import { LongPressLabels } from './long_press_labels';
 import { MarkedTextArea, mark_label } from './marked_text_area';
-import { type EngineChoice, TranscribeBar } from './transcribe_bar';
+import { type EngineChoice, TranscribeBar, type TermsSent } from './transcribe_bar';
 
 /** Button icons; names differ between Obsidian versions, the first available one is used. */
 const INSERT_ICONS = ['text-cursor-input', 'text-cursor', 'corner-down-left'];
@@ -85,6 +85,8 @@ export class ReviewModal extends Modal {
 	private replaced_el: HTMLElement | null = null;
 	/** Replacements in the last transcript, shown while the cursor is not in a marked word. */
 	private replaced_count = 0;
+	/** Terms of the last run, to tell when the provider's limit cut the list. */
+	private terms_sent: TermsSent = { sent: 0, total: 0 };
 	/** Text field content right after the last transcription; base for list suggestions. */
 	private last_transcript: string | null = null;
 	private save_audio: boolean;
@@ -118,7 +120,7 @@ export class ReviewModal extends Modal {
 			language: this.opts.language,
 			load_terms: async () =>
 				this.opts.send_terms ? (await this.opts.replacements.read()).terms : [],
-			on_result: (transcript) => void this.apply_transcript(transcript),
+			on_result: (transcript, terms) => void this.apply_transcript(transcript, terms),
 		});
 		this.add_list_button(this.transcribe_bar.bar_el);
 		const text_area = new MarkedTextArea(contentEl, {
@@ -159,7 +161,7 @@ export class ReviewModal extends Modal {
 	}
 
 	/** Apply the replacement list, then put the transcript into the text field (merge_transcript). */
-	private async apply_transcript(raw: string): Promise<void> {
+	private async apply_transcript(raw: string, terms: TermsSent): Promise<void> {
 		const { text: transcript, count, marks } = await this.opts.replacements.postprocess(
 			raw,
 			this.opts.send_terms,
@@ -177,6 +179,7 @@ export class ReviewModal extends Modal {
 		this.untouched = merged.untouched;
 		this.last_transcript = merged.text;
 		this.replaced_count = count;
+		this.terms_sent = terms;
 		this.text_area?.set_value(merged.text, all_marks);
 		this.text_area?.text_area.inputEl.focus();
 	}
@@ -186,14 +189,24 @@ export class ReviewModal extends Modal {
 		return this.text_area?.get_marks() ?? [];
 	}
 
-	/** Heard word of the mark at the cursor, else how many replacements; hidden for none. */
+	/**
+	 * Heard word of the mark at the cursor, else how many replacements and, if the provider's limit
+	 * cut the terms, how many were sent; hidden for none.
+	 */
 	private show_hint(mark: TextMark | null): void {
 		const el = this.replaced_el;
 		if (!el) return;
 		const count = this.replaced_count;
-		el.toggleClass('voice-notes-hidden', !mark && count === 0);
-		if (mark) el.setText(mark_label(mark));
-		else el.setText(count === 1 ? t('review.replaced_one') : t('review.replaced_many', { count }));
+		const { sent, total } = this.terms_sent;
+		const parts: string[] = [];
+		if (mark) parts.push(mark_label(mark));
+		else {
+			if (count === 1) parts.push(t('review.replaced_one'));
+			else if (count > 1) parts.push(t('review.replaced_many', { count }));
+			if (sent < total) parts.push(t('review.terms_cut', { sent, total }));
+		}
+		el.toggleClass('voice-notes-hidden', parts.length === 0);
+		el.setText(parts.join(' · '));
 	}
 
 	/** "Add to list" at the right end of the engine row (it compares the transcripts). */
@@ -341,9 +354,9 @@ export class ReviewModal extends Modal {
 		new AddToListModal(this.app, {
 			suggestions: fresh,
 			path: note.path,
-			on_add: async (rules) => {
-				await note.append(rules);
-				new Notice(t('notice.list_added', { count: rules.length }));
+			on_add: async (sent, replace_only) => {
+				await note.append(sent, replace_only);
+				new Notice(t('notice.list_added', { count: sent.length + replace_only.length }));
 			},
 		}).open();
 	}
