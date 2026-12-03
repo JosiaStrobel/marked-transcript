@@ -3,6 +3,7 @@ import { append_lines, format_list_line } from './list_suggestions';
 import {
 	apply_replacements,
 	compile_replacements,
+	mark_terms,
 	parse_replacement_list,
 	type ReplacementList,
 	type ReplacementResult,
@@ -37,10 +38,12 @@ export class ReplacementNote {
 		}
 	}
 
-	/** Apply the list to a raw transcript. */
-	async postprocess(raw: string): Promise<ReplacementResult> {
+	/** Apply the list to a raw transcript; with `mark_list_terms` also mark the terms already in it. */
+	async postprocess(raw: string, mark_list_terms: boolean): Promise<ReplacementResult> {
 		const list = await this.read();
-		return apply_replacements(raw, compile_replacements(list.rules));
+		const result = apply_replacements(raw, compile_replacements(list.rules));
+		if (!mark_list_terms) return result;
+		return { ...result, marks: mark_terms(result.text, list.terms, result.marks) };
 	}
 
 	/** Append rules as list lines at the end of the note; creates note and folder if missing. */

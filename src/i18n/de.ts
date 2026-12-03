@@ -29,6 +29,8 @@ const de: Messages = {
 	'review.replaced_one': '1 Ersetzung aus der Liste',
 	'review.replaced_many': '{count} Ersetzungen aus der Liste',
 	'review.heard': 'Gehört: „{text}“',
+	'review.list_term': 'Begriff aus der Ersetzungsliste',
+	'review.deleted': 'Gelöscht: „{text}“',
 	'review.add_to_list': 'Korrekturen in die Ersetzungsliste übernehmen',
 	'list.title': 'Zur Ersetzungsliste hinzufügen',
 	'list.desc': 'Angehakte Einträge werden an {path} angehängt. Links leer: nur Begriff. Rechts leer: das Wort wird gelöscht.',

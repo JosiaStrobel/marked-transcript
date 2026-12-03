@@ -1,6 +1,23 @@
 import { TextAreaComponent } from 'obsidian';
 import { t } from '../i18n';
-import { mark_at, shift_marks, type TextMark } from '../text_marks';
+import { type MarkKind, mark_at, shift_marks, type TextMark } from '../text_marks';
+
+/** CSS class per mark kind. */
+const MARK_CLASS: Record<MarkKind, string> = {
+	replaced: 'voice-notes-mark',
+	deleted: 'voice-notes-mark mod-deleted',
+	term: 'voice-notes-mark mod-term',
+};
+
+/** Half width in px of the hover area of an empty mark (deleted words without a space left). */
+const EMPTY_MARK_HOVER_PX = 5;
+
+/** What a mark stands for: heard text, deleted text or a list term. */
+export function mark_label(mark: TextMark): string {
+	if (mark.kind === 'term') return t('review.list_term');
+	if (mark.kind === 'deleted') return t('review.deleted', { text: mark.from });
+	return t('review.heard', { text: mark.from });
+}
 
 /** Callbacks of the marked text field. */
 export interface MarkedTextAreaOptions {
@@ -14,7 +31,7 @@ export interface MarkedTextAreaOptions {
 /**
  * Text field that highlights marked words (replacements) on a backdrop behind the transparent
  * textarea, so editing, undo and the on-screen keyboard stay those of a normal textarea. Mouse hover
- * over a marked word shows what was heard; touch and pen use the cursor (`on_cursor_mark`).
+ * over a marked word shows what was heard or deleted (or that it is a list term); touch and pen use the cursor (`on_cursor_mark`).
  */
 export class MarkedTextArea {
 	readonly text_area: TextAreaComponent;
@@ -93,7 +110,10 @@ export class MarkedTextArea {
 		let pos = 0;
 		for (const mark of this.marks) {
 			el.appendText(this.value.slice(pos, mark.start));
-			el.createSpan({ cls: 'voice-notes-mark', text: this.value.slice(mark.start, mark.end) });
+			el.createSpan({
+				cls: MARK_CLASS[mark.kind],
+				text: this.value.slice(mark.start, mark.end),
+			});
 			pos = mark.end;
 		}
 		el.appendText(`${this.value.slice(pos)} `);
@@ -118,13 +138,15 @@ export class MarkedTextArea {
 	private on_hover(evt: MouseEvent): void {
 		const spans = Array.from(this.backdrop.querySelectorAll<HTMLElement>('.voice-notes-mark'));
 		const i = spans.findIndex((span) =>
-			Array.from(span.getClientRects()).some(
-				(r) =>
-					evt.clientX >= r.left &&
-					evt.clientX <= r.right &&
+			Array.from(span.getClientRects()).some((r) => {
+				const pad = r.width < 1 ? EMPTY_MARK_HOVER_PX : 0;
+				return (
+					evt.clientX >= r.left - pad &&
+					evt.clientX <= r.right + pad &&
 					evt.clientY >= r.top &&
-					evt.clientY <= r.bottom,
-			),
+					evt.clientY <= r.bottom
+				);
+			}),
 		);
 		const span = spans[i];
 		this.show_tip(span ? { mark: this.marks[i] ?? null, span } : null);
@@ -137,7 +159,7 @@ export class MarkedTextArea {
 		this.hover_mark = mark;
 		this.tip.toggleClass('voice-notes-hidden', !hit || !mark);
 		if (!hit || !mark) return;
-		this.tip.setText(t('review.heard', { text: mark.from }));
+		this.tip.setText(mark_label(mark));
 		const box = this.tip.parentElement?.getBoundingClientRect();
 		const rect = hit.span.getClientRects()[0];
 		if (!box || !rect) return;

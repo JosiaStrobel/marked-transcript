@@ -154,10 +154,17 @@ interface TranscriptionEngine {
     Umbruch, Scroll-Abgleich); das Textfeld bleibt echt (Undo, Einfügen, Tastatur). Statt
     `contenteditable`, weil dort Undo, HTML-Einfügen und Zeilenumbrüche auf Android unsicher sind.
     Gehörtes Wort: mit der Maus als Tooltip über dem Wort, steht der Cursor im Wort (Tippen, Stift)
-    in der Hinweiszeile („Gehört: …“ statt „n Ersetzungen“). Nur Wörter, die sich ändern; gelöschte
-    Füllwörter haben keine Markierung. Die Markierungen wandern beim Bearbeiten mit; wird das
+    in der Hinweiszeile („Gehört: …“ statt „n Ersetzungen“). Nur Wörter, die sich ändern. Gelöschte
+    Wörter (Regel `a ->`): das Leerzeichen an ihrer Stelle rot, ohne Leerzeichen (vor Satzzeichen,
+    am Zeilenanfang) ein schmaler roter Balken, der keinen Platz braucht; „Gelöscht: …“,
+    aufeinanderfolgende als eine Markierung. Die Markierungen wandern beim Bearbeiten mit; wird das
     markierte Wort selbst geändert, entfällt sie. Beim Anhängen eines weiteren Transkripts bleiben
     die alten erhalten.
+  - **Listenbegriffe markieren** (4e, 2026-12-03): Werden die Begriffe gesendet, schreibt das
+    Modell sie meist schon richtig, dann ersetzt das Plugin nichts. Solche Begriffe (ganze Wörter,
+    Groß-/Kleinschreibung egal) werden gepunktet unterstrichen (`--text-accent`), Hover bzw. Cursor
+    zeigt „Begriff aus der Ersetzungsliste“. Grund: Die Begriffe können das Modell auch zu falschen
+    Treffern verleiten, die sonst unauffällig wären. Nur wenn „Begriffe senden“ an ist.
     Details (2026-12-03): Vergleich ohne Satzzeichen am Wortrand, Groß-/Kleinschreibung zählt;
     reine Einfügungen ergeben keinen Vorschlag, gelöschte Wörter eine Lösch-Regel; Gruppen über
     4 Wörter gelten als Umformulierung und fallen weg; Einträge, die schon in der Liste stehen,
@@ -193,6 +200,7 @@ interface TranscriptionEngine {
    - 4b: Begriffe an die Anbieter senden (`context_bias` / `prompt`), Einstellung dazu.
    - 4c: Knopf „Zur Liste“: Wortvergleich (rein, mit Tests), Dialog, Anhängen an die Notiz.
    - 4d: Ersetzte Wörter im Textfeld markieren, gehörtes Wort per Hover bzw. Cursor anzeigen.
+   - 4e: Listenbegriffe, die das Modell selbst geschrieben hat, gepunktet unterstreichen.
 5. Vorhandene Audiodateien transkribieren.
    - 5a: Fenster für vorhandene Dateien (Schalter, Mülleimer, Kopieren beim Einfügen).
    - 5b: Kontextmenü „Transkribieren“ an Audiodateien.

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mark_at, offset_marks, shift_marks, type TextMark } from './text_marks';
 
 /** One mark on "Ripe" in "ein Ripe Test". */
-const RIPE: TextMark = { start: 4, end: 8, from: 'ripe' };
+const RIPE: TextMark = { start: 4, end: 8, kind: 'replaced', from: 'ripe' };
 
 describe('shift_marks', () => {
 	it('keeps marks before an edit', () => {
@@ -15,10 +15,10 @@ describe('shift_marks', () => {
 
 	it('moves marks after an edit', () => {
 		expect(shift_marks('ein Ripe Test', 'Das ist ein Ripe Test', [RIPE])).toEqual([
-			{ start: 12, end: 16, from: 'ripe' },
+			{ start: 12, end: 16, kind: 'replaced', from: 'ripe' },
 		]);
 		expect(shift_marks('ein Ripe Test', 'n Ripe Test', [RIPE])).toEqual([
-			{ start: 2, end: 6, from: 'ripe' },
+			{ start: 2, end: 6, kind: 'replaced', from: 'ripe' },
 		]);
 	});
 
@@ -31,7 +31,7 @@ describe('shift_marks', () => {
 
 describe('offset_marks and mark_at', () => {
 	it('moves all marks', () => {
-		expect(offset_marks([RIPE], 3)).toEqual([{ start: 7, end: 11, from: 'ripe' }]);
+		expect(offset_marks([RIPE], 3)).toEqual([{ start: 7, end: 11, kind: 'replaced', from: 'ripe' }]);
 	});
 
 	it('finds the mark at a cursor inside or right after the word', () => {

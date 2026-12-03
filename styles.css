@@ -135,7 +135,36 @@
 	background: var(--highlight-background, var(--text-highlight-bg));
 }
 
-/* Heard word above a marked word on mouse hover. */
+/* List term the model wrote itself: weaker than a replacement. */
+.voice-notes-mark.mod-term {
+	background: none;
+	text-decoration: underline dotted var(--text-accent);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
+}
+
+/* Place of deleted words: the space left there, or a thin bar that takes no room. */
+.voice-notes-mark.mod-deleted {
+	background: color-mix(in srgb, var(--color-red) 40%, transparent);
+}
+
+.voice-notes-mark.mod-deleted:empty {
+	position: relative;
+	background: none;
+}
+
+.voice-notes-mark.mod-deleted:empty::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: -0.15em;
+	width: 0.3em;
+	border-radius: var(--radius-s);
+	background: color-mix(in srgb, var(--color-red) 60%, transparent);
+}
+
+/* Heard or deleted word (or "list term") above a marked word on mouse hover. */
 .voice-notes-mark-tip {
 	position: absolute;
 	left: var(--voice-notes-tip-left, 0);

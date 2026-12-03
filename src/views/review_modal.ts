@@ -7,7 +7,7 @@ import { offset_marks, type TextMark } from '../text_marks';
 import { AddToListModal } from './add_to_list_modal';
 import { merge_transcript } from '../transcription/merge';
 import { LongPressLabels } from './long_press_labels';
-import { MarkedTextArea } from './marked_text_area';
+import { MarkedTextArea, mark_label } from './marked_text_area';
 import { type EngineChoice, TranscribeBar } from './transcribe_bar';
 
 /** How the review window was closed. */
@@ -143,7 +143,10 @@ export class ReviewModal extends Modal {
 
 	/** Apply the replacement list, then put the transcript into the text field (merge_transcript). */
 	private async apply_transcript(raw: string): Promise<void> {
-		const { text: transcript, count, marks } = await this.opts.replacements.postprocess(raw);
+		const { text: transcript, count, marks } = await this.opts.replacements.postprocess(
+			raw,
+			this.opts.send_terms,
+		);
 		const merged = merge_transcript(this.text, this.untouched, transcript);
 		// Appended after user text: earlier marks stay, the new ones move behind that text.
 		const all_marks: TextMark[] =
@@ -172,7 +175,7 @@ export class ReviewModal extends Modal {
 		if (!el) return;
 		const count = this.replaced_count;
 		el.toggleClass('voice-notes-hidden', !mark && count === 0);
-		if (mark) el.setText(t('review.heard', { text: mark.from }));
+		if (mark) el.setText(mark_label(mark));
 		else el.setText(count === 1 ? t('review.replaced_one') : t('review.replaced_many', { count }));
 	}
 

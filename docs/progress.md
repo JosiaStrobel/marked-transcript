@@ -20,6 +20,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 4c: Knopf „Zur Liste“ – getestet 2026-12-03
   - [x] 4d: Ersetzte Wörter markieren, gehörtes Wort per Hover/Cursor – getestet 2026-12-03
     (Desktop, hell und dunkel; Tablet offen)
+  - [x] 4e: Listenbegriffe vom Modell gepunktet unterstreichen, gelöschte Wörter rot – getestet
+    2026-12-03 (Desktop; Tablet offen)
 - [x] Teilschritt 5: Vorhandene Audiodateien transkribieren (Kontextmenü, Befehl mit Suchliste und
   Dateiauswahl vom Gerät, Audio-Player im Fenster) – getestet 2026-12-03 (Desktop und Tablet)
 
@@ -35,7 +37,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Offen
 
-- Tablet-Test 4d: Tippen in markiertes Wort zeigt „Gehört: …“, Hinterlegung deckungsgleich mit
+- Tablet-Test 4d/4e: Tippen in markiertes Wort zeigt „Gehört: …“, Hinterlegung deckungsgleich mit
   Bildschirmtastatur
 - Tablet-Test von Teilschritt 2: Knöpfe umbrechen, Bildschirmtastatur verdeckt Knöpfe (Textfeld hat
   beim Öffnen den Fokus)?, webm-Upload, Schlüsselbund auf Android
@@ -53,6 +55,9 @@ bestätigen.
   Aufräumen), `src/views/marked_text_area.ts` (Hinterlegung, Tooltip, Cursor-Hinweis).
   Obsidian 1.15 kennt `--text-highlight-bg` nicht mehr → `--highlight-background`; Tooltip mit
   Obsidians `--tooltip-*`-Variablen.
+- 4e umgesetzt: `mark_terms` in `replacements.ts` (mit Tests), Klasse `mod-term`.
+- Gelöschte Wörter: Platzhalter U+E002, `TextMark.kind` (`replaced`, `deleted`, `term`) statt
+  `from: null`; Leerzeichen rot bzw. schmaler Balken (`mod-deleted`).
 
 - Ersetzungsliste im Konzept festgelegt (Notiz im Vault, Listenzeilen, 4a–4c).
 - 4a umgesetzt: `src/replacements.ts` (rein, mit Tests), `src/replacement_note.ts` (liest die Notiz

@@ -1,12 +1,20 @@
 /*
- * Marked ranges in the text field: words the replacement list changed, with what was heard. They
- * follow edits of the text and disappear once the marked word itself is edited. No Obsidian dependency.
+ * Marked ranges in the text field: what the replacement list changed or deleted, with what was
+ * heard, and list terms the model wrote itself. They follow edits of the text and disappear once
+ * the marked text itself is edited. No Obsidian dependency.
  */
 
-/** Range [start, end) of the text that a replacement wrote, and the heard text it replaced. */
+/**
+ * replaced: word written by a rule; deleted: place of deleted words (the space there, or empty);
+ * term: list term the model wrote itself.
+ */
+export type MarkKind = 'replaced' | 'deleted' | 'term';
+
+/** Range [start, end) of the text with its kind and the heard text (empty for terms). */
 export interface TextMark {
 	start: number;
 	end: number;
+	kind: MarkKind;
 	from: string;
 }
 
