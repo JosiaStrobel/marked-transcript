@@ -17,7 +17,8 @@ offline mit Whisper `small` (langsam, ohne Internet) oder online mit Mistral Vox
      - editierbares Textfeld mit dem Transkript
      - Schalter **Audio speichern**
      - Schalter **Audio verlinken** (nur aktiv, wenn gespeichert wird)
-     - Knöpfe **Einfügen** (Strg+Enter), **Neue Notiz**, **Kopieren**, **Verwerfen** (Mülleimer)
+     - Knöpfe **Einfügen** (Strg+Enter), **Neue Notiz**, **Gedankenablage**, **Kopieren**,
+       **Verwerfen** (Mülleimer)
    - Erneut transkribieren mit der anderen Engine bleibt möglich.
 3. **Einfügen** an der Cursor-Position, die beim Start der Aufnahme aktiv war; ist keine Notiz
    offen, eine neue Notiz anlegen. Bei „verlinken“ folgt `![[audio]]` unter dem Text.
@@ -171,6 +172,15 @@ interface TranscriptionEngine {
     werden nicht angeboten. Fehlt die Notiz, wird sie samt Ordner angelegt.
   - Entfernen von Whisper-Halluzinationen (`cleanTranscript`) erst mit der Offline-Engine.
 
+- **Gedankenablage** (2026-12-03): Notiz zum schnellen Sammeln von Gedanken, die später sortiert
+  werden (engl. „Thought dump“). Symbol-Knopf `inbox` zwischen „Kopieren“ und „Neue Notiz“
+  (Tooltip bzw. Label beim Gedrückthalten). Hängt den Text **unten** an die Notiz an (per
+  `vault.process`, Bestehendes bleibt unverändert), Eintrag: Leerzeile, `### YYYY-MM-DD HH:mm`,
+  Leerzeile, Text, ggf. Audio-Einbettung (Link relativ zur Gedankenablage). Die Notiz wird nicht
+  geöffnet, nur Notice „In die Gedankenablage eingefügt“; fehlt sie, wird sie samt Ordner
+  angelegt. Audio-Schalter wie beim Einfügen. Einstellung `dumpFile`, Standard
+  `Voice Notes/Gedankenablage.md`.
+
 ## Einstellungen
 
 | Einstellung | Standard |
@@ -181,6 +191,7 @@ interface TranscriptionEngine {
 | Audio verlinken (Vorgabe im Fenster) | an |
 | API-Key je Anbieter (Name des Secrets in `SecretStorage`) | leer |
 | URL, Modell und Name (nur eigener Endpunkt) | leer |
+| Gedankenablage | `Voice Notes/Gedankenablage.md` |
 | Notiz mit Ersetzungsliste | `Voice Notes/Replacements.md` |
 | Begriffe an den Anbieter senden | an |
 | Offline-Modell | `small` (Desktop) |
@@ -206,6 +217,10 @@ interface TranscriptionEngine {
    - 5b: Kontextmenü „Transkribieren“ an Audiodateien.
    - 5c: Befehl mit Suchliste (Vault-Dateien und „Vom Gerät wählen …“).
 6. Tablet: Bedienung, Speicher, Modellgröße.
+7. Gedankenablage.
+   - 7a: Knopf im Fenster, Einstellung `dumpFile`, Eintrag mit Zeitstempel unten anhängen.
+   - 7b (optional, offen): Befehl „Aufnahme in Gedankenablage“ (ID `record-to-dump`, Ablage als
+     Hauptaktion) oder Einstellung „ohne offene Notiz in die Gedankenablage“.
 
 ## Offen
 

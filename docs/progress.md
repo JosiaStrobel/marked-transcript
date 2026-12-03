@@ -24,6 +24,10 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
     2026-12-03 (Desktop; Tablet offen)
 - [x] Teilschritt 5: Vorhandene Audiodateien transkribieren (Kontextmenü, Befehl mit Suchliste und
   Dateiauswahl vom Gerät, Audio-Player im Fenster) – getestet 2026-12-03 (Desktop und Tablet)
+- [ ] Teilschritt 7: Gedankenablage
+  - [x] 7a: Knopf im Fenster, Einstellung, Eintrag mit Zeitstempel – getestet 2026-12-03 (Desktop);
+    Format des Eintrags wird noch überarbeitet (Leerzeile nach der Überschrift zu groß)
+  - [ ] 7b: Befehl „Aufnahme in Gedankenablage“ (optional, noch nicht entschieden)
 
 ## Bekannte Probleme
 
@@ -49,6 +53,11 @@ Teilschritt 3 (Offline) zurückgestellt; vor Beginn die Entscheidungen im Konzep
 bestätigen.
 
 ## Notizen zur Sitzung 2026-12-03
+
+- 7a umgesetzt: `append_dump_entry` in `voice_note_format.ts` (mit Tests), `deliver_text` in
+  `insert_target.ts` (Cursor, neue Notiz, Gedankenablage; ersetzt die doppelte Einfüge-Logik in
+  `recording_session.ts` und `audio_file_review.ts`), `InsertChoice.dest` statt `new_note`,
+  `create_with_folder` auch für die Ersetzungsliste.
 
 - 4d umgesetzt: `src/text_marks.ts` (Markierungen verschieben, rein, mit Tests),
   `apply_replacements` liefert `marks` (Platzhalterzeichen U+E000/U+E001 überstehen das

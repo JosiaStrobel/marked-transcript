@@ -4,6 +4,7 @@ import { is_in_list, suggest_rules } from '../list_suggestions';
 import type { ReplacementNote } from '../replacement_note';
 import type { ReplacementRule } from '../replacements';
 import { offset_marks, type TextMark } from '../text_marks';
+import type { InsertDest } from '../insert_target';
 import { AddToListModal } from './add_to_list_modal';
 import { merge_transcript } from '../transcription/merge';
 import { LongPressLabels } from './long_press_labels';
@@ -30,7 +31,7 @@ export interface InsertChoice {
 	save_audio: boolean;
 	/** Already combined with "save audio". */
 	link_audio: boolean;
-	new_note: boolean;
+	dest: InsertDest;
 }
 
 /** Inputs and callbacks of the review window. */
@@ -52,7 +53,7 @@ export interface ReviewOptions {
 	send_terms: boolean;
 	save_audio: boolean;
 	link_audio: boolean;
-	/** Insert the text at the remembered cursor, or into a new note if `choice.new_note` is set. */
+	/** Insert the text at the remembered cursor, into a new note or the thought dump. */
 	on_insert: (text: string, choice: InsertChoice) => Promise<void>;
 	/** Called once when the window closes. */
 	on_close: (outcome: ReviewOutcome) => void;
@@ -116,7 +117,7 @@ export class ReviewModal extends Modal {
 		this.add_buttons(contentEl);
 
 		this.scope.register(['Mod'], 'Enter', () => {
-			void this.insert(false);
+			void this.insert('cursor');
 			return false;
 		});
 		text_area.text_area.inputEl.focus();
@@ -226,18 +227,25 @@ export class ReviewModal extends Modal {
 			});
 		new ButtonComponent(buttons).setButtonText(t('review.copy')).onClick(() => void this.copy());
 		new ButtonComponent(buttons)
+			.setIcon('inbox')
+			.setTooltip(t('review.dump_tooltip'))
+			.setClass('voice-notes-icon-button')
+			.onClick(() => {
+				if (!labels.consume_click()) void this.insert('dump');
+			});
+		new ButtonComponent(buttons)
 			.setButtonText(t('review.new_note'))
 			.setTooltip(t('review.new_note_tooltip'))
-			.onClick(() => void this.insert(true));
+			.onClick(() => void this.insert('new-note'));
 		new ButtonComponent(buttons)
 			.setButtonText(t('review.insert'))
 			.setTooltip(t('review.insert_tooltip'))
 			.setCta()
-			.onClick(() => void this.insert(false));
+			.onClick(() => void this.insert('cursor'));
 	}
 
-	/** Insert text (and audio embed) and close. */
-	private async insert(new_note: boolean): Promise<void> {
+	/** Insert text (and audio embed) at `dest` and close. */
+	private async insert(dest: InsertDest): Promise<void> {
 		if (this.busy) return;
 		const link = this.save_audio && this.link_audio;
 		if (!this.text.trim() && !link) {
@@ -246,7 +254,7 @@ export class ReviewModal extends Modal {
 		}
 		this.busy = true;
 		try {
-			await this.opts.on_insert(this.text, { save_audio: this.save_audio, link_audio: link, new_note });
+			await this.opts.on_insert(this.text, { save_audio: this.save_audio, link_audio: link, dest });
 			this.outcome = { kind: 'inserted', save_audio: this.save_audio };
 			this.close();
 		} catch (e) {

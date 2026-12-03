@@ -18,6 +18,8 @@ export interface PluginSettings {
 	language: string;
 	/** Vault path of the note with the replacement list. */
 	replacementsFile: string;
+	/** Vault path of the thought dump note that collects quick thoughts. */
+	dumpFile: string;
 	/** Send the terms of the replacement list to the provider as spelling hints. */
 	sendTerms: boolean;
 	/** Names of the API key secrets in Obsidian's SecretStorage (never the key itself). */
@@ -40,6 +42,7 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	linkAudio: true,
 	language: 'de',
 	replacementsFile: 'Voice Notes/Replacements.md',
+	dumpFile: 'Voice Notes/Gedankenablage.md',
 	sendTerms: true,
 	mistralSecret: '',
 	groqSecret: '',
@@ -101,6 +104,7 @@ export function parse_settings(raw: unknown): PluginSettings {
 	if (typeof raw.linkAudio === 'boolean') settings.linkAudio = raw.linkAudio;
 	settings.language = clean_language(raw.language) ?? settings.language;
 	settings.replacementsFile = clean_note_path(raw.replacementsFile) ?? settings.replacementsFile;
+	settings.dumpFile = clean_note_path(raw.dumpFile) ?? settings.dumpFile;
 	if (typeof raw.sendTerms === 'boolean') settings.sendTerms = raw.sendTerms;
 	settings.mistralSecret = trimmed(raw.mistralSecret) ?? settings.mistralSecret;
 	settings.groqSecret = trimmed(raw.groqSecret) ?? settings.groqSecret;

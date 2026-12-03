@@ -1,7 +1,7 @@
 import { getIcon, Notice, TFile } from 'obsidian';
 import { save_audio_file } from './audio_store';
 import { t } from './i18n';
-import { audio_embed, capture_target, insert_text, type InsertTarget } from './insert_target';
+import { capture_target, deliver_text, type InsertTarget } from './insert_target';
 import type MainPlugin from './main';
 import { ReplacementNote } from './replacement_note';
 import { engine_choices } from './transcription/engine_choices';
@@ -10,7 +10,6 @@ import { type AudioToggles, type InsertChoice, ReviewModal } from './views/revie
 import {
 	AUDIO_ACCEPT,
 	audio_mime,
-	build_insert_text,
 	is_audio_extension,
 	split_file_name,
 } from './voice_note_format';
@@ -66,9 +65,8 @@ async function review_vault_file(
 		return;
 	}
 	open_review(plugin, file.name, recording, 'link-only', async (text, choice) => {
-		const dest = choice.new_note ? null : target;
-		const embed = choice.link_audio ? audio_embed(app, file, dest) : null;
-		await insert_text(app, dest, build_insert_text(text, embed));
+		const linked = choice.link_audio ? file : null;
+		await deliver_text(app, choice.dest, target, plugin.settings.dumpFile, text, linked);
 	});
 }
 
@@ -79,8 +77,7 @@ function review_device_file(plugin: MainPlugin, file: File, target: InsertTarget
 	// Android often reports no MIME type; the extension tells the server the format.
 	const recording = new Blob([file], { type: file.type || audio_mime(ext) });
 	open_review(plugin, file.name, recording, 'save-and-link', async (text, choice) => {
-		const dest = choice.new_note ? null : target;
-		let embed: string | null = null;
+		let linked: TFile | null = null;
 		if (choice.save_audio) {
 			let saved: TFile;
 			try {
@@ -89,9 +86,9 @@ function review_device_file(plugin: MainPlugin, file: File, target: InsertTarget
 				new Notice(t('notice.save_failed'));
 				throw e;
 			}
-			if (choice.link_audio) embed = audio_embed(app, saved, dest);
+			if (choice.link_audio) linked = saved;
 		}
-		await insert_text(app, dest, build_insert_text(text, embed));
+		await deliver_text(app, choice.dest, target, settings.dumpFile, text, linked);
 	});
 }
 

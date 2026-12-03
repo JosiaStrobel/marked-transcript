@@ -51,6 +51,16 @@ export class SettingsTab extends PluginSettingTab {
 				},
 			},
 			{
+				name: t('settings.dump_file.name'),
+				desc: t('settings.dump_file.desc'),
+				control: {
+					type: 'file',
+					key: 'dumpFile',
+					placeholder: 'Voice Notes/Gedankenablage.md',
+					filter: (file) => file.extension === 'md',
+				},
+			},
+			{
 				name: t('settings.replacements_file.name'),
 				desc: t('settings.replacements_file.desc'),
 				control: {

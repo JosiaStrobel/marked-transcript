@@ -1,4 +1,5 @@
 import { type App, normalizePath } from 'obsidian';
+import { create_with_folder } from './insert_target';
 import { append_lines, format_list_line } from './list_suggestions';
 import {
 	apply_replacements,
@@ -54,11 +55,6 @@ export class ReplacementNote {
 			await this.app.vault.process(file, (data) => append_lines(data, lines));
 			return;
 		}
-		const slash = this.path.lastIndexOf('/');
-		const folder = slash > 0 ? this.path.slice(0, slash) : '';
-		if (folder && !this.app.vault.getFolderByPath(folder)) {
-			await this.app.vault.createFolder(folder);
-		}
-		await this.app.vault.create(this.path, append_lines('', lines));
+		await create_with_folder(this.app, this.path, append_lines('', lines));
 	}
 }

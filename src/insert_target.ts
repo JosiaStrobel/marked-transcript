@@ -1,6 +1,9 @@
-import { type App, type EditorPosition, MarkdownView, normalizePath, type TFile } from 'obsidian';
+import { type App, type EditorPosition, MarkdownView, normalizePath, Notice, type TFile } from 'obsidian';
 import { t } from './i18n';
-import { file_timestamp } from './voice_note_format';
+import { append_dump_entry, build_insert_text, file_timestamp } from './voice_note_format';
+
+/** Where the review window puts the text: remembered cursor, new note or thought dump. */
+export type InsertDest = 'cursor' | 'new-note' | 'dump';
 
 /** Note and cursor position that were active when the recording started. */
 export interface InsertTarget {
@@ -46,7 +49,7 @@ function insert_in_view(app: App, view: MarkdownView, pos: EditorPosition, text:
  * if there is no target (or the note is gone) a new note is created. Pass null to force a new note.
  * Returns the note that received the text.
  */
-export async function insert_text(app: App, target: InsertTarget | null, text: string): Promise<TFile> {
+async function insert_text(app: App, target: InsertTarget | null, text: string): Promise<TFile> {
 	const file = target ? app.vault.getFileByPath(target.file_path) : null;
 	if (target && file) {
 		let view = find_view(app, file);
@@ -76,8 +79,45 @@ async function create_note(app: App, text: string): Promise<TFile> {
 	return file;
 }
 
-/** Embed for an audio file, following the user's link format settings. */
-export function audio_embed(app: App, audio: TFile, source: InsertTarget | null): string {
-	const link = app.fileManager.generateMarkdownLink(audio, source?.file_path ?? '');
+/** Embed for an audio file linked from `source_path`, following the user's link settings. */
+function audio_embed(app: App, audio: TFile, source_path: string): string {
+	const link = app.fileManager.generateMarkdownLink(audio, source_path);
 	return link.startsWith('!') ? link : `!${link}`;
+}
+
+/** Create a note with `content`, including missing parent folders. */
+export async function create_with_folder(app: App, path: string, content: string): Promise<TFile> {
+	const slash = path.lastIndexOf('/');
+	const folder = slash > 0 ? path.slice(0, slash) : '';
+	if (folder && !app.vault.getFolderByPath(folder)) await app.vault.createFolder(folder);
+	return app.vault.create(path, content);
+}
+
+/** Append a timestamped entry to the thought dump note (created if missing); it is not opened. */
+async function append_to_dump(app: App, path: string, text: string): Promise<void> {
+	const now = new Date();
+	const file = app.vault.getFileByPath(path);
+	if (file) await app.vault.process(file, (data) => append_dump_entry(data, now, text));
+	else await create_with_folder(app, path, append_dump_entry('', now, text));
+	new Notice(t('notice.dump_added'));
+}
+
+/**
+ * Put the reviewed text and the optional audio embed where `dest` says: at the remembered cursor,
+ * into a new note or at the end of the thought dump note at `dump_path`.
+ */
+export async function deliver_text(
+	app: App,
+	dest: InsertDest,
+	target: InsertTarget | null,
+	dump_path: string,
+	text: string,
+	audio: TFile | null,
+): Promise<void> {
+	const dump = normalizePath(dump_path);
+	const cursor = dest === 'cursor' ? target : null;
+	const source = dest === 'dump' ? dump : (cursor?.file_path ?? '');
+	const content = build_insert_text(text, audio ? audio_embed(app, audio, source) : null);
+	if (dest === 'dump') await append_to_dump(app, dump, content);
+	else await insert_text(app, cursor, content);
 }

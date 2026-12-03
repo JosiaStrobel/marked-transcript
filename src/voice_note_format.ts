@@ -79,3 +79,22 @@ export function split_file_name(name: string): { base: string; ext: string } {
 	if (dot <= 0) return { base: name, ext: '' };
 	return { base: name.slice(0, dot), ext: name.slice(dot + 1).toLowerCase() };
 }
+
+/** Local time "YYYY-MM-DD HH:mm" for entry headings. */
+export function heading_timestamp(date: Date): string {
+	const day = `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+	return `${day} ${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+}
+
+/**
+ * Append an entry "### <time>" with `body` at the end of a note, separated by a blank line.
+ * Keeps the note's line endings and leaves the existing content untouched.
+ */
+export function append_dump_entry(content: string, date: Date, body: string): string {
+	const eol = content.includes('\r\n') ? '\r\n' : '\n';
+	const entry = [`### ${heading_timestamp(date)}`, '', ...body.split(/\r?\n/)].join(eol) + eol;
+	if (content.trim() === '') return content + entry;
+	const trailing = /(\r?\n)*$/.exec(content)?.[0] ?? '';
+	const breaks = trailing.split('\n').length - 1;
+	return content + eol.repeat(Math.max(0, 2 - breaks)) + entry;
+}

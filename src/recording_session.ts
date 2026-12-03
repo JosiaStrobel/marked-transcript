@@ -1,13 +1,13 @@
 import { Notice, Platform, type TFile } from 'obsidian';
 import { save_audio_file } from './audio_store';
 import { t } from './i18n';
-import { audio_embed, capture_target, insert_text, type InsertTarget } from './insert_target';
+import { capture_target, deliver_text, type InsertTarget } from './insert_target';
 import type MainPlugin from './main';
 import { Recorder, type RecordingResult } from './recorder';
 import { ReplacementNote } from './replacement_note';
 import { engine_choices } from './transcription/engine_choices';
 import { ReviewModal } from './views/review_modal';
-import { audio_base_name, build_insert_text, format_duration, mime_to_ext } from './voice_note_format';
+import { audio_base_name, format_duration, mime_to_ext } from './voice_note_format';
 
 /** Refresh interval of the recording timer, in ms. */
 const TIMER_MS = 1000;
@@ -120,9 +120,8 @@ export class RecordingSession {
 			save_audio: settings.saveAudio,
 			link_audio: settings.linkAudio,
 			on_insert: async (text, choice) => {
-				const dest = choice.new_note ? null : target;
-				const embed = choice.link_audio && audio ? audio_embed(app, audio, dest) : null;
-				await insert_text(app, dest, build_insert_text(text, embed));
+				const linked = choice.link_audio ? audio : null;
+				await deliver_text(app, choice.dest, target, settings.dumpFile, text, linked);
 			},
 			on_close: (outcome) => {
 				// Esc/× keeps the recording; only an explicit discard or "don't save" removes it.
