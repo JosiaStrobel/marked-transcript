@@ -14,10 +14,10 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
     2026-12-02 (Desktop)
 - [ ] Teilschritt 3: Offline-Engine Whisper – zurückgestellt (Analyse und offene Entscheidungen im
   Konzept, „Offen“)
-- [ ] Teilschritt 4: Ersetzungsliste
+- [x] Teilschritt 4: Ersetzungsliste
   - [x] 4a: Liste lesen und ersetzen, Einstellung, Hinweis im Fenster – getestet 2026-12-03
   - [x] 4b: Begriffe an die Anbieter senden – getestet 2026-12-03 (Groq, Mistral)
-  - [ ] 4c: Knopf „Zur Liste“
+  - [x] 4c: Knopf „Zur Liste“ – getestet 2026-12-03
 - [x] Teilschritt 5: Vorhandene Audiodateien transkribieren (Kontextmenü, Befehl mit Suchliste und
   Dateiauswahl vom Gerät, Audio-Player im Fenster) – getestet 2026-12-03 (Desktop und Tablet)
 
@@ -38,8 +38,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Nächster Schritt
 
-4c (Knopf „Zur Liste“). Daneben
-Tablet-Test von Teilschritt 2.
+Tablet-Test von Teilschritt 2 (siehe „Offen“), dann Teilschritt 6 (Tablet: Bedienung, Speicher).
 Teilschritt 3 (Offline) zurückgestellt; vor Beginn die Entscheidungen im Konzept („Offen“)
 bestätigen.
 
@@ -54,6 +53,9 @@ bestätigen.
   Multipart-Felder als Liste (wiederholbare Namen), Einstellung `sendTerms`.
 - Test 4b: Groq wirkt; Mistral mit `voxtral-mini-latest` ignoriert `context_bias` → Modell auf
   `voxtral-mini-transcribe-3` umgestellt, damit getestet.
+- 4c umgesetzt: `src/list_suggestions.ts` (Wortvergleich per LCS, Zeilen formatieren und
+  anhängen, mit Tests), `src/views/add_to_list_modal.ts`, `ReplacementNote` (Klasse statt
+  Einzelfunktionen) in `src/replacement_note.ts`.
 
 ## Notizen zur Sitzung 2026-12-02 (3)
 

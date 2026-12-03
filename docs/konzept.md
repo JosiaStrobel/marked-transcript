@@ -148,6 +148,10 @@ interface TranscriptionEngine {
     Vorschlag `falsch -> richtig` (reine Satzzeichen-Änderungen fallen weg). Dialog (Mobile oben) mit
     Häkchen und bearbeitbaren Feldern; „Übernehmen“ hängt die Zeilen per `vault.process` am Ende der
     Notiz an. Ohne Unterschiede, aber mit Markierung: markierter Text als Begriff.
+    Details (2026-12-03): Vergleich ohne Satzzeichen am Wortrand, Groß-/Kleinschreibung zählt;
+    reine Einfügungen ergeben keinen Vorschlag, gelöschte Wörter eine Lösch-Regel; Gruppen über
+    4 Wörter gelten als Umformulierung und fallen weg; Einträge, die schon in der Liste stehen,
+    werden nicht angeboten. Fehlt die Notiz, wird sie samt Ordner angelegt.
   - Entfernen von Whisper-Halluzinationen (`cleanTranscript`) erst mit der Offline-Engine.
 
 ## Einstellungen

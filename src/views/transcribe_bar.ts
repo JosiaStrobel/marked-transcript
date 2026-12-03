@@ -1,6 +1,5 @@
 import { ButtonComponent, Notice } from 'obsidian';
 import { t } from '../i18n';
-import type { TermsLoader } from '../replacement_note';
 import { type TranscriptionEngine, TranscriptionError } from '../transcription/engine';
 
 /** Refresh interval of the elapsed-time display, in ms. */
@@ -18,7 +17,7 @@ export interface TranscribeBarOptions {
 	recording: Blob;
 	language: string;
 	/** Vocabulary terms for the engine, loaded before each run. */
-	load_terms: TermsLoader;
+	load_terms: () => Promise<readonly string[]>;
 	/** Receives the transcript of a successful run. */
 	on_result: (text: string) => void;
 }

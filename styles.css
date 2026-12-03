@@ -62,3 +62,26 @@
 	color: var(--text-muted);
 	font-size: var(--font-ui-small);
 }
+
+/* Suggestions for the replacement list: toggle, heard → written; inputs share the width. */
+.voice-notes-list-rows {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
+	margin-block: var(--size-4-3);
+}
+
+.voice-notes-list-row {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+}
+
+.voice-notes-list-row input[type='text'] {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.voice-notes-list-arrow {
+	color: var(--text-muted);
+}

@@ -1,6 +1,9 @@
 import { type App, ButtonComponent, Modal, Notice, Setting, TextAreaComponent } from 'obsidian';
 import { t } from '../i18n';
-import type { TermsLoader, TranscriptPostprocess } from '../replacement_note';
+import { is_in_list, suggest_rules } from '../list_suggestions';
+import type { ReplacementNote } from '../replacement_note';
+import type { ReplacementRule } from '../replacements';
+import { AddToListModal } from './add_to_list_modal';
 import { merge_transcript } from '../transcription/merge';
 import { LongPressLabels } from './long_press_labels';
 import { type EngineChoice, TranscribeBar } from './transcribe_bar';
@@ -41,10 +44,10 @@ export interface ReviewOptions {
 	engines: EngineChoice[];
 	/** Spoken language passed to the engines. */
 	language: string;
-	/** Applied to every transcript before it enters the text field (replacement list). */
-	postprocess: TranscriptPostprocess;
-	/** Vocabulary terms sent to the engines. */
-	load_terms: TermsLoader;
+	/** Replacement list: applied to every transcript, source of terms and new entries. */
+	replacements: ReplacementNote;
+	/** Send the terms of the list to the engines. */
+	send_terms: boolean;
 	save_audio: boolean;
 	link_audio: boolean;
 	/** Insert the text at the remembered cursor, or into a new note if `choice.new_note` is set. */
@@ -62,6 +65,8 @@ export class ReviewModal extends Modal {
 	private text_area: TextAreaComponent | null = null;
 	/** Hint below the text field with the number of replacements of the last transcript. */
 	private replaced_el: HTMLElement | null = null;
+	/** Text field content right after the last transcription; base for list suggestions. */
+	private last_transcript: string | null = null;
 	private save_audio: boolean;
 	private link_audio: boolean;
 	private busy = false;
@@ -91,7 +96,8 @@ export class ReviewModal extends Modal {
 			choices: this.opts.engines,
 			recording: this.opts.recording,
 			language: this.opts.language,
-			load_terms: this.opts.load_terms,
+			load_terms: async () =>
+				this.opts.send_terms ? (await this.opts.replacements.read()).terms : [],
 			on_result: (transcript) => void this.apply_transcript(transcript),
 		});
 		const text_area = new TextAreaComponent(contentEl)
@@ -131,11 +137,12 @@ export class ReviewModal extends Modal {
 
 	/** Apply the replacement list, then put the transcript into the text field (merge_transcript). */
 	private async apply_transcript(raw: string): Promise<void> {
-		const { text: transcript, count } = await this.opts.postprocess(raw);
+		const { text: transcript, count } = await this.opts.replacements.postprocess(raw);
 		this.show_replaced(count);
 		const merged = merge_transcript(this.text, this.untouched, transcript);
 		this.text = merged.text;
 		this.untouched = merged.untouched;
+		this.last_transcript = merged.text;
 		this.text_area?.setValue(merged.text);
 		this.text_area?.inputEl.focus();
 	}
@@ -186,6 +193,13 @@ export class ReviewModal extends Modal {
 			.onClick(() => {
 				if (!labels.consume_click()) this.discard();
 			});
+		new ButtonComponent(buttons)
+			.setIcon('list-plus')
+			.setTooltip(t('review.add_to_list'))
+			.setClass('voice-notes-icon-button')
+			.onClick(() => {
+				if (!labels.consume_click()) void this.add_to_list();
+			});
 		new ButtonComponent(buttons).setButtonText(t('review.copy')).onClick(() => void this.copy());
 		new ButtonComponent(buttons)
 			.setButtonText(t('review.new_note'))
@@ -217,6 +231,45 @@ export class ReviewModal extends Modal {
 		} finally {
 			this.busy = false;
 		}
+	}
+
+	/**
+	 * Suggest list entries from the corrections since the last transcript; without corrections, the
+	 * selected text as a term. Entries already in the list are left out.
+	 */
+	private async add_to_list(): Promise<void> {
+		const note = this.opts.replacements;
+		let suggestions: ReplacementRule[] =
+			this.last_transcript === null ? [] : suggest_rules(this.last_transcript, this.text);
+		if (suggestions.length === 0) {
+			const selected = this.selected_text();
+			if (selected) suggestions = [{ from: '', to: selected }];
+		}
+		if (suggestions.length === 0) {
+			new Notice(t('notice.list_nothing'));
+			return;
+		}
+		const list = await note.read();
+		const fresh = suggestions.filter((rule) => !is_in_list(list, rule));
+		if (fresh.length === 0) {
+			new Notice(t('notice.list_known'));
+			return;
+		}
+		new AddToListModal(this.app, {
+			suggestions: fresh,
+			path: note.path,
+			on_add: async (rules) => {
+				await note.append(rules);
+				new Notice(t('notice.list_added', { count: rules.length }));
+			},
+		}).open();
+	}
+
+	/** Selected text of the text field (kept while the field is not focused), trimmed. */
+	private selected_text(): string {
+		const input = this.text_area?.inputEl;
+		if (!input) return '';
+		return input.value.slice(input.selectionStart, input.selectionEnd).replace(/\s+/g, ' ').trim();
 	}
 
 	/** Throw away text and recording. */
