@@ -28,6 +28,7 @@ const de: Messages = {
 	'review.engine_custom': 'Eigener',
 	'review.replaced_one': '1 Ersetzung aus der Liste',
 	'review.replaced_many': '{count} Ersetzungen aus der Liste',
+	'review.heard': 'Gehört: „{text}“',
 	'review.add_to_list': 'Korrekturen in die Ersetzungsliste übernehmen',
 	'list.title': 'Zur Ersetzungsliste hinzufügen',
 	'list.desc': 'Angehakte Einträge werden an {path} angehängt. Links leer: nur Begriff. Rechts leer: das Wort wird gelöscht.',

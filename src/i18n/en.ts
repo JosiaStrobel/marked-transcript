@@ -26,6 +26,7 @@ const en = {
 	'review.engine_custom': 'Custom',
 	'review.replaced_one': '1 replacement from the list',
 	'review.replaced_many': '{count} replacements from the list',
+	'review.heard': 'Heard: "{text}"',
 	'review.add_to_list': 'Add corrections to the replacement list',
 	'list.title': 'Add to replacement list',
 	'list.desc': 'Checked entries are appended to {path}. Left side empty: term only. Right side empty: the word is deleted.',

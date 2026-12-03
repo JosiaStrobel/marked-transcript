@@ -148,6 +148,16 @@ interface TranscriptionEngine {
     Vorschlag `falsch -> richtig` (reine Satzzeichen-Änderungen fallen weg). Dialog (Mobile oben) mit
     Häkchen und bearbeitbaren Feldern; „Übernehmen“ hängt die Zeilen per `vault.process` am Ende der
     Notiz an. Ohne Unterschiede, aber mit Markierung: markierter Text als Begriff.
+  - **Ersetzte Wörter markieren** (4d, 2026-12-03): farbiger Hintergrund
+    (`--highlight-background`; `--text-highlight-bg` gibt es in 1.15 nicht mehr, nur Rückfall)
+    über eine Hinterlegung hinter dem transparenten `<textarea>` (gleiche Schrift, Polsterung,
+    Umbruch, Scroll-Abgleich); das Textfeld bleibt echt (Undo, Einfügen, Tastatur). Statt
+    `contenteditable`, weil dort Undo, HTML-Einfügen und Zeilenumbrüche auf Android unsicher sind.
+    Gehörtes Wort: mit der Maus als Tooltip über dem Wort, steht der Cursor im Wort (Tippen, Stift)
+    in der Hinweiszeile („Gehört: …“ statt „n Ersetzungen“). Nur Wörter, die sich ändern; gelöschte
+    Füllwörter haben keine Markierung. Die Markierungen wandern beim Bearbeiten mit; wird das
+    markierte Wort selbst geändert, entfällt sie. Beim Anhängen eines weiteren Transkripts bleiben
+    die alten erhalten.
     Details (2026-12-03): Vergleich ohne Satzzeichen am Wortrand, Groß-/Kleinschreibung zählt;
     reine Einfügungen ergeben keinen Vorschlag, gelöschte Wörter eine Lösch-Regel; Gruppen über
     4 Wörter gelten als Umformulierung und fallen weg; Einträge, die schon in der Liste stehen,
@@ -182,6 +192,7 @@ interface TranscriptionEngine {
      automatisches Ersetzen nach der Transkription, Hinweis „n Ersetzungen“, `LICENSE`.
    - 4b: Begriffe an die Anbieter senden (`context_bias` / `prompt`), Einstellung dazu.
    - 4c: Knopf „Zur Liste“: Wortvergleich (rein, mit Tests), Dialog, Anhängen an die Notiz.
+   - 4d: Ersetzte Wörter im Textfeld markieren, gehörtes Wort per Hover bzw. Cursor anzeigen.
 5. Vorhandene Audiodateien transkribieren.
    - 5a: Fenster für vorhandene Dateien (Schalter, Mülleimer, Kopieren beim Einfügen).
    - 5b: Kontextmenü „Transkribieren“ an Audiodateien.

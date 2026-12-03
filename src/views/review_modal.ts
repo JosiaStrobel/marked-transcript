@@ -1,11 +1,13 @@
-import { type App, ButtonComponent, Modal, Notice, Setting, TextAreaComponent } from 'obsidian';
+import { type App, ButtonComponent, Modal, Notice, Setting } from 'obsidian';
 import { t } from '../i18n';
 import { is_in_list, suggest_rules } from '../list_suggestions';
 import type { ReplacementNote } from '../replacement_note';
 import type { ReplacementRule } from '../replacements';
+import { offset_marks, type TextMark } from '../text_marks';
 import { AddToListModal } from './add_to_list_modal';
 import { merge_transcript } from '../transcription/merge';
 import { LongPressLabels } from './long_press_labels';
+import { MarkedTextArea } from './marked_text_area';
 import { type EngineChoice, TranscribeBar } from './transcribe_bar';
 
 /** How the review window was closed. */
@@ -62,9 +64,11 @@ export class ReviewModal extends Modal {
 	/** Text field content that is still an unchanged transcript (replaced by the next run). */
 	private untouched: string | null = null;
 	private transcribe_bar: TranscribeBar | null = null;
-	private text_area: TextAreaComponent | null = null;
-	/** Hint below the text field with the number of replacements of the last transcript. */
+	private text_area: MarkedTextArea | null = null;
+	/** Hint below the text field: heard word at the cursor, else number of replacements. */
 	private replaced_el: HTMLElement | null = null;
+	/** Replacements in the last transcript, shown while the cursor is not in a marked word. */
+	private replaced_count = 0;
 	/** Text field content right after the last transcription; base for list suggestions. */
 	private last_transcript: string | null = null;
 	private save_audio: boolean;
@@ -100,10 +104,11 @@ export class ReviewModal extends Modal {
 				this.opts.send_terms ? (await this.opts.replacements.read()).terms : [],
 			on_result: (transcript) => void this.apply_transcript(transcript),
 		});
-		const text_area = new TextAreaComponent(contentEl)
-			.setPlaceholder(t('review.text_placeholder'))
-			.onChange((value) => (this.text = value));
-		text_area.inputEl.addClass('voice-notes-review-text');
+		const text_area = new MarkedTextArea(contentEl, {
+			placeholder: t('review.text_placeholder'),
+			on_change: (value) => (this.text = value),
+			on_cursor_mark: (mark) => this.show_hint(mark),
+		});
 		this.text_area = text_area;
 		this.replaced_el = contentEl.createDiv({ cls: 'voice-notes-hint voice-notes-hidden' });
 
@@ -114,12 +119,13 @@ export class ReviewModal extends Modal {
 			void this.insert(false);
 			return false;
 		});
-		text_area.inputEl.focus();
+		text_area.text_area.inputEl.focus();
 	}
 
 	/** Report how the window was closed. */
 	onClose(): void {
 		this.transcribe_bar?.abort();
+		this.text_area?.destroy();
 		if (this.audio_url) URL.revokeObjectURL(this.audio_url);
 		this.audio_url = null;
 		this.contentEl.empty();
@@ -137,22 +143,37 @@ export class ReviewModal extends Modal {
 
 	/** Apply the replacement list, then put the transcript into the text field (merge_transcript). */
 	private async apply_transcript(raw: string): Promise<void> {
-		const { text: transcript, count } = await this.opts.replacements.postprocess(raw);
-		this.show_replaced(count);
+		const { text: transcript, count, marks } = await this.opts.replacements.postprocess(raw);
 		const merged = merge_transcript(this.text, this.untouched, transcript);
+		// Appended after user text: earlier marks stay, the new ones move behind that text.
+		const all_marks: TextMark[] =
+			merged.untouched === null
+				? [
+						...this.marks(),
+						...offset_marks(marks, merged.text.length - transcript.length),
+					]
+				: marks;
 		this.text = merged.text;
 		this.untouched = merged.untouched;
 		this.last_transcript = merged.text;
-		this.text_area?.setValue(merged.text);
-		this.text_area?.inputEl.focus();
+		this.replaced_count = count;
+		this.text_area?.set_value(merged.text, all_marks);
+		this.text_area?.text_area.inputEl.focus();
 	}
 
-	/** Show how many replacements the last transcript got; hidden for none. */
-	private show_replaced(count: number): void {
+	/** Marks of the text field. */
+	private marks(): TextMark[] {
+		return this.text_area?.get_marks() ?? [];
+	}
+
+	/** Heard word of the mark at the cursor, else how many replacements; hidden for none. */
+	private show_hint(mark: TextMark | null): void {
 		const el = this.replaced_el;
 		if (!el) return;
-		el.toggleClass('voice-notes-hidden', count === 0);
-		el.setText(count === 1 ? t('review.replaced_one') : t('review.replaced_many', { count }));
+		const count = this.replaced_count;
+		el.toggleClass('voice-notes-hidden', !mark && count === 0);
+		if (mark) el.setText(t('review.heard', { text: mark.from }));
+		else el.setText(count === 1 ? t('review.replaced_one') : t('review.replaced_many', { count }));
 	}
 
 	/** Toggles "save audio" and "link audio" (link only while saving), as far as they apply. */
@@ -267,7 +288,7 @@ export class ReviewModal extends Modal {
 
 	/** Selected text of the text field (kept while the field is not focused), trimmed. */
 	private selected_text(): string {
-		const input = this.text_area?.inputEl;
+		const input = this.text_area?.text_area.inputEl;
 		if (!input) return '';
 		return input.value.slice(input.selectionStart, input.selectionEnd).replace(/\s+/g, ' ').trim();
 	}

@@ -18,6 +18,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 4a: Liste lesen und ersetzen, Einstellung, Hinweis im Fenster – getestet 2026-12-03
   - [x] 4b: Begriffe an die Anbieter senden – getestet 2026-12-03 (Groq, Mistral)
   - [x] 4c: Knopf „Zur Liste“ – getestet 2026-12-03
+  - [x] 4d: Ersetzte Wörter markieren, gehörtes Wort per Hover/Cursor – getestet 2026-12-03
+    (Desktop, hell und dunkel; Tablet offen)
 - [x] Teilschritt 5: Vorhandene Audiodateien transkribieren (Kontextmenü, Befehl mit Suchliste und
   Dateiauswahl vom Gerät, Audio-Player im Fenster) – getestet 2026-12-03 (Desktop und Tablet)
 
@@ -33,6 +35,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Offen
 
+- Tablet-Test 4d: Tippen in markiertes Wort zeigt „Gehört: …“, Hinterlegung deckungsgleich mit
+  Bildschirmtastatur
 - Tablet-Test von Teilschritt 2: Knöpfe umbrechen, Bildschirmtastatur verdeckt Knöpfe (Textfeld hat
   beim Öffnen den Fokus)?, webm-Upload, Schlüsselbund auf Android
 
@@ -43,6 +47,12 @@ Teilschritt 3 (Offline) zurückgestellt; vor Beginn die Entscheidungen im Konzep
 bestätigen.
 
 ## Notizen zur Sitzung 2026-12-03
+
+- 4d umgesetzt: `src/text_marks.ts` (Markierungen verschieben, rein, mit Tests),
+  `apply_replacements` liefert `marks` (Platzhalterzeichen U+E000/U+E001 überstehen das
+  Aufräumen), `src/views/marked_text_area.ts` (Hinterlegung, Tooltip, Cursor-Hinweis).
+  Obsidian 1.15 kennt `--text-highlight-bg` nicht mehr → `--highlight-background`; Tooltip mit
+  Obsidians `--tooltip-*`-Variablen.
 
 - Ersetzungsliste im Konzept festgelegt (Notiz im Vault, Listenzeilen, 4a–4c).
 - 4a umgesetzt: `src/replacements.ts` (rein, mit Tests), `src/replacement_note.ts` (liest die Notiz

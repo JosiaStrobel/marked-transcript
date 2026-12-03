@@ -3,11 +3,12 @@ import {
 	apply_replacements,
 	compile_replacements,
 	parse_replacement_list,
+	type ReplacementResult,
 	type ReplacementRule,
 } from './replacements';
 
 /** Apply rules given as "from -> to" lines. */
-function run(text: string, ...lines: string[]): { text: string; count: number } {
+function run(text: string, ...lines: string[]): ReplacementResult {
 	const list = parse_replacement_list(lines.map((l) => `- ${l}`).join('\n'));
 	return apply_replacements(text, compile_replacements(list.rules));
 }
@@ -47,13 +48,21 @@ describe('parse_replacement_list', () => {
 
 describe('apply_replacements', () => {
 	it('returns the text unchanged without rules', () => {
-		expect(apply_replacements(' x ', compile_replacements([]))).toEqual({ text: ' x ', count: 0 });
+		expect(apply_replacements(' x ', compile_replacements([]))).toEqual({
+			text: ' x ',
+			count: 0,
+			marks: [],
+		});
 	});
 
 	it('replaces whole words case-insensitively and counts', () => {
 		expect(run('obsi dian und Obsi  Dian', 'obsi dian -> obsidian')).toEqual({
 			text: 'obsidian und Obsidian',
 			count: 2,
+			marks: [
+				{ start: 0, end: 8, from: 'obsi dian' },
+				{ start: 13, end: 21, from: 'Obsi  Dian' },
+			],
 		});
 	});
 
@@ -80,7 +89,19 @@ describe('apply_replacements', () => {
 		expect(run('Also äh , das\n\näh ist gut.', 'äh ->')).toEqual({
 			text: 'Also, das\n\nist gut.',
 			count: 2,
+			marks: [],
 		});
+	});
+
+	it('marks replaced words at their place after tidying, not unchanged ones', () => {
+		const result = run('äh Dresden und äh ripe , gut', 'äh ->', 'Dresden -> Dresden', 'ripe -> Ripe');
+		expect(result.text).toBe('Dresden und Ripe, gut');
+		expect(result.count).toBe(4);
+		expect(result.marks).toEqual([{ start: 12, end: 16, from: 'ripe' }]);
+	});
+
+	it('ignores mark characters in the transcript', () => {
+		expect(run('a\uE000b ripe', 'ripe -> Ripe').text).toBe('ab Ripe');
 	});
 
 	it('escapes special characters in rules', () => {
