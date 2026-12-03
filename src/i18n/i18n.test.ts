@@ -16,12 +16,12 @@ describe('t', () => {
 
 	it('uses the selected language and matches regional codes', () => {
 		set_language('de-AT');
-		expect(t('review.insert')).toBe('Einfügen');
+		expect(t('review.title')).toBe('Sprachnotiz');
 	});
 
 	it('falls back to English for unknown languages', () => {
 		set_language('xx');
-		expect(t('review.insert')).toBe('Insert');
+		expect(t('review.title')).toBe('Voice note');
 	});
 });
 

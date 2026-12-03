@@ -27,7 +27,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [ ] Teilschritt 7: Gedankenablage
   - [x] 7a: Knopf im Fenster, Einstellung, Eintrag mit Zeitstempel – getestet 2026-12-03 (Desktop)
   - [x] 7a2: Eintrag als Callout (`> [!tip] Zeit`), Einstellung Callout-Typ – getestet 2026-12-03
-  - [ ] 7b: Befehl „Aufnahme in Gedankenablage“ (optional, noch nicht entschieden)
+  - 7b entfällt; Idee „Schnellmodus“ im Konzept (abwarten, Knopf erst im Alltag nutzen)
 
 ## Bekannte Probleme
 
@@ -58,6 +58,12 @@ bestätigen.
   `insert_target.ts` (Cursor, neue Notiz, Gedankenablage; ersetzt die doppelte Einfüge-Logik in
   `recording_session.ts` und `audio_file_review.ts`), `InsertChoice.dest` statt `new_note`,
   `create_with_folder` auch für die Ersetzungsliste.
+- Fenster kompakter: Audio-Zeile mit Symbol-Schaltknöpfen `save`/`link` („verlinken“ nur bei
+  „speichern“), „Zur Liste“ rechts in der Anbieter-Zeile,
+  Kopieren, Neue Notiz und Einfügen als Symbol plus ein Wort, wenn die Zeile breit genug ist
+  (Container-Query); Desktop: 1,5-fache Breite, Textfeld wächst mit dem Text bis zur maximalen
+  Dialoghöhe; Handy ohne Titelzeile und ×, Knopfzeile ohne Zusatzabstand, Textfeld 2 Zeilen höher;
+  Textfeld-Ecken `--radius-s` – getestet 2026-12-03 (Desktop, Handy).
 - 7a2: Formatvergleich in `Voice Notes/Format-Test Gedankenablage.md` (Test-Vault) → Callout `tip`;
   `dumpCallout` mit `clean_callout` (Buchstaben, Ziffern, Bindestrich).
 

@@ -24,6 +24,8 @@ export interface TranscribeBarOptions {
 
 /** Row of engine buttons; while running, a status line with elapsed time and a cancel button. */
 export class TranscribeBar {
+	/** Row of engine buttons; callers may add own buttons at its end. */
+	readonly bar_el: HTMLElement;
 	private readonly buttons: ButtonComponent[] = [];
 	private readonly status_el: HTMLElement;
 	private readonly status_text: HTMLElement;
@@ -35,6 +37,7 @@ export class TranscribeBar {
 		private readonly opts: TranscribeBarOptions,
 	) {
 		const bar = parent.createDiv({ cls: 'voice-notes-transcribe-bar' });
+		this.bar_el = bar;
 		if (opts.choices.length === 0) {
 			bar.createDiv({ cls: 'voice-notes-hint', text: t('review.no_engine') });
 		}

@@ -14,10 +14,17 @@ offline mit Whisper `small` (langsam, ohne Internet) oder online mit Mistral Vox
 2. **Fenster nach der Aufnahme** (Modal, auf Mobile oben):
    - Knöpfe **Offline** und je Online-Anbieter einer; während der Transkription Fortschritt und Abbrechen.
    - Danach im selben Fenster:
-     - editierbares Textfeld mit dem Transkript
-     - Schalter **Audio speichern**
-     - Schalter **Audio verlinken** (nur aktiv, wenn gespeichert wird)
-     - Knöpfe **Einfügen** (Strg+Enter), **Neue Notiz**, **Gedankenablage**, **Kopieren**,
+     - editierbares Textfeld mit dem Transkript, darunter der Hinweis (Ersetzungen, gehörtes Wort);
+       Knopf **Zur Liste** ganz rechts in der Zeile der Anbieter-Knöpfe (2026-12-03, spart eine Zeile)
+     - Zeile „Audio“ mit zwei Symbol-Schaltknöpfen **speichern** (`save`) und **verlinken**
+       (`link`, nur sichtbar, wenn gespeichert wird), bei genug Breite plus ein Wort;
+       an = Akzentfarbe (2026-12-03, passt auch am Handy in eine Zeile)
+     - Desktop: Fenster 1,5-fache Dialogbreite; das Textfeld wächst mit dem Text
+       (`field-sizing: content`), bis das Fenster die maximale Dialoghöhe erreicht, dann scrollt es
+     - Handy: ohne Titelzeile und × (Schließen mit Zurück oder Tippen daneben), kein zusätzlicher
+       Abstand um die Knopfzeile
+     - Knöpfe (Symbol, bei genug Breite plus ein Wort; Tooltip bzw. Label beim Gedrückthalten)
+       **Einfügen** (Strg+Enter), **Neue Notiz**, **Gedankenablage**, **Kopieren**,
        **Verwerfen** (Mülleimer)
    - Erneut transkribieren mit der anderen Engine bleibt möglich.
 3. **Einfügen** an der Cursor-Position, die beim Start der Aufnahme aktiv war; ist keine Notiz
@@ -224,8 +231,8 @@ interface TranscriptionEngine {
 7. Gedankenablage.
    - 7a: Knopf im Fenster, Einstellung `dumpFile`, Eintrag mit Zeitstempel unten anhängen.
    - 7a2: Eintrag als Callout, Einstellung `dumpCallout`.
-   - 7b (optional, offen): Befehl „Aufnahme in Gedankenablage“ (ID `record-to-dump`, Ablage als
-     Hauptaktion) oder Einstellung „ohne offene Notiz in die Gedankenablage“.
+   - 7b entfällt (2026-12-03): Ein Befehl „Aufnahme in Gedankenablage“ spart gegenüber dem Knopf
+     nur einen Klick. Stattdessen Idee „Schnellmodus“ (siehe „Ideen“).
 
 ## Offen
 
@@ -243,6 +250,13 @@ interface TranscriptionEngine {
     einmalig laden mit fester Version und SHA-256-Prüfung, Modell-Cache über die Cache API, gleich
     mit Worker. Teilschritte 3a Build/Audio-Dekodierung/Runtime, 3b Worker und `OfflineEngine`,
     3c Einstellung Modell (`small`/`base`) und Cache leeren.
+
+## Ideen
+
+- **Schnellmodus für die Gedankenablage** (2026-12-03, abwarten): aufnehmen, automatisch mit einem
+  festen Anbieter transkribieren (inkl. Ersetzungsliste) und ohne Fenster direkt an die
+  Gedankenablage anhängen. Widerspricht „kein Standard-Anbieter“ und „Prüfen vor dem Einfügen“;
+  erst angehen, wenn sich im Alltag zeigt, dass fast nur noch in die Ablage gesprochen wird.
 
 ## Geklärt
 

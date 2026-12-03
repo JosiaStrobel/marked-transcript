@@ -1,4 +1,4 @@
-import { type App, ButtonComponent, Modal, Notice, Setting } from 'obsidian';
+import { type App, ButtonComponent, getIcon, Modal, Notice, setIcon } from 'obsidian';
 import { t } from '../i18n';
 import { is_in_list, suggest_rules } from '../list_suggestions';
 import type { ReplacementNote } from '../replacement_note';
@@ -10,6 +10,21 @@ import { merge_transcript } from '../transcription/merge';
 import { LongPressLabels } from './long_press_labels';
 import { MarkedTextArea, mark_label } from './marked_text_area';
 import { type EngineChoice, TranscribeBar } from './transcribe_bar';
+
+/** Button icons; names differ between Obsidian versions, the first available one is used. */
+const INSERT_ICONS = ['text-cursor-input', 'text-cursor', 'corner-down-left'];
+const NEW_NOTE_ICONS = ['file-plus', 'file-plus-2', 'square-pen'];
+const AUDIO_ICONS = ['file-audio', 'file-audio-2', 'file-music', 'file'];
+
+/** First icon of `candidates` this Obsidian version knows. */
+function first_icon(candidates: readonly string[]): string {
+	return candidates.find((id) => getIcon(id) !== null) ?? candidates[0] ?? '';
+}
+
+/** Word behind a button icon; hidden by CSS while its row is narrow. */
+function add_word(button: ButtonComponent, word: string): void {
+	if (word) button.buttonEl.createSpan({ cls: 'voice-notes-button-word', text: word });
+}
 
 /** How the review window was closed. */
 export type ReviewOutcome =
@@ -105,6 +120,7 @@ export class ReviewModal extends Modal {
 				this.opts.send_terms ? (await this.opts.replacements.read()).terms : [],
 			on_result: (transcript) => void this.apply_transcript(transcript),
 		});
+		this.add_list_button(this.transcribe_bar.bar_el);
 		const text_area = new MarkedTextArea(contentEl, {
 			placeholder: t('review.text_placeholder'),
 			on_change: (value) => (this.text = value),
@@ -180,68 +196,103 @@ export class ReviewModal extends Modal {
 		else el.setText(count === 1 ? t('review.replaced_one') : t('review.replaced_many', { count }));
 	}
 
-	/** Toggles "save audio" and "link audio" (link only while saving), as far as they apply. */
+	/** "Add to list" at the right end of the engine row (it compares the transcripts). */
+	private add_list_button(bar: HTMLElement): void {
+		const labels = new LongPressLabels(bar, '.voice-notes-icon-button');
+		new ButtonComponent(bar)
+			.setIcon('list-plus')
+			.setTooltip(t('review.add_to_list'))
+			.setClass('voice-notes-icon-button')
+			.setClass('voice-notes-add-to-list')
+			.onClick(() => {
+				if (!labels.consume_click()) void this.add_to_list();
+			});
+	}
+
+	/**
+	 * Row "Audio" with on/off icon buttons "save" and "link"; "link" is shown only while saving.
+	 * Buttons as far as they apply.
+	 */
 	private add_audio_toggles(parent: HTMLElement): void {
 		const toggles = this.opts.audio_toggles;
 		if (toggles === 'none') return;
-		if (toggles === 'link-only') {
-			new Setting(parent).setName(t('review.link_audio')).addToggle((toggle) =>
-				toggle.setValue(this.link_audio).onChange((value) => (this.link_audio = value)),
-			);
-			return;
+		const wrap = parent.createDiv({ cls: 'voice-notes-words-wrap' });
+		const row = wrap.createDiv({ cls: 'voice-notes-audio-toggles' });
+		const head = row.createDiv({ cls: 'voice-notes-audio-label' });
+		setIcon(head.createSpan({ cls: 'voice-notes-audio-icon' }), first_icon(AUDIO_ICONS));
+		head.createSpan({ text: t('review.word_audio') });
+		const labels = new LongPressLabels(row, '.voice-notes-icon-button');
+		let link: HTMLElement | null = null;
+		if (toggles === 'save-and-link') {
+			const save = { icon: 'save', word: t('review.word_save'), tooltip: t('review.save_audio') };
+			this.add_toggle_button(row, labels, save, this.save_audio, (on) => {
+				this.save_audio = on;
+				link?.toggleClass('voice-notes-hidden', !on);
+			});
 		}
-		let link_setting: Setting | null = null;
-		new Setting(parent).setName(t('review.save_audio')).addToggle((toggle) =>
-			toggle.setValue(this.save_audio).onChange((value) => {
-				this.save_audio = value;
-				link_setting?.setDisabled(!value);
-			}),
-		);
-		link_setting = new Setting(parent)
-			.setName(t('review.link_audio'))
-			.addToggle((toggle) =>
-				toggle.setValue(this.link_audio).onChange((value) => (this.link_audio = value)),
-			)
-			.setDisabled(!this.save_audio);
+		const link_look = { icon: 'link', word: t('review.word_link'), tooltip: t('review.link_audio') };
+		link = this.add_toggle_button(row, labels, link_look, this.link_audio, (on) => {
+			this.link_audio = on;
+		});
+		link.toggleClass('voice-notes-hidden', !this.save_audio);
+	}
+
+	/** Icon button that switches on and off (accent color while on); returns its element. */
+	private add_toggle_button(
+		row: HTMLElement,
+		labels: LongPressLabels,
+		look: { icon: string; word: string; tooltip: string },
+		value: boolean,
+		on_change: (on: boolean) => void,
+	): HTMLElement {
+		let on = value;
+		const button = new ButtonComponent(row)
+			.setIcon(look.icon)
+			.setTooltip(look.tooltip)
+			.setClass('voice-notes-icon-button')
+			.setClass('voice-notes-toggle-button');
+		add_word(button, look.word);
+		const el = button.buttonEl;
+		const show = () => {
+			el.toggleClass('is-active', on);
+			el.setAttr('aria-pressed', String(on));
+		};
+		button.onClick(() => {
+			if (labels.consume_click()) return;
+			on = !on;
+			show();
+			on_change(on);
+		});
+		show();
+		return el;
 	}
 
 	/** Trash button on the left, apart from the insert buttons on the right. */
 	private add_buttons(parent: HTMLElement): void {
-		const buttons = parent.createDiv({ cls: 'modal-button-container voice-notes-review-buttons' });
+		const wrap = parent.createDiv({ cls: 'voice-notes-words-wrap' });
+		const buttons = wrap.createDiv({ cls: 'modal-button-container voice-notes-review-buttons' });
 		const labels = new LongPressLabels(buttons, '.voice-notes-icon-button');
-		new ButtonComponent(buttons)
-			.setIcon('trash-2')
-			.setTooltip(t(this.opts.discards_audio ? 'review.discard' : 'review.discard_text'))
-			.setClass('voice-notes-icon-button')
+		const add = (icon: string, word: string, tooltip: string, action: () => void) =>
+			new ButtonComponent(buttons)
+				.setIcon(icon)
+				.setTooltip(tooltip)
+				.setClass('voice-notes-icon-button')
+				.then((button) => add_word(button, word))
+				.onClick(() => {
+					if (!labels.consume_click()) action();
+				});
+		const discard = this.opts.discards_audio ? 'review.discard' : 'review.discard_text';
+		add('trash-2', '', t(discard), () => this.discard())
 			.setClass('voice-notes-discard')
-			.setDestructive()
-			.onClick(() => {
-				if (!labels.consume_click()) this.discard();
-			});
-		new ButtonComponent(buttons)
-			.setIcon('list-plus')
-			.setTooltip(t('review.add_to_list'))
-			.setClass('voice-notes-icon-button')
-			.onClick(() => {
-				if (!labels.consume_click()) void this.add_to_list();
-			});
-		new ButtonComponent(buttons).setButtonText(t('review.copy')).onClick(() => void this.copy());
-		new ButtonComponent(buttons)
-			.setIcon('inbox')
-			.setTooltip(t('review.dump_tooltip'))
-			.setClass('voice-notes-icon-button')
-			.onClick(() => {
-				if (!labels.consume_click()) void this.insert('dump');
-			});
-		new ButtonComponent(buttons)
-			.setButtonText(t('review.new_note'))
-			.setTooltip(t('review.new_note_tooltip'))
-			.onClick(() => void this.insert('new-note'));
-		new ButtonComponent(buttons)
-			.setButtonText(t('review.insert'))
-			.setTooltip(t('review.insert_tooltip'))
-			.setCta()
-			.onClick(() => void this.insert('cursor'));
+			.setDestructive();
+		add('copy', t('review.word_copy'), t('review.copy'), () => void this.copy());
+		add('inbox', t('review.word_dump'), t('review.dump_tooltip'), () => void this.insert('dump'));
+		add(first_icon(NEW_NOTE_ICONS), t('review.word_note'), t('review.new_note_tooltip'), () =>
+			void this.insert('new-note'),
+		);
+		add(first_icon(INSERT_ICONS), t('review.word_insert'), t('review.insert_tooltip'), () =>
+			void this.insert('cursor'),
+		).setCta();
 	}
 
 	/** Insert text (and audio embed) at `dest` and close. */
