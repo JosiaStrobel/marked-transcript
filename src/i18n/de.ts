@@ -55,6 +55,8 @@ const de: Messages = {
 	'settings.language.invalid': 'Kürzel aus zwei oder drei Buchstaben, z. B. de oder en.',
 	'settings.replacements_file.name': 'Ersetzungsliste',
 	'settings.replacements_file.desc': 'Notiz mit Korrekturen für Namen und Begriffe, je ein Listenpunkt: „- gehört -> geschrieben“. Ohne diese Notiz wird nichts ersetzt.',
+	'settings.send_terms.name': 'Begriffe an den Anbieter senden',
+	'settings.send_terms.desc': 'Namen und Begriffe aus der Ersetzungsliste werden als Schreibhinweis mitgeschickt. Wirkt am besten bei Englisch; bei anderen Sprachen leisten die Ersetzungen die Hauptarbeit.',
 	'settings.api_keys.heading': 'Online-Transkription',
 	'settings.api_keys.info_name': 'API-Keys',
 	'settings.api_keys.info_desc': 'Keys liegen im Schlüsselbund von Obsidian auf diesem Gerät, nicht im Vault. Je Anbieter einen Eintrag wählen oder anlegen: beliebiger Name wie mistral-api-key, als Wert der Key des Anbieters. Auf weiteren Geräten den Key unter demselben Namen anlegen.',

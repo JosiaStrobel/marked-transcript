@@ -18,6 +18,8 @@ export interface PluginSettings {
 	language: string;
 	/** Vault path of the note with the replacement list. */
 	replacementsFile: string;
+	/** Send the terms of the replacement list to the provider as spelling hints. */
+	sendTerms: boolean;
 	/** Names of the API key secrets in Obsidian's SecretStorage (never the key itself). */
 	mistralSecret: string;
 	groqSecret: string;
@@ -38,6 +40,7 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	linkAudio: true,
 	language: 'de',
 	replacementsFile: 'Voice Notes/Replacements.md',
+	sendTerms: true,
 	mistralSecret: '',
 	groqSecret: '',
 	customSecret: '',
@@ -98,6 +101,7 @@ export function parse_settings(raw: unknown): PluginSettings {
 	if (typeof raw.linkAudio === 'boolean') settings.linkAudio = raw.linkAudio;
 	settings.language = clean_language(raw.language) ?? settings.language;
 	settings.replacementsFile = clean_note_path(raw.replacementsFile) ?? settings.replacementsFile;
+	if (typeof raw.sendTerms === 'boolean') settings.sendTerms = raw.sendTerms;
 	settings.mistralSecret = trimmed(raw.mistralSecret) ?? settings.mistralSecret;
 	settings.groqSecret = trimmed(raw.groqSecret) ?? settings.groqSecret;
 	settings.customSecret = trimmed(raw.customSecret) ?? settings.customSecret;

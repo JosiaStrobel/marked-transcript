@@ -1,6 +1,6 @@
 import { type App, ButtonComponent, Modal, Notice, Setting, TextAreaComponent } from 'obsidian';
 import { t } from '../i18n';
-import type { TranscriptPostprocess } from '../replacement_note';
+import type { TermsLoader, TranscriptPostprocess } from '../replacement_note';
 import { merge_transcript } from '../transcription/merge';
 import { LongPressLabels } from './long_press_labels';
 import { type EngineChoice, TranscribeBar } from './transcribe_bar';
@@ -43,6 +43,8 @@ export interface ReviewOptions {
 	language: string;
 	/** Applied to every transcript before it enters the text field (replacement list). */
 	postprocess: TranscriptPostprocess;
+	/** Vocabulary terms sent to the engines. */
+	load_terms: TermsLoader;
 	save_audio: boolean;
 	link_audio: boolean;
 	/** Insert the text at the remembered cursor, or into a new note if `choice.new_note` is set. */
@@ -89,6 +91,7 @@ export class ReviewModal extends Modal {
 			choices: this.opts.engines,
 			recording: this.opts.recording,
 			language: this.opts.language,
+			load_terms: this.opts.load_terms,
 			on_result: (transcript) => void this.apply_transcript(transcript),
 		});
 		const text_area = new TextAreaComponent(contentEl)

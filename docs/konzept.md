@@ -43,7 +43,7 @@ interface TranscriptionEngine {
 
   | Anbieter | URL | Modell |
   |---|---|---|
-  | Mistral | `https://api.mistral.ai/v1/audio/transcriptions` | `voxtral-mini-latest` |
+  | Mistral | `https://api.mistral.ai/v1/audio/transcriptions` | `voxtral-mini-transcribe-3` |
   | Groq | `https://api.groq.com/openai/v1/audio/transcriptions` | `whisper-large-v3-turbo` |
   | Eigener Endpunkt | frei (z. B. lokaler whisper.cpp-Server) | frei |
 
@@ -140,6 +140,9 @@ interface TranscriptionEngine {
   - **Begriffe senden** (4b): alleinstehende Begriffe und rechte Seiten der Ersetzungen; Mistral als
     `context_bias`, Groq und eigener Endpunkt als `prompt`. Einstellung „Begriffe an den Anbieter
     senden“, Standard an.
+  - **Mistral-Modell `voxtral-mini-transcribe-3`** (2026-12-03, statt `voxtral-mini-latest`):
+    `voxtral-mini-latest` nimmt `context_bias` ohne Fehler an, beachtet es aber nicht (Test);
+    dokumentiert ist es nur für die Transcribe-3-Modelle.
   - **Aus dem Fenster übernehmen** (4c): Knopf „Zur Liste“ (`list-plus`) vergleicht den letzten
     Transkript-Stand wortweise mit dem korrigierten Text; jede geänderte Wortgruppe wird ein
     Vorschlag `falsch -> richtig` (reine Satzzeichen-Änderungen fallen weg). Dialog (Mobile oben) mit

@@ -53,6 +53,8 @@ const en = {
 	'settings.language.invalid': 'Use a two- or three-letter code such as de or en.',
 	'settings.replacements_file.name': 'Replacement list',
 	'settings.replacements_file.desc': 'Note with corrections for names and terms, one list item each: "- heard -> written". Without this note nothing is replaced.',
+	'settings.send_terms.name': 'Send terms to the provider',
+	'settings.send_terms.desc': 'Names and terms from the replacement list are sent along as spelling hints. Works best for English; for other languages the replacements do most of the work.',
 	'settings.api_keys.heading': 'Online transcription',
 	'settings.api_keys.info_name': 'API keys',
 	'settings.api_keys.info_desc': 'Keys are stored in Obsidian\'s keychain on this device, not in the vault. For each provider, pick or add an entry: any name such as mistral-api-key, the key from the provider as value. On other devices, add the key under the same name.',

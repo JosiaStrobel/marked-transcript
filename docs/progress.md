@@ -16,14 +16,15 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   Konzept, „Offen“)
 - [ ] Teilschritt 4: Ersetzungsliste
   - [x] 4a: Liste lesen und ersetzen, Einstellung, Hinweis im Fenster – getestet 2026-12-03
-  - [ ] 4b: Begriffe an die Anbieter senden
+  - [x] 4b: Begriffe an die Anbieter senden – getestet 2026-12-03 (Groq, Mistral)
   - [ ] 4c: Knopf „Zur Liste“
 - [x] Teilschritt 5: Vorhandene Audiodateien transkribieren (Kontextmenü, Befehl mit Suchliste und
   Dateiauswahl vom Gerät, Audio-Player im Fenster) – getestet 2026-12-03 (Desktop und Tablet)
 
 ## Bekannte Probleme
 
-- keine
+- Mistral-Modell fest auf `voxtral-mini-transcribe-3` (wegen `context_bias`): wird es veraltet,
+  Namen in `src/transcription/providers.ts` nachziehen (Mistral-Docs, „Models Overview“).
 
 ## Zu prüfen
 
@@ -37,7 +38,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Nächster Schritt
 
-4b (Begriffe an die Anbieter senden). Daneben
+4c (Knopf „Zur Liste“). Daneben
 Tablet-Test von Teilschritt 2.
 Teilschritt 3 (Offline) zurückgestellt; vor Beginn die Entscheidungen im Konzept („Offen“)
 bestätigen.
@@ -48,6 +49,11 @@ bestätigen.
 - 4a umgesetzt: `src/replacements.ts` (rein, mit Tests), `src/replacement_note.ts` (liest die Notiz
   bei jeder Transkription neu), Einstellung `replacementsFile`, Hinweis „n Ersetzungen“ im Fenster,
   `LICENSE` ergänzt.
+- 4b umgesetzt: `vocabulary_fields` in `openai_format.ts` (Mistral: je Begriff ein Feld
+  `context_bias`, max. 100; Groq/eigener Endpunkt: `prompt`, max. 450 Zeichen, ganze Begriffe),
+  Multipart-Felder als Liste (wiederholbare Namen), Einstellung `sendTerms`.
+- Test 4b: Groq wirkt; Mistral mit `voxtral-mini-latest` ignoriert `context_bias` → Modell auf
+  `voxtral-mini-transcribe-3` umgestellt, damit getestet.
 
 ## Notizen zur Sitzung 2026-12-02 (3)
 

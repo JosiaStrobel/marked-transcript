@@ -3,7 +3,7 @@ import { save_audio_file } from './audio_store';
 import { t } from './i18n';
 import { audio_embed, capture_target, insert_text, type InsertTarget } from './insert_target';
 import type MainPlugin from './main';
-import { replacement_postprocess } from './replacement_note';
+import { replacement_postprocess, terms_loader } from './replacement_note';
 import { engine_choices } from './transcription/engine_choices';
 import { AudioFileSuggest } from './views/audio_file_suggest';
 import { type AudioToggles, type InsertChoice, ReviewModal } from './views/review_modal';
@@ -110,6 +110,7 @@ function open_review(
 		engines: engine_choices(app, settings),
 		language: settings.language,
 		postprocess: replacement_postprocess(app, settings.replacementsFile),
+		load_terms: terms_loader(app, settings.replacementsFile, settings.sendTerms),
 		audio_toggles,
 		discards_audio: false,
 		save_audio: settings.saveAudio,

@@ -19,6 +19,7 @@ describe('resolve_endpoint', () => {
 			url,
 			model,
 			max_bytes,
+			vocabulary: 'prompt',
 			secret_name: 'groq-api-key',
 			key_required: true,
 		});
@@ -38,6 +39,7 @@ describe('resolve_endpoint', () => {
 			secret_name: '',
 			key_required: false,
 			max_bytes: null,
+			vocabulary: 'prompt',
 		});
 	});
 

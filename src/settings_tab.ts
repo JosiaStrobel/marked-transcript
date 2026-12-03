@@ -61,6 +61,11 @@ export class SettingsTab extends PluginSettingTab {
 				},
 			},
 			{
+				name: t('settings.send_terms.name'),
+				desc: t('settings.send_terms.desc'),
+				control: { type: 'toggle', key: 'sendTerms' },
+			},
+			{
 				type: 'group',
 				heading: t('settings.api_keys.heading'),
 				items: [

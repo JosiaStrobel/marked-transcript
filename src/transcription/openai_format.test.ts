@@ -3,15 +3,21 @@ import {
 	audio_extension,
 	build_multipart,
 	error_message,
+	MAX_BIAS_TERMS,
+	MAX_PROMPT_CHARS,
 	parse_transcription,
 	transcription_fields,
+	vocabulary_fields,
 } from './openai_format';
 
 describe('build_multipart', () => {
 	it('encodes fields and file with CRLF and the given boundary', () => {
 		const data = new TextEncoder().encode('AUDIO').buffer;
 		const { body, content_type } = build_multipart(
-			{ model: 'm', language: 'de' },
+			[
+				['model', 'm'],
+				['language', 'de'],
+			],
 			{ name: 'file', file_name: 'audio.webm', content_type: 'audio/webm', data },
 			'B',
 		);
@@ -27,7 +33,7 @@ describe('build_multipart', () => {
 	it('keeps binary file data unchanged', () => {
 		const bytes = new Uint8Array([0, 255, 13, 10, 128]);
 		const { body } = build_multipart(
-			{},
+			[],
 			{ name: 'file', file_name: 'a.webm', content_type: 'audio/webm', data: bytes.buffer },
 			'B',
 		);
@@ -38,7 +44,7 @@ describe('build_multipart', () => {
 
 	it('escapes quotes in names', () => {
 		const { body } = build_multipart(
-			{},
+			[],
 			{ name: 'file', file_name: 'a"b.webm', content_type: 'audio/webm', data: new ArrayBuffer(0) },
 			'B',
 		);
@@ -47,7 +53,7 @@ describe('build_multipart', () => {
 
 	it('uses a random boundary by default', () => {
 		const file = { name: 'file', file_name: 'a', content_type: 'x', data: new ArrayBuffer(0) };
-		expect(build_multipart({}, file).content_type).not.toBe(build_multipart({}, file).content_type);
+		expect(build_multipart([], file).content_type).not.toBe(build_multipart([], file).content_type);
 	});
 });
 
@@ -61,8 +67,39 @@ describe('audio_extension', () => {
 
 describe('transcription_fields', () => {
 	it('omits an empty language', () => {
-		expect(transcription_fields('m', '')).toEqual({ model: 'm', response_format: 'json' });
-		expect(transcription_fields('m', 'de').language).toBe('de');
+		expect(transcription_fields('m', '')).toEqual([
+			['model', 'm'],
+			['response_format', 'json'],
+		]);
+		expect(transcription_fields('m', 'de')).toContainEqual(['language', 'de']);
+	});
+
+	it('adds vocabulary terms in the style of the endpoint', () => {
+		expect(transcription_fields('m', 'de', ['A', 'B C'], 'context_bias').slice(3)).toEqual([
+			['context_bias', 'A'],
+			['context_bias', 'B C'],
+		]);
+		expect(transcription_fields('m', '', ['A', 'B'], 'prompt')).toContainEqual(['prompt', 'A, B']);
+	});
+});
+
+describe('vocabulary_fields', () => {
+	it('returns nothing without terms', () => {
+		expect(vocabulary_fields([], 'prompt')).toEqual([]);
+		expect(vocabulary_fields([' ', ''], 'context_bias')).toEqual([]);
+	});
+
+	it('normalizes whitespace and caps the number of bias terms', () => {
+		expect(vocabulary_fields([' a \n b '], 'context_bias')).toEqual([['context_bias', 'a b']]);
+		const many = Array.from({ length: MAX_BIAS_TERMS + 5 }, (_, i) => `t${i}`);
+		expect(vocabulary_fields(many, 'context_bias')).toHaveLength(MAX_BIAS_TERMS);
+	});
+
+	it('keeps the prompt within budget, whole terms only', () => {
+		const term = 'x'.repeat(100);
+		const [field] = vocabulary_fields(Array(10).fill(term), 'prompt');
+		expect(field?.[1].length).toBeLessThanOrEqual(MAX_PROMPT_CHARS);
+		expect(field?.[1].split(', ').every((part) => part === term)).toBe(true);
 	});
 });
 

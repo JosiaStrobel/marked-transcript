@@ -1,4 +1,5 @@
 import { ONLINE_PROVIDERS, type OnlineProvider, type PluginSettings } from '../settings';
+import type { VocabularyStyle } from './openai_format';
 
 /** Fixed endpoint of a built-in provider. */
 interface ProviderPreset {
@@ -6,6 +7,8 @@ interface ProviderPreset {
 	model: string;
 	/** Upload limit in bytes (provider docs, 2026-12). */
 	max_bytes: number;
+	/** How vocabulary terms are sent. */
+	vocabulary: VocabularyStyle;
 	/** Page where users create an API key. */
 	key_page: string;
 }
@@ -15,8 +18,9 @@ export const PROVIDER_PRESETS: Readonly<Record<Exclude<OnlineProvider, 'custom'>
 	{
 		mistral: {
 			url: 'https://api.mistral.ai/v1/audio/transcriptions',
-			model: 'voxtral-mini-latest',
+			model: 'voxtral-mini-transcribe-3',
 			max_bytes: 500 * 1000 * 1000,
+			vocabulary: 'context_bias',
 			key_page: 'https://console.mistral.ai/api-keys',
 		},
 		groq: {
@@ -24,6 +28,7 @@ export const PROVIDER_PRESETS: Readonly<Record<Exclude<OnlineProvider, 'custom'>
 			model: 'whisper-large-v3-turbo',
 			// Free tier; the paid tier allows more only via URL upload.
 			max_bytes: 25 * 1024 * 1024,
+			vocabulary: 'prompt',
 			key_page: 'https://console.groq.com/keys',
 		},
 	};
@@ -39,6 +44,8 @@ export interface OnlineEndpoint {
 	key_required: boolean;
 	/** Upload limit in bytes; null if unknown. */
 	max_bytes: number | null;
+	/** How vocabulary terms are sent; OpenAI-compatible custom endpoints take a `prompt`. */
+	vocabulary: VocabularyStyle;
 }
 
 /** Endpoint of a provider, or null if it is not set up (key missing, URL or model empty). */
@@ -57,11 +64,12 @@ export function resolve_endpoint(
 			secret_name,
 			key_required: false,
 			max_bytes: null,
+			vocabulary: 'prompt',
 		};
 	}
 	if (!secret_name || !has_secret(secret_name)) return null;
-	const { url, model, max_bytes } = PROVIDER_PRESETS[provider];
-	return { provider, url, model, max_bytes, secret_name, key_required: true };
+	const { url, model, max_bytes, vocabulary } = PROVIDER_PRESETS[provider];
+	return { provider, url, model, max_bytes, vocabulary, secret_name, key_required: true };
 }
 
 /** All set-up providers in fixed order, one button each in the review window. */

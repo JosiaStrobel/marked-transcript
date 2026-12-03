@@ -1,5 +1,6 @@
 import { ButtonComponent, Notice } from 'obsidian';
 import { t } from '../i18n';
+import type { TermsLoader } from '../replacement_note';
 import { type TranscriptionEngine, TranscriptionError } from '../transcription/engine';
 
 /** Refresh interval of the elapsed-time display, in ms. */
@@ -16,6 +17,8 @@ export interface TranscribeBarOptions {
 	choices: EngineChoice[];
 	recording: Blob;
 	language: string;
+	/** Vocabulary terms for the engine, loaded before each run. */
+	load_terms: TermsLoader;
 	/** Receives the transcript of a successful run. */
 	on_result: (text: string) => void;
 }
@@ -67,9 +70,11 @@ export class TranscribeBar {
 		this.controller = controller;
 		this.set_running(choice.label);
 		try {
+			const terms = await this.opts.load_terms();
 			const text = await choice.engine.transcribe(this.opts.recording, {
 				language: this.opts.language,
 				signal: controller.signal,
+				terms,
 			});
 			if (controller.signal.aborted) return;
 			if (text) this.opts.on_result(text);

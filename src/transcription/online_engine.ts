@@ -37,7 +37,12 @@ export class OnlineEngine implements TranscriptionEngine {
 		throw_if_aborted(opts.signal);
 		opts.on_progress?.({ phase: 'uploading' });
 		const { body, content_type } = build_multipart(
-			transcription_fields(this.endpoint.model, opts.language),
+			transcription_fields(
+				this.endpoint.model,
+				opts.language,
+				opts.terms,
+				this.endpoint.vocabulary,
+			),
 			{
 				name: 'file',
 				file_name: `audio.${audio_extension(audio.type)}`,

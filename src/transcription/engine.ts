@@ -12,6 +12,8 @@ export interface TranscribeOptions {
 	language: string;
 	/** Aborts the run; the engine rejects with a `TranscriptionError` of kind "aborted". */
 	signal: AbortSignal;
+	/** Names and terms the engine should spell this way, if it supports vocabulary hints. */
+	terms?: readonly string[];
 	on_progress?: (info: ProgressInfo) => void;
 }
 

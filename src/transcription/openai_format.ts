@@ -1,5 +1,16 @@
 /** Request and response format of OpenAI-compatible /audio/transcriptions endpoints. */
 
+/** Text field of a multipart body as [name, value]; names may repeat. */
+export type FormField = readonly [string, string];
+
+/** How an endpoint takes vocabulary terms: one `context_bias` field each (Mistral) or a `prompt`. */
+export type VocabularyStyle = 'context_bias' | 'prompt';
+
+/** At most this many `context_bias` entries (older Mistral docs: up to 100). */
+export const MAX_BIAS_TERMS = 100;
+/** Character budget of the Whisper prompt (limit 224 tokens; ~2–3 characters per token). */
+export const MAX_PROMPT_CHARS = 450;
+
 /** File part of a multipart body. */
 export interface MultipartFile {
 	name: string;
@@ -27,13 +38,13 @@ function quote(value: string): string {
 
 /** Encode text fields and one file as multipart/form-data. */
 export function build_multipart(
-	fields: Record<string, string>,
+	fields: readonly FormField[],
 	file: MultipartFile,
 	boundary: string = random_boundary(),
 ): MultipartBody {
 	const encoder = new TextEncoder();
 	let head = '';
-	for (const [name, value] of Object.entries(fields)) {
+	for (const [name, value] of fields) {
 		head += `--${boundary}\r\nContent-Disposition: form-data; name="${quote(name)}"\r\n\r\n`;
 		head += `${value}\r\n`;
 	}
@@ -73,10 +84,33 @@ export function audio_extension(mime_type: string): string {
 }
 
 /** Form fields of a transcription request; an empty language is left out (auto detection). */
-export function transcription_fields(model: string, language: string): Record<string, string> {
-	const fields: Record<string, string> = { model, response_format: 'json' };
-	if (language) fields.language = language;
-	return fields;
+export function transcription_fields(
+	model: string,
+	language: string,
+	terms: readonly string[] = [],
+	style: VocabularyStyle = 'prompt',
+): FormField[] {
+	const fields: FormField[] = [
+		['model', model],
+		['response_format', 'json'],
+	];
+	if (language) fields.push(['language', language]);
+	return fields.concat(vocabulary_fields(terms, style));
+}
+
+/** Vocabulary terms as `context_bias` fields or as one comma-separated `prompt` within budget. */
+export function vocabulary_fields(terms: readonly string[], style: VocabularyStyle): FormField[] {
+	const clean = terms.map((term) => term.replace(/\s+/g, ' ').trim()).filter(Boolean);
+	if (style === 'context_bias') {
+		return clean.slice(0, MAX_BIAS_TERMS).map((term): FormField => ['context_bias', term]);
+	}
+	let prompt = '';
+	for (const term of clean) {
+		const next = prompt ? `${prompt}, ${term}` : term;
+		if (next.length > MAX_PROMPT_CHARS) break;
+		prompt = next;
+	}
+	return prompt ? [['prompt', prompt]] : [];
 }
 
 /** True for plain objects. */
