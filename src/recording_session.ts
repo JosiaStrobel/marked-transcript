@@ -4,6 +4,7 @@ import { t } from './i18n';
 import { audio_embed, capture_target, insert_text, type InsertTarget } from './insert_target';
 import type MainPlugin from './main';
 import { Recorder, type RecordingResult } from './recorder';
+import { replacement_postprocess } from './replacement_note';
 import { engine_choices } from './transcription/engine_choices';
 import { ReviewModal } from './views/review_modal';
 import { audio_base_name, build_insert_text, format_duration, mime_to_ext } from './voice_note_format';
@@ -112,6 +113,7 @@ export class RecordingSession {
 			recording,
 			engines: engine_choices(app, settings),
 			language: settings.language,
+			postprocess: replacement_postprocess(app, settings.replacementsFile),
 			audio_toggles: audio ? 'save-and-link' : 'none',
 			discards_audio: audio !== null,
 			save_audio: settings.saveAudio,

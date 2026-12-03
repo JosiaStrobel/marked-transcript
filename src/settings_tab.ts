@@ -51,6 +51,16 @@ export class SettingsTab extends PluginSettingTab {
 				},
 			},
 			{
+				name: t('settings.replacements_file.name'),
+				desc: t('settings.replacements_file.desc'),
+				control: {
+					type: 'file',
+					key: 'replacementsFile',
+					placeholder: 'Voice Notes/Replacements.md',
+					filter: (file) => file.extension === 'md',
+				},
+			},
+			{
 				type: 'group',
 				heading: t('settings.api_keys.heading'),
 				items: [

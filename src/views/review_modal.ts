@@ -1,5 +1,6 @@
 import { type App, ButtonComponent, Modal, Notice, Setting, TextAreaComponent } from 'obsidian';
 import { t } from '../i18n';
+import type { TranscriptPostprocess } from '../replacement_note';
 import { merge_transcript } from '../transcription/merge';
 import { LongPressLabels } from './long_press_labels';
 import { type EngineChoice, TranscribeBar } from './transcribe_bar';
@@ -40,6 +41,8 @@ export interface ReviewOptions {
 	engines: EngineChoice[];
 	/** Spoken language passed to the engines. */
 	language: string;
+	/** Applied to every transcript before it enters the text field (replacement list). */
+	postprocess: TranscriptPostprocess;
 	save_audio: boolean;
 	link_audio: boolean;
 	/** Insert the text at the remembered cursor, or into a new note if `choice.new_note` is set. */
@@ -55,6 +58,8 @@ export class ReviewModal extends Modal {
 	private untouched: string | null = null;
 	private transcribe_bar: TranscribeBar | null = null;
 	private text_area: TextAreaComponent | null = null;
+	/** Hint below the text field with the number of replacements of the last transcript. */
+	private replaced_el: HTMLElement | null = null;
 	private save_audio: boolean;
 	private link_audio: boolean;
 	private busy = false;
@@ -84,13 +89,14 @@ export class ReviewModal extends Modal {
 			choices: this.opts.engines,
 			recording: this.opts.recording,
 			language: this.opts.language,
-			on_result: (transcript) => this.apply_transcript(transcript),
+			on_result: (transcript) => void this.apply_transcript(transcript),
 		});
 		const text_area = new TextAreaComponent(contentEl)
 			.setPlaceholder(t('review.text_placeholder'))
 			.onChange((value) => (this.text = value));
 		text_area.inputEl.addClass('voice-notes-review-text');
 		this.text_area = text_area;
+		this.replaced_el = contentEl.createDiv({ cls: 'voice-notes-hint voice-notes-hidden' });
 
 		this.add_audio_toggles(contentEl);
 		this.add_buttons(contentEl);
@@ -120,13 +126,23 @@ export class ReviewModal extends Modal {
 		});
 	}
 
-	/** Put a transcript into the text field (replace or append, see merge_transcript). */
-	private apply_transcript(transcript: string): void {
+	/** Apply the replacement list, then put the transcript into the text field (merge_transcript). */
+	private async apply_transcript(raw: string): Promise<void> {
+		const { text: transcript, count } = await this.opts.postprocess(raw);
+		this.show_replaced(count);
 		const merged = merge_transcript(this.text, this.untouched, transcript);
 		this.text = merged.text;
 		this.untouched = merged.untouched;
 		this.text_area?.setValue(merged.text);
 		this.text_area?.inputEl.focus();
+	}
+
+	/** Show how many replacements the last transcript got; hidden for none. */
+	private show_replaced(count: number): void {
+		const el = this.replaced_el;
+		if (!el) return;
+		el.toggleClass('voice-notes-hidden', count === 0);
+		el.setText(count === 1 ? t('review.replaced_one') : t('review.replaced_many', { count }));
 	}
 
 	/** Toggles "save audio" and "link audio" (link only while saving), as far as they apply. */

@@ -6,7 +6,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
 ---
 
-src/recorder.ts is adapted from voice-scribe (https://github.com/mrrepac/voice-scribe):
+src/recorder.ts and the matching rules in src/replacements.ts are adapted from voice-scribe (https://github.com/mrrepac/voice-scribe):
 
 MIT License
 

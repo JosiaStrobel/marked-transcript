@@ -117,6 +117,36 @@ interface TranscriptionEngine {
 - **Audio-Player im Fenster** (2026-12-02): `<audio controls>` über den Transkriptions-Knöpfen,
   spielt die Aufnahme bzw. Datei ab (Object-URL, beim Schließen freigegeben).
 
+- **Ersetzungsliste** (2026-12-03): zwei Wege aus einer Liste. **Ersetzen** nach der Transkription
+  im Plugin (wirkt bei allen Anbietern, Hauptweg) und **Begriffe an den Anbieter senden** vor der
+  Transkription (Ergänzung, abschaltbar; Mistral `context_bias` ist für Englisch optimiert, Groq
+  `prompt` max. 224 Tokens).
+  - **Ort:** Notiz im Vault, Einstellung `replacementsFile`, Standard `Voice Notes/Replacements.md`
+    (auf dem Tablet bearbeitbar, per Git versioniert, für KI lesbar). Das Plugin liest nur
+    Listenzeilen (`- ` oder `* `), alles andere (Überschriften, Text) wird ignoriert. Fehlt die
+    Notiz, gibt es keine Ersetzungen (kein Fehler).
+
+    | Zeile | Bedeutung |
+    |---|---|
+    | `- a -> b` (auch `=`, `→`) | ersetzt `a` durch `b`; `b` ist zugleich Begriff |
+    | `- a ->` (rechts leer) | löscht `a` (Füllwörter) |
+    | `- Begriff` | nur Begriff für den Anbieter |
+
+  - **Ersetzen** automatisch nach jeder Transkription, bevor der Text ins Textfeld kommt; Hinweis
+    „n Ersetzungen“ unter dem Textfeld, kein eigenes Rückgängig (Strg+Z im Textfeld). Ein Durchgang
+    mit einem regulären Ausdruck, längere Regeln vor kürzeren, nur ganze Wörter, Leerraum innerhalb
+    einer Regel beliebig, Großschreibung am Wortanfang übernommen (außer rechts steht schon ein
+    Großbuchstabe). Übernommen aus `clean.ts` von voice-scribe (MIT).
+  - **Begriffe senden** (4b): alleinstehende Begriffe und rechte Seiten der Ersetzungen; Mistral als
+    `context_bias`, Groq und eigener Endpunkt als `prompt`. Einstellung „Begriffe an den Anbieter
+    senden“, Standard an.
+  - **Aus dem Fenster übernehmen** (4c): Knopf „Zur Liste“ (`list-plus`) vergleicht den letzten
+    Transkript-Stand wortweise mit dem korrigierten Text; jede geänderte Wortgruppe wird ein
+    Vorschlag `falsch -> richtig` (reine Satzzeichen-Änderungen fallen weg). Dialog (Mobile oben) mit
+    Häkchen und bearbeitbaren Feldern; „Übernehmen“ hängt die Zeilen per `vault.process` am Ende der
+    Notiz an. Ohne Unterschiede, aber mit Markierung: markierter Text als Begriff.
+  - Entfernen von Whisper-Halluzinationen (`cleanTranscript`) erst mit der Offline-Engine.
+
 ## Einstellungen
 
 | Einstellung | Standard |
@@ -127,6 +157,8 @@ interface TranscriptionEngine {
 | Audio verlinken (Vorgabe im Fenster) | an |
 | API-Key je Anbieter (Name des Secrets in `SecretStorage`) | leer |
 | URL, Modell und Name (nur eigener Endpunkt) | leer |
+| Notiz mit Ersetzungsliste | `Voice Notes/Replacements.md` |
+| Begriffe an den Anbieter senden | an |
 | Offline-Modell | `small` (Desktop) |
 
 ## Teilschritte
@@ -138,10 +170,11 @@ interface TranscriptionEngine {
      `TranscriptionEngine`, OpenAI-kompatible Engine über `requestUrl`.
    - 2b: Knöpfe je Anbieter im Fenster mit Fortschritt und Abbrechen; Größengrenzen prüfen.
 3. Offline-Engine Whisper (neue Abhängigkeit `@huggingface/transformers`, vorher bestätigen).
-4. Ersetzungsliste für Namen und Fachbegriffe (`clean.ts` aus voice-scribe). Beim Korrigieren im
-   Fenster korrigierte Wörter direkt in die Ersetzungs- bzw. Eigennamenliste übernehmen können
-   (Wunsch 2026-12-02; Bedienung im Konzept abstimmen, z. B. Wort markieren → Knopf/Menü „Zur
-   Liste hinzufügen“ mit Vorschlag falsch → richtig aus dem Vergleich mit dem Original-Transkript).
+4. Ersetzungsliste für Namen und Fachbegriffe (siehe Entscheidung „Ersetzungsliste“).
+   - 4a: `replacements.ts` (Liste lesen, Ersetzen, mit Tests), Einstellung `replacementsFile`,
+     automatisches Ersetzen nach der Transkription, Hinweis „n Ersetzungen“, `LICENSE`.
+   - 4b: Begriffe an die Anbieter senden (`context_bias` / `prompt`), Einstellung dazu.
+   - 4c: Knopf „Zur Liste“: Wortvergleich (rein, mit Tests), Dialog, Anhängen an die Notiz.
 5. Vorhandene Audiodateien transkribieren.
    - 5a: Fenster für vorhandene Dateien (Schalter, Mülleimer, Kopieren beim Einfügen).
    - 5b: Kontextmenü „Transkribieren“ an Audiodateien.

@@ -18,6 +18,13 @@ describe('parse_settings', () => {
 		expect(parse_settings({ audioFolder: 3 }).audioFolder).toBe('Voice Notes');
 	});
 
+	it('cleans the replacement note path', () => {
+		const path = (value: unknown) => parse_settings({ replacementsFile: value }).replacementsFile;
+		expect(path(' /Lists/Names ')).toBe('Lists/Names.md');
+		expect(path('Lists/Names.MD')).toBe('Lists/Names.MD');
+		expect(path('')).toBe('Voice Notes/Replacements.md');
+	});
+
 	it('validates the language code', () => {
 		expect(parse_settings({ language: ' EN ' }).language).toBe('en');
 		expect(parse_settings({ language: '' }).language).toBe('');

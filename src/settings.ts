@@ -16,6 +16,8 @@ export interface PluginSettings {
 	linkAudio: boolean;
 	/** Spoken language as ISO 639-1 code; empty lets the provider detect it. */
 	language: string;
+	/** Vault path of the note with the replacement list. */
+	replacementsFile: string;
 	/** Names of the API key secrets in Obsidian's SecretStorage (never the key itself). */
 	mistralSecret: string;
 	groqSecret: string;
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	saveAudio: true,
 	linkAudio: true,
 	language: 'de',
+	replacementsFile: 'Voice Notes/Replacements.md',
 	mistralSecret: '',
 	groqSecret: '',
 	customSecret: '',
@@ -58,6 +61,13 @@ export function clean_folder(value: unknown): string | null {
 	if (typeof value !== 'string') return null;
 	const folder = value.trim().replace(/^\/+|\/+$/g, '');
 	return folder || null;
+}
+
+/** Trim a note path, strip surrounding slashes and add ".md" if missing; null if empty. */
+export function clean_note_path(value: unknown): string | null {
+	const folder = clean_folder(value);
+	if (!folder) return null;
+	return folder.toLowerCase().endsWith('.md') ? folder : `${folder}.md`;
 }
 
 /** Lowercase two- or three-letter language code, or "" for auto detection; null if invalid. */
@@ -87,6 +97,7 @@ export function parse_settings(raw: unknown): PluginSettings {
 	if (typeof raw.saveAudio === 'boolean') settings.saveAudio = raw.saveAudio;
 	if (typeof raw.linkAudio === 'boolean') settings.linkAudio = raw.linkAudio;
 	settings.language = clean_language(raw.language) ?? settings.language;
+	settings.replacementsFile = clean_note_path(raw.replacementsFile) ?? settings.replacementsFile;
 	settings.mistralSecret = trimmed(raw.mistralSecret) ?? settings.mistralSecret;
 	settings.groqSecret = trimmed(raw.groqSecret) ?? settings.groqSecret;
 	settings.customSecret = trimmed(raw.customSecret) ?? settings.customSecret;

@@ -15,8 +15,11 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [ ] Teilschritt 3: Offline-Engine Whisper – zurückgestellt (Analyse und offene Entscheidungen im
   Konzept, „Offen“)
 - [ ] Teilschritt 4: Ersetzungsliste
-- [ ] Teilschritt 5: Vorhandene Audiodateien transkribieren (Kontextmenü, Befehl mit Suchliste und
-  Dateiauswahl vom Gerät, Audio-Player im Fenster) – getestet 2026-12-03 (Desktop), Tablet offen
+  - [x] 4a: Liste lesen und ersetzen, Einstellung, Hinweis im Fenster – getestet 2026-12-03
+  - [ ] 4b: Begriffe an die Anbieter senden
+  - [ ] 4c: Knopf „Zur Liste“
+- [x] Teilschritt 5: Vorhandene Audiodateien transkribieren (Kontextmenü, Befehl mit Suchliste und
+  Dateiauswahl vom Gerät, Audio-Player im Fenster) – getestet 2026-12-03 (Desktop und Tablet)
 
 ## Bekannte Probleme
 
@@ -34,10 +37,17 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Nächster Schritt
 
-Teilschritt 5 auf dem Tablet testen. Dann Teilschritt 4
-(Ersetzungsliste, Bedienung zuerst im Konzept abstimmen) oder Tablet-Test von Teilschritt 2.
+4b (Begriffe an die Anbieter senden). Daneben
+Tablet-Test von Teilschritt 2.
 Teilschritt 3 (Offline) zurückgestellt; vor Beginn die Entscheidungen im Konzept („Offen“)
 bestätigen.
+
+## Notizen zur Sitzung 2026-12-03
+
+- Ersetzungsliste im Konzept festgelegt (Notiz im Vault, Listenzeilen, 4a–4c).
+- 4a umgesetzt: `src/replacements.ts` (rein, mit Tests), `src/replacement_note.ts` (liest die Notiz
+  bei jeder Transkription neu), Einstellung `replacementsFile`, Hinweis „n Ersetzungen“ im Fenster,
+  `LICENSE` ergänzt.
 
 ## Notizen zur Sitzung 2026-12-02 (3)
 
@@ -49,7 +59,7 @@ bestätigen.
   `link-only`, `none`) und `discards_audio`. `capture_target` fällt auf den zuletzt aktiven Tab
   zurück (Rechtsklick im Dateiexplorer).
 - Audio-Player oben im Prüffenster (über den Transkriptions-Knöpfen), spielt neue Aufnahme bzw.
-  gewählte Datei; am Desktop getestet.
+  gewählte Datei. Teilschritt 5 am 2026-12-03 auf Desktop und Tablet getestet.
 
 ## Notizen zur Sitzung 2026-12-02 (2)
 
@@ -65,10 +75,3 @@ bestätigen.
 - Mistral-API braucht einen aktiven Plan (Pay-as-you-go), Guthaben allein ergibt „you need a
   subscription to use this key“. Hinweis dazu in den Einstellungen beim Mistral-Key, Link „Key erstellen“ in eigener
   Zeile – getestet (Desktop).
-
-## Notizen zur Sitzung 2026-12-02
-
-- Teilschritt 1 umgesetzt und getestet; Details in `docs/history.md`.
-- Fensterverhalten nach Rückmeldung: Esc/× behält die Aufnahme, Mülleimer verwirft Text und
-  Aufnahme, eigener Knopf „Neue Notiz“. Wunsch für Teilschritt 4 (Korrekturen direkt in die
-  Ersetzungsliste) im Konzept vermerkt.

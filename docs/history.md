@@ -17,3 +17,10 @@ _Archiv: abgeschlossene Schritte und ältere Notizen, wörtlich aus `progress.md
 - MIT-Hinweis von mrrepac in `LICENSE` ergänzt; `PluginDev/.stignore` um voice-notes ergänzt.
 
 ## Ältere Sitzungsnotizen
+
+### Notizen zur Sitzung 2026-12-02
+
+- Teilschritt 1 umgesetzt und getestet; Details in `docs/history.md`.
+- Fensterverhalten nach Rückmeldung: Esc/× behält die Aufnahme, Mülleimer verwirft Text und
+  Aufnahme, eigener Knopf „Neue Notiz“. Wunsch für Teilschritt 4 (Korrekturen direkt in die
+  Ersetzungsliste) im Konzept vermerkt.
