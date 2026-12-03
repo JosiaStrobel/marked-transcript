@@ -5,6 +5,7 @@ import { capture_target, deliver_text, type InsertTarget } from './insert_target
 import type MainPlugin from './main';
 import { Recorder, type RecordingResult } from './recorder';
 import { ReplacementNote } from './replacement_note';
+import { dump_note } from './settings';
 import { engine_choices } from './transcription/engine_choices';
 import { ReviewModal } from './views/review_modal';
 import { audio_base_name, format_duration, mime_to_ext } from './voice_note_format';
@@ -121,7 +122,7 @@ export class RecordingSession {
 			link_audio: settings.linkAudio,
 			on_insert: async (text, choice) => {
 				const linked = choice.link_audio ? audio : null;
-				await deliver_text(app, choice.dest, target, settings.dumpFile, text, linked);
+				await deliver_text(app, choice.dest, target, dump_note(settings), text, linked);
 			},
 			on_close: (outcome) => {
 				// Esc/× keeps the recording; only an explicit discard or "don't save" removes it.

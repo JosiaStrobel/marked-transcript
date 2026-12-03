@@ -20,6 +20,8 @@ export interface PluginSettings {
 	replacementsFile: string;
 	/** Vault path of the thought dump note that collects quick thoughts. */
 	dumpFile: string;
+	/** Callout type of thought dump entries, e.g. "tip". */
+	dumpCallout: string;
 	/** Send the terms of the replacement list to the provider as spelling hints. */
 	sendTerms: boolean;
 	/** Names of the API key secrets in Obsidian's SecretStorage (never the key itself). */
@@ -43,6 +45,7 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	language: 'de',
 	replacementsFile: 'Voice Notes/Replacements.md',
 	dumpFile: 'Voice Notes/Gedankenablage.md',
+	dumpCallout: 'tip',
 	sendTerms: true,
 	mistralSecret: '',
 	groqSecret: '',
@@ -83,6 +86,12 @@ export function clean_language(value: unknown): string | null {
 	return code === '' || /^[a-z]{2,3}$/.test(code) ? code : null;
 }
 
+/** Lowercase callout type (letters, digits, hyphens); null if empty or invalid. */
+export function clean_callout(value: unknown): string | null {
+	const type = trimmed(value)?.toLowerCase();
+	return type && /^[\p{L}\p{N}-]+$/u.test(type) ? type : null;
+}
+
 /** True for an absolute http(s) URL; empty counts as valid (not configured yet). */
 export function is_valid_url(value: string): boolean {
 	if (!value) return true;
@@ -92,6 +101,11 @@ export function is_valid_url(value: string): boolean {
 	} catch {
 		return false;
 	}
+}
+
+/** Thought dump note and callout type, as needed for appending entries. */
+export function dump_note(settings: PluginSettings): { path: string; callout: string } {
+	return { path: settings.dumpFile, callout: settings.dumpCallout };
 }
 
 /** Validate raw stored data, migrate old schema versions and fill in defaults. */
@@ -105,6 +119,7 @@ export function parse_settings(raw: unknown): PluginSettings {
 	settings.language = clean_language(raw.language) ?? settings.language;
 	settings.replacementsFile = clean_note_path(raw.replacementsFile) ?? settings.replacementsFile;
 	settings.dumpFile = clean_note_path(raw.dumpFile) ?? settings.dumpFile;
+	settings.dumpCallout = clean_callout(raw.dumpCallout) ?? settings.dumpCallout;
 	if (typeof raw.sendTerms === 'boolean') settings.sendTerms = raw.sendTerms;
 	settings.mistralSecret = trimmed(raw.mistralSecret) ?? settings.mistralSecret;
 	settings.groqSecret = trimmed(raw.groqSecret) ?? settings.groqSecret;

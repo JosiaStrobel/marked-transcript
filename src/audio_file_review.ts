@@ -4,6 +4,7 @@ import { t } from './i18n';
 import { capture_target, deliver_text, type InsertTarget } from './insert_target';
 import type MainPlugin from './main';
 import { ReplacementNote } from './replacement_note';
+import { dump_note } from './settings';
 import { engine_choices } from './transcription/engine_choices';
 import { AudioFileSuggest } from './views/audio_file_suggest';
 import { type AudioToggles, type InsertChoice, ReviewModal } from './views/review_modal';
@@ -66,7 +67,7 @@ async function review_vault_file(
 	}
 	open_review(plugin, file.name, recording, 'link-only', async (text, choice) => {
 		const linked = choice.link_audio ? file : null;
-		await deliver_text(app, choice.dest, target, plugin.settings.dumpFile, text, linked);
+		await deliver_text(app, choice.dest, target, dump_note(plugin.settings), text, linked);
 	});
 }
 
@@ -88,7 +89,7 @@ function review_device_file(plugin: MainPlugin, file: File, target: InsertTarget
 			}
 			if (choice.link_audio) linked = saved;
 		}
-		await deliver_text(app, choice.dest, target, settings.dumpFile, text, linked);
+		await deliver_text(app, choice.dest, target, dump_note(settings), text, linked);
 	});
 }
 

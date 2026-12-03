@@ -83,29 +83,39 @@ describe('split_file_name', () => {
 
 describe('append_dump_entry', () => {
 	const date = new Date(2026, 11, 3, 14, 5, 9);
-	const entry = '### 2026-12-03 14:05\n\nIdee\n![[a.webm]]\n';
+	const entry = '> [!tip] 2026-12-03 14:05\n> Idee\n> ![[a.webm]]\n';
+	const append = (content: string, body = 'Idee\n![[a.webm]]') =>
+		append_dump_entry(content, date, body, 'tip');
 
 	it('formats the heading time', () => {
 		expect(heading_timestamp(date)).toBe('2026-12-03 14:05');
 	});
 
 	it('starts an empty note with the entry', () => {
-		expect(append_dump_entry('', date, 'Idee\n![[a.webm]]')).toBe(entry);
+		expect(append('')).toBe(entry);
 	});
 
 	it('separates entries by exactly one blank line', () => {
-		expect(append_dump_entry('Alt', date, 'Idee\n![[a.webm]]')).toBe(`Alt\n\n${entry}`);
-		expect(append_dump_entry('Alt\n', date, 'Idee\n![[a.webm]]')).toBe(`Alt\n\n${entry}`);
-		expect(append_dump_entry('Alt\n\n', date, 'Idee\n![[a.webm]]')).toBe(`Alt\n\n${entry}`);
+		expect(append('Alt')).toBe(`Alt\n\n${entry}`);
+		expect(append('Alt\n')).toBe(`Alt\n\n${entry}`);
+		expect(append('Alt\n\n')).toBe(`Alt\n\n${entry}`);
 	});
 
 	it('keeps existing content and extra blank lines', () => {
-		expect(append_dump_entry('Alt\n\n\n', date, 'Idee')).toBe('Alt\n\n\n### 2026-12-03 14:05\n\nIdee\n');
+		expect(append('Alt\n\n\n', 'Idee')).toBe('Alt\n\n\n> [!tip] 2026-12-03 14:05\n> Idee\n');
+	});
+
+	it('keeps blank lines inside the callout', () => {
+		expect(append('', 'a\n\nb')).toBe('> [!tip] 2026-12-03 14:05\n> a\n>\n> b\n');
+	});
+
+	it('uses the given callout type', () => {
+		expect(append_dump_entry('', date, 'x', 'idee')).toBe('> [!idee] 2026-12-03 14:05\n> x\n');
 	});
 
 	it('keeps CRLF line endings', () => {
-		expect(append_dump_entry('Alt\r\n', date, 'a\nb')).toBe(
-			'Alt\r\n\r\n### 2026-12-03 14:05\r\n\r\na\r\nb\r\n',
+		expect(append('Alt\r\n', 'a\nb')).toBe(
+			'Alt\r\n\r\n> [!tip] 2026-12-03 14:05\r\n> a\r\n> b\r\n',
 		);
 	});
 });

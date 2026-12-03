@@ -27,6 +27,15 @@ describe('parse_settings', () => {
 		expect(path('')).toBe('Voice Notes/Replacements.md');
 	});
 
+	it('validates the callout type', () => {
+		const callout = (value: unknown) => parse_settings({ dumpCallout: value }).dumpCallout;
+		expect(callout(' Note ')).toBe('note');
+		expect(callout('meine-idee')).toBe('meine-idee');
+		expect(callout('tip]')).toBe('tip');
+		expect(callout('')).toBe('tip');
+		expect(callout(7)).toBe('tip');
+	});
+
 	it('validates the language code', () => {
 		expect(parse_settings({ language: ' EN ' }).language).toBe('en');
 		expect(parse_settings({ language: '' }).language).toBe('');

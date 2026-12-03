@@ -175,8 +175,11 @@ interface TranscriptionEngine {
 - **Gedankenablage** (2026-12-03): Notiz zum schnellen Sammeln von Gedanken, die später sortiert
   werden (engl. „Thought dump“). Symbol-Knopf `inbox` zwischen „Kopieren“ und „Neue Notiz“
   (Tooltip bzw. Label beim Gedrückthalten). Hängt den Text **unten** an die Notiz an (per
-  `vault.process`, Bestehendes bleibt unverändert), Eintrag: Leerzeile, `### YYYY-MM-DD HH:mm`,
-  Leerzeile, Text, ggf. Audio-Einbettung (Link relativ zur Gedankenablage). Die Notiz wird nicht
+  `vault.process`, Bestehendes bleibt unverändert), Eintrag: Leerzeile, dann ein Callout
+  `> [!tip] YYYY-MM-DD HH:mm` mit Text und ggf. Audio-Einbettung (Link relativ zur
+  Gedankenablage). Callout statt `###`-Überschrift (2026-12-03, nach Vergleich im Test-Vault):
+  `###` mit Leerzeile wirkt zu luftig, ohne zu gedrängt; Callouts trennen die Gedanken deutlich.
+  Typ als Einstellung `dumpCallout` (Standard `tip`, auch eigene Typen). Die Notiz wird nicht
   geöffnet, nur Notice „In die Gedankenablage eingefügt“; fehlt sie, wird sie samt Ordner
   angelegt. Audio-Schalter wie beim Einfügen. Einstellung `dumpFile`, Standard
   `Voice Notes/Gedankenablage.md`.
@@ -192,6 +195,7 @@ interface TranscriptionEngine {
 | API-Key je Anbieter (Name des Secrets in `SecretStorage`) | leer |
 | URL, Modell und Name (nur eigener Endpunkt) | leer |
 | Gedankenablage | `Voice Notes/Gedankenablage.md` |
+| Callout-Typ der Gedankenablage | `tip` |
 | Notiz mit Ersetzungsliste | `Voice Notes/Replacements.md` |
 | Begriffe an den Anbieter senden | an |
 | Offline-Modell | `small` (Desktop) |
@@ -219,6 +223,7 @@ interface TranscriptionEngine {
 6. Tablet: Bedienung, Speicher, Modellgröße.
 7. Gedankenablage.
    - 7a: Knopf im Fenster, Einstellung `dumpFile`, Eintrag mit Zeitstempel unten anhängen.
+   - 7a2: Eintrag als Callout, Einstellung `dumpCallout`.
    - 7b (optional, offen): Befehl „Aufnahme in Gedankenablage“ (ID `record-to-dump`, Ablage als
      Hauptaktion) oder Einstellung „ohne offene Notiz in die Gedankenablage“.
 

@@ -7,7 +7,7 @@ import {
 import { t } from './i18n';
 import type MainPlugin from './main';
 import { PROVIDER_PRESETS } from './transcription/providers';
-import { clean_language, is_valid_url, type OnlineProvider, parse_settings } from './settings';
+import { clean_callout, clean_language, is_valid_url, type OnlineProvider, parse_settings } from './settings';
 
 /** Settings fields holding API key secret names. */
 type SecretKey = `${OnlineProvider}Secret`;
@@ -58,6 +58,17 @@ export class SettingsTab extends PluginSettingTab {
 					key: 'dumpFile',
 					placeholder: 'Voice Notes/Gedankenablage.md',
 					filter: (file) => file.extension === 'md',
+				},
+			},
+			{
+				name: t('settings.dump_callout.name'),
+				desc: t('settings.dump_callout.desc'),
+				control: {
+					type: 'text',
+					key: 'dumpCallout',
+					placeholder: 'tip',
+					validate: (value) =>
+						clean_callout(value) === null ? t('settings.dump_callout.invalid') : undefined,
 				},
 			},
 			{

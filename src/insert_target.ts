@@ -93,30 +93,37 @@ export async function create_with_folder(app: App, path: string, content: string
 	return app.vault.create(path, content);
 }
 
-/** Append a timestamped entry to the thought dump note (created if missing); it is not opened. */
-async function append_to_dump(app: App, path: string, text: string): Promise<void> {
+/** Thought dump note and the callout type of its entries. */
+export interface DumpNote {
+	path: string;
+	callout: string;
+}
+
+/** Append a timestamped callout to the thought dump note (created if missing); it is not opened. */
+async function append_to_dump(app: App, dump: DumpNote, text: string): Promise<void> {
 	const now = new Date();
-	const file = app.vault.getFileByPath(path);
-	if (file) await app.vault.process(file, (data) => append_dump_entry(data, now, text));
-	else await create_with_folder(app, path, append_dump_entry('', now, text));
+	const add = (data: string) => append_dump_entry(data, now, text, dump.callout);
+	const file = app.vault.getFileByPath(dump.path);
+	if (file) await app.vault.process(file, add);
+	else await create_with_folder(app, dump.path, add(''));
 	new Notice(t('notice.dump_added'));
 }
 
 /**
  * Put the reviewed text and the optional audio embed where `dest` says: at the remembered cursor,
- * into a new note or at the end of the thought dump note at `dump_path`.
+ * into a new note or at the end of the thought dump note.
  */
 export async function deliver_text(
 	app: App,
 	dest: InsertDest,
 	target: InsertTarget | null,
-	dump_path: string,
+	dump_note: DumpNote,
 	text: string,
 	audio: TFile | null,
 ): Promise<void> {
-	const dump = normalizePath(dump_path);
+	const dump = { ...dump_note, path: normalizePath(dump_note.path) };
 	const cursor = dest === 'cursor' ? target : null;
-	const source = dest === 'dump' ? dump : (cursor?.file_path ?? '');
+	const source = dest === 'dump' ? dump.path : (cursor?.file_path ?? '');
 	const content = build_insert_text(text, audio ? audio_embed(app, audio, source) : null);
 	if (dest === 'dump') await append_to_dump(app, dump, content);
 	else await insert_text(app, cursor, content);

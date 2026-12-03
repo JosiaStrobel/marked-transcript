@@ -87,12 +87,18 @@ export function heading_timestamp(date: Date): string {
 }
 
 /**
- * Append an entry "### <time>" with `body` at the end of a note, separated by a blank line.
- * Keeps the note's line endings and leaves the existing content untouched.
+ * Append `body` as a callout "> [!<callout>] <time>" at the end of a note, separated by a blank
+ * line. Keeps the note's line endings and leaves the existing content untouched.
  */
-export function append_dump_entry(content: string, date: Date, body: string): string {
+export function append_dump_entry(
+	content: string,
+	date: Date,
+	body: string,
+	callout: string,
+): string {
 	const eol = content.includes('\r\n') ? '\r\n' : '\n';
-	const entry = [`### ${heading_timestamp(date)}`, '', ...body.split(/\r?\n/)].join(eol) + eol;
+	const lines = body.split(/\r?\n/).map((line) => (line ? `> ${line}` : '>'));
+	const entry = [`> [!${callout}] ${heading_timestamp(date)}`, ...lines].join(eol) + eol;
 	if (content.trim() === '') return content + entry;
 	const trailing = /(\r?\n)*$/.exec(content)?.[0] ?? '';
 	const breaks = trailing.split('\n').length - 1;

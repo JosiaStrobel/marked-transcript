@@ -25,8 +25,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Teilschritt 5: Vorhandene Audiodateien transkribieren (Kontextmenü, Befehl mit Suchliste und
   Dateiauswahl vom Gerät, Audio-Player im Fenster) – getestet 2026-12-03 (Desktop und Tablet)
 - [ ] Teilschritt 7: Gedankenablage
-  - [x] 7a: Knopf im Fenster, Einstellung, Eintrag mit Zeitstempel – getestet 2026-12-03 (Desktop);
-    Format des Eintrags wird noch überarbeitet (Leerzeile nach der Überschrift zu groß)
+  - [x] 7a: Knopf im Fenster, Einstellung, Eintrag mit Zeitstempel – getestet 2026-12-03 (Desktop)
+  - [x] 7a2: Eintrag als Callout (`> [!tip] Zeit`), Einstellung Callout-Typ – getestet 2026-12-03
   - [ ] 7b: Befehl „Aufnahme in Gedankenablage“ (optional, noch nicht entschieden)
 
 ## Bekannte Probleme
@@ -58,6 +58,8 @@ bestätigen.
   `insert_target.ts` (Cursor, neue Notiz, Gedankenablage; ersetzt die doppelte Einfüge-Logik in
   `recording_session.ts` und `audio_file_review.ts`), `InsertChoice.dest` statt `new_note`,
   `create_with_folder` auch für die Ersetzungsliste.
+- 7a2: Formatvergleich in `Voice Notes/Format-Test Gedankenablage.md` (Test-Vault) → Callout `tip`;
+  `dumpCallout` mit `clean_callout` (Buchstaben, Ziffern, Bindestrich).
 
 - 4d umgesetzt: `src/text_marks.ts` (Markierungen verschieben, rein, mit Tests),
   `apply_replacements` liefert `marks` (Platzhalterzeichen U+E000/U+E001 überstehen das
