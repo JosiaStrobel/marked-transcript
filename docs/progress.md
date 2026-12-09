@@ -26,6 +26,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
     getestet 2026-12-03
 - [x] Teilschritt 5: Vorhandene Audiodateien transkribieren (Kontextmenü, Befehl mit Suchliste und
   Dateiauswahl vom Gerät, Audio-Player im Fenster) – getestet 2026-12-03 (Desktop und Tablet)
+- [x] API für andere Plugins (`src/api.ts`, `plugin.api`, Version 1; Fenster mit `insert_only`; `on_recording_change`) –
+  mit journal-prayer getestet (Desktop)
 - [ ] Teilschritt 7: Gedankenablage
   - [x] 7a: Knopf im Fenster, Einstellung, Eintrag mit Zeitstempel – getestet 2026-12-03 (Desktop)
   - [x] 7a2: Eintrag als Callout (`> [!tip] Zeit`), Einstellung Callout-Typ – getestet 2026-12-03

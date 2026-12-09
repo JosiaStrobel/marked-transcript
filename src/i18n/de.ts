@@ -15,6 +15,7 @@ const de: Messages = {
 	'review.save_audio': 'Audio speichern',
 	'review.link_audio': 'Audio verlinken',
 	'review.insert_tooltip': 'Am Cursor einfügen (Strg+Enter)',
+	'review.insert_api_tooltip': 'Dort einfügen, wo die Aufnahme gestartet wurde (Strg+Enter)',
 	'review.new_note_tooltip': 'In eine neue Notiz einfügen',
 	'review.copy': 'In die Zwischenablage kopieren',
 	'review.word_audio': 'Audio',

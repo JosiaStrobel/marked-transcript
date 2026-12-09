@@ -1,4 +1,5 @@
 import { Notice, Platform, type TFile } from 'obsidian';
+import type { RecordRequest } from './api';
 import { save_audio_file } from './audio_store';
 import { t } from './i18n';
 import { capture_target, deliver_text, type InsertTarget } from './insert_target';
@@ -13,6 +14,9 @@ import { audio_base_name, format_duration, mime_to_ext } from './voice_note_form
 /** Refresh interval of the recording timer, in ms. */
 const TIMER_MS = 1000;
 
+/** Where the text of a recording goes: remembered editor cursor, or another plugin (API). */
+type Target = { kind: 'editor'; target: InsertTarget | null } | { kind: 'api'; request: RecordRequest };
+
 /** Drives one recording at a time: start/stop, recording indicator, saving, review window. */
 export class RecordingSession {
 	private readonly recorder = new Recorder();
@@ -20,8 +24,11 @@ export class RecordingSession {
 	/** Sticky notice with timer on mobile (no status bar there). */
 	private notice: Notice | null = null;
 	private timer_id: number | null = null;
-	private target: InsertTarget | null = null;
+	private target: Target = { kind: 'editor', target: null };
 	private stopping = false;
+	/** True while the recording indicator is shown; changes are reported to `listeners`. */
+	private indicator_on = false;
+	private readonly listeners = new Set<(recording: boolean) => void>();
 
 	constructor(
 		private readonly plugin: MainPlugin,
@@ -37,16 +44,21 @@ export class RecordingSession {
 		return this.recorder.is_recording;
 	}
 
-	/** Start recording, or stop and open the review window. */
-	async toggle(): Promise<void> {
+	/**
+	 * Start recording, or stop and open the review window. With `request` (API) the text goes to
+	 * the caller instead of the editor.
+	 */
+	async toggle(request?: RecordRequest): Promise<void> {
 		if (this.recorder.is_recording) await this.stop();
-		else await this.start();
+		else await this.start(request);
 	}
 
 	/** Start a recording and remember where the text will go. */
-	async start(): Promise<void> {
+	async start(request?: RecordRequest): Promise<void> {
 		if (this.recorder.is_recording || this.stopping) return;
-		this.target = capture_target(this.plugin.app);
+		this.target = request
+			? { kind: 'api', request }
+			: { kind: 'editor', target: capture_target(this.plugin.app) };
 		try {
 			await this.recorder.start();
 		} catch (e) {
@@ -84,6 +96,25 @@ export class RecordingSession {
 		new Notice(t('notice.cancelled'));
 	}
 
+	/** Report when a recording starts or ends; returns the unsubscribe. */
+	on_change(listener: (recording: boolean) => void): () => void {
+		this.listeners.add(listener);
+		return () => this.listeners.delete(listener);
+	}
+
+	/** Tell the listeners about a change of the recording state. */
+	private set_indicator_on(on: boolean): void {
+		if (on === this.indicator_on) return;
+		this.indicator_on = on;
+		for (const listener of this.listeners) {
+			try {
+				listener(on);
+			} catch (e) {
+				console.error('voice-notes: recording listener failed', e);
+			}
+		}
+	}
+
 	/** Release the microphone on plugin unload. */
 	dispose(): void {
 		this.recorder.cancel();
@@ -108,7 +139,7 @@ export class RecordingSession {
 	}
 
 	/** Open the review window for a finished recording. */
-	private open_review(audio: TFile | null, recording: Blob, target: InsertTarget | null): void {
+	private open_review(audio: TFile | null, recording: Blob, target: Target): void {
 		const { app, settings } = this.plugin;
 		new ReviewModal(app, {
 			recording,
@@ -120,9 +151,11 @@ export class RecordingSession {
 			discards_audio: audio !== null,
 			save_audio: settings.saveAudio,
 			link_audio: settings.linkAudio,
+			insert_only: target.kind === 'api',
 			on_insert: async (text, choice) => {
 				const linked = choice.link_audio ? audio : null;
-				await deliver_text(app, choice.dest, target, dump_note(settings), text, linked);
+				if (target.kind === 'api') await target.request.on_text(text.trim(), linked);
+				else await deliver_text(app, choice.dest, target.target, dump_note(settings), text, linked);
 			},
 			on_close: (outcome) => {
 				// Esc/× keeps the recording; only an explicit discard or "don't save" removes it.
@@ -153,6 +186,7 @@ export class RecordingSession {
 		this.update_indicator();
 		this.timer_id = window.setInterval(() => this.update_indicator(), TIMER_MS);
 		this.plugin.registerInterval(this.timer_id);
+		this.set_indicator_on(true);
 	}
 
 	/** Hide the recording indicator and stop the timer. */
@@ -163,6 +197,7 @@ export class RecordingSession {
 		this.status_el.addClass('voice-notes-hidden');
 		this.notice?.hide();
 		this.notice = null;
+		this.set_indicator_on(false);
 	}
 
 	/** Current indicator text with elapsed time. */

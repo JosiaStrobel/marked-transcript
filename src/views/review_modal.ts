@@ -68,6 +68,8 @@ export interface ReviewOptions {
 	send_terms: boolean;
 	save_audio: boolean;
 	link_audio: boolean;
+	/** Only "Insert" (text goes back to another plugin through the API), no new note or dump. */
+	insert_only?: boolean;
 	/** Insert the text at the remembered cursor, into a new note or the thought dump. */
 	on_insert: (text: string, choice: InsertChoice) => Promise<void>;
 	/** Called once when the window closes. */
@@ -299,11 +301,15 @@ export class ReviewModal extends Modal {
 			.setClass('voice-notes-discard')
 			.setDestructive();
 		add('copy', t('review.word_copy'), t('review.copy'), () => void this.copy());
-		add('inbox', t('review.word_dump'), t('review.dump_tooltip'), () => void this.insert('dump'));
-		add(first_icon(NEW_NOTE_ICONS), t('review.word_note'), t('review.new_note_tooltip'), () =>
-			void this.insert('new-note'),
-		);
-		add(first_icon(INSERT_ICONS), t('review.word_insert'), t('review.insert_tooltip'), () =>
+		const only = this.opts.insert_only === true;
+		if (!only) {
+			add('inbox', t('review.word_dump'), t('review.dump_tooltip'), () => void this.insert('dump'));
+			add(first_icon(NEW_NOTE_ICONS), t('review.word_note'), t('review.new_note_tooltip'), () =>
+				void this.insert('new-note'),
+			);
+		}
+		const insert_tooltip = t(only ? 'review.insert_api_tooltip' : 'review.insert_tooltip');
+		add(first_icon(INSERT_ICONS), t('review.word_insert'), insert_tooltip, () =>
 			void this.insert('cursor'),
 		).setCta();
 	}

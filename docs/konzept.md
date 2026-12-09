@@ -207,6 +207,12 @@ interface TranscriptionEngine {
   geöffnet, nur Notice „In die Gedankenablage eingefügt“; fehlt sie, wird sie samt Ordner
   angelegt. Audio-Schalter wie beim Einfügen. Einstellung `dumpFile`, Standard
   `Voice Notes/Gedankenablage.md`.
+- **API für andere Plugins (2026-12-09):** `plugin.api` (`src/api.ts`, `version: 1`):
+  `is_recording()`, `record({ on_text })`, `on_recording_change(listener)` (Start/Ende melden, gibt die Abmeldung zurück). `record` startet eine Aufnahme, deren Text (und die
+  Audiodatei bei „Speichern“ und „Verlinken“) nach dem Fenster an `on_text` geht; läuft schon eine,
+  wird sie beendet (Text geht dorthin, wo sie gestartet wurde). Im Fenster dann nur „Einfügen“ (ohne
+  neue Notiz und Gedankenablage). Erster Nutzer: journal-prayer (Eindrücke im Gebets-Detail).
+  Inkompatible Änderungen nur mit neuer Versionsnummer.
 
 ## Einstellungen
 

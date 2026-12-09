@@ -1,4 +1,5 @@
 import { getLanguage, Plugin } from 'obsidian';
+import { create_api, type VoiceNotesApi } from './api';
 import { register_audio_file_actions } from './audio_file_review';
 import { set_language, t } from './i18n';
 import { RecordingSession } from './recording_session';
@@ -8,6 +9,8 @@ import { SettingsTab } from './settings_tab';
 /** Plugin entry: lifecycle and registration only, logic lives in modules. */
 export default class MainPlugin extends Plugin {
 	settings: PluginSettings = { ...DEFAULT_SETTINGS };
+	/** Versioned API for other plugins (e.g. journal-prayer); set in onload. */
+	api: VoiceNotesApi | null = null;
 
 	async onload(): Promise<void> {
 		set_language(getLanguage());
@@ -19,6 +22,8 @@ export default class MainPlugin extends Plugin {
 		});
 		const session = new RecordingSession(this, ribbon_el);
 		this.register(() => session.dispose());
+		this.api = create_api(session);
+		this.register(() => (this.api = null));
 
 		this.addCommand({
 			id: 'toggle-recording',

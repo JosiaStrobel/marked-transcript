@@ -13,6 +13,7 @@ const en = {
 	'review.save_audio': 'Save audio',
 	'review.link_audio': 'Link audio',
 	'review.insert_tooltip': 'Insert at the cursor (Ctrl+Enter)',
+	'review.insert_api_tooltip': 'Insert where the recording was started (Ctrl+Enter)',
 	'review.new_note_tooltip': 'Insert into a new note',
 	'review.copy': 'Copy to clipboard',
 	'review.word_audio': 'Audio',
