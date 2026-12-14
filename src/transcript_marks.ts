@@ -62,6 +62,11 @@ export function marked_transcript(segments: readonly Segment[], opts: GroupOptio
 /** A time mark at the start of a line: "[1:23]" or "[1:02:03]". */
 const LINE_MARK = /^\[(\d+:\d{2}(?::\d{2})?)\]/gm;
 
+/** Remove the time marks (and one space after them) at line starts, e.g. when no audio is saved. */
+export function strip_marks(text: string): string {
+	return text.replace(/^\[\d+:\d{2}(?::\d{2})?\] ?/gm, '');
+}
+
 /** Replace the time marks at line starts with `link(seconds)` (e.g. a jump marker link). */
 export function marks_to_links(text: string, link: (seconds: number) => string): string {
 	return text.replace(LINE_MARK, (mark, time: string) => {

@@ -89,7 +89,7 @@ async function review_vault_file(
 	}
 	open_review(plugin, file.name, recording, 'link-only', link_audio, async (text, choice) => {
 		const linked = choice.link_audio ? file : null;
-		await deliver_text(app, choice.dest, target, dump_note(plugin.settings), text, linked);
+		await deliver_text(app, choice.dest, target, dump_note(plugin.settings), text, linked, file);
 	});
 }
 
@@ -100,18 +100,17 @@ function review_device_file(plugin: MainPlugin, file: File, target: InsertTarget
 	// Android often reports no MIME type; the extension tells the server the format.
 	const recording = new Blob([file], { type: file.type || audio_mime(ext) });
 	open_review(plugin, file.name, recording, 'save-and-link', plugin.settings.linkAudio, async (text, choice) => {
-		let linked: TFile | null = null;
+		let saved: TFile | null = null;
 		if (choice.save_audio) {
-			let saved: TFile;
 			try {
 				saved = await save_audio_file(app, settings.audioFolder, base, ext, await file.arrayBuffer());
 			} catch (e) {
 				new Notice(t('notice.save_failed'));
 				throw e;
 			}
-			if (choice.link_audio) linked = saved;
 		}
-		await deliver_text(app, choice.dest, target, dump_note(settings), text, linked);
+		const linked = choice.link_audio ? saved : null;
+		await deliver_text(app, choice.dest, target, dump_note(settings), text, linked, saved);
 	});
 }
 
@@ -136,6 +135,7 @@ function open_review(
 		discards_audio: false,
 		save_audio: settings.saveAudio,
 		link_audio,
+		markers: settings.transcriptMarkers,
 		on_insert,
 		on_close: () => {},
 	}).open();

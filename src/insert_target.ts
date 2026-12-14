@@ -1,5 +1,7 @@
 import { type App, type EditorPosition, MarkdownView, normalizePath, Notice, type TFile } from 'obsidian';
 import { t } from './i18n';
+import { format_time, marker_subpath } from './audio_marker';
+import { marks_to_links, strip_marks } from './transcript_marks';
 import { append_dump_entry, build_insert_text, file_timestamp } from './voice_note_format';
 
 /** Where the review window puts the text: remembered cursor, new note or thought dump. */
@@ -87,6 +89,16 @@ function audio_embed(app: App, audio: TFile, source_path: string): string {
 	return link.startsWith('!') ? link : `!${link}`;
 }
 
+/** Jump marker link to `audio` at `seconds`, as seen from `source_path` (user's link settings). */
+export function marker_link(app: App, audio: TFile, source_path: string, seconds: number): string {
+	return app.fileManager.generateMarkdownLink(audio, source_path, marker_subpath(seconds), format_time(seconds));
+}
+
+/** Turn "[m:ss]" marks at line starts into jump markers into `audio`; without audio drop them. */
+export function resolve_marks(app: App, text: string, audio: TFile | null, source_path: string): string {
+	return audio ? marks_to_links(text, (s) => marker_link(app, audio, source_path, s)) : strip_marks(text);
+}
+
 /** Create a note with `content`, including missing parent folders. */
 export async function create_with_folder(app: App, path: string, content: string): Promise<TFile> {
 	const slash = path.lastIndexOf('/');
@@ -113,7 +125,8 @@ async function append_to_dump(app: App, dump: DumpNote, text: string): Promise<v
 
 /**
  * Put the reviewed text and the optional audio embed where `dest` says: at the remembered cursor,
- * into a new note or at the end of the thought dump note.
+ * into a new note or at the end of the thought dump note. Time marks become jump markers into
+ * `saved` (the saved audio, linked or not).
  */
 export async function deliver_text(
 	app: App,
@@ -122,11 +135,13 @@ export async function deliver_text(
 	dump_note: DumpNote,
 	text: string,
 	audio: TFile | null,
+	saved: TFile | null,
 ): Promise<void> {
 	const dump = { ...dump_note, path: normalizePath(dump_note.path) };
 	const cursor = dest === 'cursor' ? target : null;
 	const source = dest === 'dump' ? dump.path : (cursor?.file_path ?? '');
-	const content = build_insert_text(text, audio ? audio_embed(app, audio, source) : null);
+	const body = resolve_marks(app, text, saved, source);
+	const content = build_insert_text(body, audio ? audio_embed(app, audio, source) : null);
 	if (dest === 'dump') await append_to_dump(app, dump, content);
 	else await insert_text(app, cursor, content);
 }

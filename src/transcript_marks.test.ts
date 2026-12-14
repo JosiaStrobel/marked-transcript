@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Segment } from './transcription/engine';
-import { group_segments, marked_transcript, marks_to_links } from './transcript_marks';
+import { group_segments, marked_transcript, marks_to_links, strip_marks } from './transcript_marks';
 
 /** Segments of `length_s` seconds each, one after another with `gap_s` pause. */
 function speech(count: number, length_s: number, gap_s: number, from = 0): Segment[] {
@@ -58,5 +58,11 @@ describe('marks_to_links', () => {
 	it('replaces marks at line starts only', () => {
 		const text = '[0:00] Eins [2:00] bleibt\n\n[1:02:03] Zwei';
 		expect(marks_to_links(text, (s) => `<${s}>`)).toBe('<0> Eins [2:00] bleibt\n\n<3723> Zwei');
+	});
+});
+
+describe('strip_marks', () => {
+	it('removes marks at line starts only', () => {
+		expect(strip_marks('[0:00] Eins [2:00] bleibt\n\n[1:02:03] Zwei')).toBe('Eins [2:00] bleibt\n\nZwei');
 	});
 });

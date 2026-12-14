@@ -2,7 +2,7 @@ import { Notice, Platform, type TFile } from 'obsidian';
 import type { RecordRequest } from './api';
 import { save_audio_file } from './audio_store';
 import { t } from './i18n';
-import { capture_target, deliver_text, type InsertTarget } from './insert_target';
+import { capture_target, deliver_text, type InsertTarget, resolve_marks } from './insert_target';
 import type MainPlugin from './main';
 import { Recorder, type RecordingResult } from './recorder';
 import { ReplacementNote } from './replacement_note';
@@ -160,11 +160,15 @@ export class RecordingSession {
 			discards_audio: audio !== null,
 			save_audio: settings.saveAudio,
 			link_audio: settings.linkAudio,
+			markers: settings.transcriptMarkers,
 			insert_only: target.kind === 'api',
 			on_insert: async (text, choice) => {
+				const saved = choice.save_audio ? audio : null;
 				const linked = choice.link_audio ? audio : null;
-				if (target.kind === 'api') await target.request.on_text(text.trim(), linked);
-				else await deliver_text(app, choice.dest, target.target, dump_note(settings), text, linked);
+				if (target.kind === 'api') {
+					const marked = resolve_marks(app, text, saved, target_note(target) ?? '');
+					await target.request.on_text(marked.trim(), linked);
+				} else await deliver_text(app, choice.dest, target.target, dump_note(settings), text, linked, saved);
 			},
 			on_close: (outcome) => {
 				// Esc/× keeps the recording; only an explicit discard or "don't save" removes it.

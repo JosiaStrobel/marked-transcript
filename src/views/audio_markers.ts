@@ -1,8 +1,9 @@
 /** Jump markers in notes: tapping `[[file.m4a#t=1:23|1:23]]` jumps to the embedded player; adding them. */
 
 import { type Editor, Notice, type Plugin, type TFile, type Workspace } from 'obsidian';
-import { format_time, marker_anchor_line, marker_subpath } from '../audio_marker';
+import { marker_anchor_line } from '../audio_marker';
 import { t } from '../i18n';
+import { marker_link } from '../insert_target';
 import { type EmbedButton, locate_embed } from './embed_buttons';
 import { EMBEDS, type MarkerPlayback } from './marker_playback';
 
@@ -52,8 +53,7 @@ export class AudioMarkers {
 
 	/** Marker link to `file` at the player's position, as seen from `source_path`. */
 	private marker_link(file: TFile, source_path: string, seconds: number): string {
-		const subpath = marker_subpath(seconds);
-		return this.plugin.app.fileManager.generateMarkdownLink(file, source_path, subpath, format_time(seconds));
+		return marker_link(this.plugin.app, file, source_path, seconds);
 	}
 
 	/** Button: at the cursor while the note's editor has the focus, else on a new line below the embed. */

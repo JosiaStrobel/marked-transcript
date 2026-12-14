@@ -1,5 +1,6 @@
 import { ButtonComponent, Notice } from 'obsidian';
 import { t } from '../i18n';
+import { marked_transcript } from '../transcript_marks';
 import { type TranscriptionEngine, TranscriptionError } from '../transcription/engine';
 
 /** Refresh interval of the elapsed-time display, in ms. */
@@ -18,6 +19,8 @@ export interface TranscribeBarOptions {
 	language: string;
 	/** Vocabulary terms for the engine, loaded before each run. */
 	load_terms: () => Promise<readonly string[]>;
+	/** Ask for timestamps and put "[m:ss]" marks at paragraph starts; read before each run. */
+	markers: () => boolean;
 	/** Receives the transcript of a successful run and how many terms were sent of how many. */
 	on_result: (text: string, terms: TermsSent) => void;
 }
@@ -79,11 +82,15 @@ export class TranscribeBar {
 		this.set_running(choice.label);
 		try {
 			const terms = await this.opts.load_terms();
-			const { text } = await choice.engine.transcribe(this.opts.recording, {
+			const markers = this.opts.markers();
+			const transcript = await choice.engine.transcribe(this.opts.recording, {
 				language: this.opts.language,
 				signal: controller.signal,
 				terms,
+				timestamps: markers,
 			});
+			const marked = markers && transcript.segments ? marked_transcript(transcript.segments) : null;
+			const text = marked ?? transcript.text;
 			if (controller.signal.aborted) return;
 			const sent = choice.engine.count_sent_terms?.(terms) ?? 0;
 			if (text) this.opts.on_result(text, { sent, total: terms.length });

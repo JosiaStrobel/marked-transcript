@@ -51,9 +51,9 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 10d: Knopf ▶/⏸ hinter jedem Marker, spielt ohne Scrollen (`src/views/marker_buttons.ts`, `src/views/marker_playback.ts`; `@codemirror/view`/`state` als devDependency) – Desktop getestet 2026-12-14, Tablet offen
   - [ ] 10c: Marker für nicht eingebettete Dateien (später)
 
-- [ ] Teilschritt 11: Marker beim Transkribieren
+- [x] Teilschritt 11: Marker beim Transkribieren
   - [x] 11a: Zeitstempel anfordern und lesen, Absätze mit `[m:ss]`, Umwandlung in Links (`src/transcript_marks.ts`, Tests) – Transkription wie bisher getestet 2026-12-14 (Groq, Mistral), im Fenster noch nicht genutzt
-  - [ ] 11b: Einstellung, Schalter im Fenster, Links beim Einfügen
+  - [x] 11b: Einstellung `transcriptMarkers`, Schalter „Marker“ im Fenster, Links beim Einfügen (`resolve_marks` in `insert_target.ts`, auch API) – Desktop getestet 2026-12-14 (Groq, Mistral), Tablet und API (journal-prayer) offen
 
 ## Bekannte Probleme
 
@@ -66,7 +66,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Zu prüfen
 
-- Mistral `timestamp_granularities`: Feldname (ohne `[]`), Sekunden als Einheit und Verträglichkeit mit `language` und `context_bias` nur aus einer Zusammenfassung der API-Seite, nicht wörtlich bestätigt; beim Test von 11b prüfen. Groq laut Doku bestätigt.
+- Mistral `timestamp_granularities` (ohne `[]`) funktioniert zusammen mit `language` und `context_bias` (getestet 2026-12-14); Einheit Sekunden passt.
 
 - SecretStorage: pro Vault getrennt? (Desktop-Code legt es per `saveLocalStorage` ab.) Verhalten
   auf Android.

@@ -15,6 +15,7 @@ import { type EngineChoice, TranscribeBar, type TermsSent } from './transcribe_b
 const INSERT_ICONS = ['text-cursor-input', 'text-cursor', 'corner-down-left'];
 const NEW_NOTE_ICONS = ['file-plus', 'file-plus-2', 'square-pen'];
 const AUDIO_ICONS = ['file-audio', 'file-audio-2', 'file-music', 'file'];
+const MARKER_ICONS = ['bookmark', 'map-pin'];
 
 /** First icon of `candidates` this Obsidian version knows. */
 function first_icon(candidates: readonly string[]): string {
@@ -68,6 +69,8 @@ export interface ReviewOptions {
 	send_terms: boolean;
 	save_audio: boolean;
 	link_audio: boolean;
+	/** Default of the "markers" toggle (timestamps while the audio is saved). */
+	markers: boolean;
 	/** Only "Insert" (text goes back to another plugin through the API), no new note or dump. */
 	insert_only?: boolean;
 	/** Insert the text at the remembered cursor, into a new note or the thought dump. */
@@ -93,6 +96,7 @@ export class ReviewModal extends Modal {
 	private last_transcript: string | null = null;
 	private save_audio: boolean;
 	private link_audio: boolean;
+	private markers: boolean;
 	private busy = false;
 	/** Object URL of the audio player, revoked on close. */
 	private audio_url: string | null = null;
@@ -106,6 +110,7 @@ export class ReviewModal extends Modal {
 		const toggles = opts.audio_toggles;
 		this.save_audio = toggles === 'link-only' || (toggles === 'save-and-link' && opts.save_audio);
 		this.link_audio = opts.link_audio;
+		this.markers = opts.markers;
 	}
 
 	/** Build the window content. */
@@ -122,6 +127,7 @@ export class ReviewModal extends Modal {
 			language: this.opts.language,
 			load_terms: async () =>
 				this.opts.send_terms ? (await this.opts.replacements.read()).terms : [],
+			markers: () => this.markers && this.save_audio,
 			on_result: (transcript, terms) => void this.apply_transcript(transcript, terms),
 		});
 		this.add_list_button(this.transcribe_bar.bar_el);
@@ -225,7 +231,7 @@ export class ReviewModal extends Modal {
 	}
 
 	/**
-	 * Row "Audio" with on/off icon buttons "save" and "link"; "link" is shown only while saving.
+	 * Row "Audio" with on/off icon buttons "save", "link" and "markers"; the last two only while saving.
 	 * Buttons as far as they apply.
 	 */
 	private add_audio_toggles(parent: HTMLElement): void {
@@ -237,19 +243,28 @@ export class ReviewModal extends Modal {
 		setIcon(head.createSpan({ cls: 'voice-notes-audio-icon' }), first_icon(AUDIO_ICONS));
 		head.createSpan({ text: t('review.word_audio') });
 		const labels = new LongPressLabels(row, '.voice-notes-icon-button');
-		let link: HTMLElement | null = null;
+		// "Link" and "markers" need a saved file: shown only while saving.
+		const needs_save: HTMLElement[] = [];
 		if (toggles === 'save-and-link') {
 			const save = { icon: 'save', word: t('review.word_save'), tooltip: t('review.save_audio') };
 			this.add_toggle_button(row, labels, save, this.save_audio, (on) => {
 				this.save_audio = on;
-				link?.toggleClass('voice-notes-hidden', !on);
+				for (const el of needs_save) el.toggleClass('voice-notes-hidden', !on);
 			});
 		}
 		const link_look = { icon: 'link', word: t('review.word_link'), tooltip: t('review.link_audio') };
-		link = this.add_toggle_button(row, labels, link_look, this.link_audio, (on) => {
-			this.link_audio = on;
-		});
-		link.toggleClass('voice-notes-hidden', !this.save_audio);
+		needs_save.push(
+			this.add_toggle_button(row, labels, link_look, this.link_audio, (on) => {
+				this.link_audio = on;
+			}),
+		);
+		const markers_look = { icon: first_icon(MARKER_ICONS), word: t('review.word_markers'), tooltip: t('review.markers') };
+		needs_save.push(
+			this.add_toggle_button(row, labels, markers_look, this.markers, (on) => {
+				this.markers = on;
+			}),
+		);
+		for (const el of needs_save) el.toggleClass('voice-notes-hidden', !this.save_audio);
 	}
 
 	/** Icon button that switches on and off (accent color while on); returns its element. */

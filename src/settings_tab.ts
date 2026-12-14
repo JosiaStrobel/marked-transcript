@@ -42,6 +42,11 @@ export class SettingsTab extends PluginSettingTab {
 						control: { type: 'toggle', key: 'linkAudio' },
 					},
 					{
+						name: t('settings.markers.name'),
+						desc: t('settings.markers.desc'),
+						control: { type: 'toggle', key: 'transcriptMarkers' },
+					},
+					{
 						name: t('settings.audio_folder.name'),
 						desc: t('settings.audio_folder.desc'),
 						control: { type: 'folder', key: 'audioFolder' },

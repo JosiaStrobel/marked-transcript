@@ -266,7 +266,11 @@ interface TranscriptionEngine {
   - Nur mit gespeicherter Audiodatei (der Marker braucht die Datei).
   - Im Prüffenster steht kurz `[1:23]` am Zeilenanfang (Ersetzungsliste und Markierungen
     funktionieren weiter), beim Einfügen wird daraus der Link `[[Aufnahme.m4a#t=1:23|1:23]]`.
-  - Einstellung an/aus (Standard aus), Schalter im Fenster wie bei „Save audio“ (11b).
+  - Einstellung „Sprungmarker im Transkript“ (`transcriptMarkers`, Standard aus) als Vorgabe für den
+    Schalter „Marker“ in der Audio-Zeile des Fensters (nur sichtbar, solange „Save audio“ an ist);
+    er wirkt auf die nächste Transkription. Ohne gespeicherte Audiodatei werden vorhandene Marken
+    beim Einfügen entfernt. Über die API (journal-prayer) kommen die Marken schon als Links an,
+    relativ zu `note_path`.
   - Liefert der Anbieter keine Abschnitte, bleibt es beim reinen Text.
 
 ## Einstellungen
@@ -278,6 +282,7 @@ interface TranscriptionEngine {
 | Audioordner nach Notizordner (Regeln) | leer |
 | Audio speichern (Vorgabe im Fenster) | an |
 | Audio verlinken (Vorgabe im Fenster) | an |
+| Sprungmarker im Transkript (Vorgabe im Fenster) | aus |
 | API-Key je Anbieter (Name des Secrets in `SecretStorage`) | leer |
 | URL, Modell und Name (nur eigener Endpunkt) | leer |
 | Gedankenablage | `Voice Notes/Gedankenablage.md` |
