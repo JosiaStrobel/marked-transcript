@@ -331,3 +331,15 @@ body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review
 .voice-notes-rule-add .setting-item-control {
 	justify-content: flex-start;
 }
+
+/* Folders in the audio file list. */
+.voice-notes-suggest-folder {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+}
+
+.voice-notes-suggest-icon {
+	display: flex;
+	color: var(--text-muted);
+}

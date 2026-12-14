@@ -43,6 +43,7 @@ export function register_audio_file_actions(plugin: MainPlugin): void {
 			const target = capture_target(plugin.app);
 			new AudioFileSuggest(
 				plugin.app,
+				plugin.settings.audioFolder,
 				(file) => void review_vault_file(plugin, file, target),
 				() => picker.pick((file) => void review_device_file(plugin, file, target)),
 			).open();

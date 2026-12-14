@@ -41,6 +41,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 8b: `save_audio` nutzt die Zielnotiz, API-Feld `note_path` – Gebets-Eindruck mit
     journal-prayer getestet 2026-12-14 (Desktop)
 
+- [x] Befehl „Transcribe audio file“: Ordner durchklicken ohne Suchtext (Start im Audio-Ordner, „..“ zurück, nur Ordner mit Audio; `src/audio_browse.ts` mit Tests), Suche wie bisher – Desktop getestet 2026-12-14
+
 ## Bekannte Probleme
 
 - Mistral-Modell fest auf `voxtral-mini-transcribe-3` (wegen `context_bias`): wird es veraltet,
