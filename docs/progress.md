@@ -55,7 +55,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 11a: Zeitstempel anfordern und lesen, Absätze mit `[m:ss]`, Umwandlung in Links (`src/transcript_marks.ts`, Tests) – Transkription wie bisher getestet 2026-12-14 (Groq, Mistral), im Fenster noch nicht genutzt
   - [x] 11b: Einstellung (jetzt `autoSplit`), Schalter im Fenster, Links beim Einfügen (`resolve_marks` in `insert_target.ts`, auch API) – Desktop getestet 2026-12-14 (Groq, Mistral), Tablet und API (journal-prayer) offen
   - [x] 11c: Teilung auch am Satzende (gleiche Dichte bei Groq und Mistral), Absätze etwa 60–90 s – Desktop getestet 2026-12-14
-  - [x] 11d: Abschnittsgrenzen im Textfeld (immer, wenn Audio gespeichert), Knopf „Marker hier“ (`extract_boundaries`, `mark_position`, `time_at`, `insert_mark` in `src/transcript_marks.ts`), Knopf „Teilen“ mit Menü (jeder Abschnitt, 30 s – 5 min, eigene Länge `src/views/split_length_modal.ts`, „Mit neuem Absatz“/inline mit Einstellung `markerParagraphs`, „Sprungmarker entfernen“, „Rückgängig“-Knopf mit Verlauf `src/edit_history.ts`, pausierter Player folgt dem Cursor; `split_points`, `all_boundary_points`, `apply_splits`, `remove_marks`), automatisch nur mit Option `autoSplit` – Desktop getestet 2026-12-14, Tablet offen
+  - [x] 11d: Abschnittsgrenzen im Textfeld (immer, wenn Audio gespeichert), Knopf „Marker hier“ (`extract_boundaries`, `mark_position`, `time_at`, `insert_mark` in `src/transcript_marks.ts`), Knopf „Teilen“ mit Menü (jeder Abschnitt, 30 s – 5 min, eigene Länge `src/views/split_length_modal.ts`, „Mit neuem Absatz“/inline mit Einstellung `markerParagraphs`, „Sprungmarker entfernen“, „Rückgängig“-Knopf mit Verlauf `src/edit_history.ts`, pausierter Player folgt dem Cursor; `split_points`, `all_boundary_points`, `apply_splits`, `remove_marks`), automatisch nur mit Option `autoSplit`; „Marker hier“ erst nach Setzen des Cursors sichtbar und hervorgehoben, wenn er auf eine Grenze springt (`snap_boundary`), kein Tooltip an Grenzen – Desktop getestet 2026-12-14, Tablet offen
 
 ## Bekannte Probleme
 
@@ -75,7 +75,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Offen
 
-- Tablet-Test 11: Grenzstriche, „Marker hier“ (Fokus/Tastatur), Menü „Teilen“ (bleibt offen beim Umschalten), Fenster „Andere Länge…“ oben, „Rückgängig“-Label, Player folgt dem Cursor
+- Tablet-Test 11: Grenzstriche, „Marker hier“ (Fokus/Tastatur, erst nach Tippen in den Text sichtbar, hervorgehoben nahe einer Grenze), Menü „Teilen“ (bleibt offen beim Umschalten), Fenster „Andere Länge…“ oben, „Rückgängig“-Label, Player folgt dem Cursor
 - Tablet-Test 10d: Knopf trifft (Trefferfläche neben dem Link), ▶/⏸ wechselt, Cursor/Tastatur springt nicht, Label beim Gedrückthalten
 - Tablet-Test 10a/10b: Marker antippen (Live Preview, Lesemodus, weit gescrollt), Knopf mit und ohne Bildschirmtastatur (Fokus bleibt im Editor?), Gedrückthalten zeigt Label
 

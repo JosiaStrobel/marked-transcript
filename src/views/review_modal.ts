@@ -17,6 +17,7 @@ import {
 	SPLIT_CHOICES_S,
 	SPLIT_DEFAULT_S,
 	split_options,
+	snap_boundary,
 	split_points,
 	time_at,
 } from '../transcript_marks';
@@ -124,7 +125,11 @@ export class ReviewModal extends Modal {
 	/** Text field content that is still an unchanged transcript (replaced by the next run). */
 	private untouched: string | null = null;
 	private transcribe_bar: TranscribeBar | null = null;
-	private mark_buttons: HTMLElement[] = [];
+	private split_button: HTMLElement | null = null;
+	/** The user has put the cursor into the text since the last transcription. */
+	private cursor_set = false;
+	/** "Jump marker here", highlighted while the cursor is near a segment boundary. */
+	private mark_here_button: HTMLElement | null = null;
 	private undo_button: HTMLButtonElement | null = null;
 	/** Player of the recording at the top. */
 	private player: HTMLAudioElement | null = null;
@@ -186,7 +191,12 @@ export class ReviewModal extends Modal {
 				this.show_mark_buttons();
 			},
 			on_cursor_mark: (mark) => this.show_hint(mark),
-			on_cursor_moved: (pos) => this.cue_player(pos),
+			on_cursor_moved: (pos) => {
+				this.cursor_set = true;
+				this.show_mark_buttons();
+				this.cue_player(pos);
+			},
+			on_cursor: (pos) => this.show_snap(pos),
 		});
 		this.text_area = text_area;
 		this.replaced_el = contentEl.createDiv({ cls: 'voice-notes-hint voice-notes-hidden' });
@@ -239,6 +249,7 @@ export class ReviewModal extends Modal {
 				: marks;
 		this.text = merged.text;
 		this.untouched = merged.untouched;
+		this.cursor_set = false;
 		this.last_transcript = merged.text;
 		this.replaced_count = count;
 		this.terms_sent = terms;
@@ -263,25 +274,31 @@ export class ReviewModal extends Modal {
 					if (!labels.consume_click()) action(evt);
 				}).buttonEl;
 		this.undo_button = add(UNDO_ICONS, t('review.undo_none'), () => this.undo());
-		this.mark_buttons = [
-			add(SPLIT_ICONS, t('review.split'), (evt) => this.open_split_menu({ x: evt.clientX, y: evt.clientY })),
-			add(MARK_HERE_ICONS, t('review.mark_here'), () => this.mark_here()),
-		];
+		this.split_button = add(SPLIT_ICONS, t('review.split'), (evt) => this.open_split_menu({ x: evt.clientX, y: evt.clientY }));
+		this.mark_here_button = add(MARK_HERE_ICONS, t('review.mark_here'), () => this.mark_here());
 		this.show_mark_buttons();
 	}
 
 	/**
-	 * Show the marker buttons only while there are boundaries to take the times from; "undo" names
+	 * Show the marker buttons only while there are boundaries to take the times from ("jump marker
+	 * here" also only once the user has put the cursor into the text); "undo" names
 	 * the edit it takes back and is greyed out without one.
 	 */
 	private show_mark_buttons(): void {
 		const has = this.marks().some((m) => m.kind === 'boundary');
-		for (const el of this.mark_buttons) el.toggleClass('voice-notes-hidden', !has);
+		this.split_button?.toggleClass('voice-notes-hidden', !has);
+		this.mark_here_button?.toggleClass('voice-notes-hidden', !has || !this.cursor_set);
 		const button = this.undo_button;
 		if (!button) return;
 		const kind = this.text_area?.undo_kind() ?? null;
 		button.disabled = kind === null;
 		setTooltip(button, kind ? t('review.undo', { action: t(UNDO_LABELS[kind]) }) : t('review.undo_none'));
+	}
+
+	/** Highlight "jump marker here" while the cursor is within reach of a segment boundary. */
+	private show_snap(pos: number | null): void {
+		const near = pos !== null && snap_boundary(this.marks(), pos) !== null;
+		this.mark_here_button?.toggleClass('is-active', near);
 	}
 
 	/**

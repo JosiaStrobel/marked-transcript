@@ -32,6 +32,8 @@ export interface MarkedTextAreaOptions {
 	on_cursor_mark: (mark: TextMark | null) => void;
 	/** The user put the cursor somewhere (tap, click or keys; not focusing by the program). */
 	on_cursor_moved?: (pos: number) => void;
+	/** Cursor position after any change of cursor or text (null: a range is selected). */
+	on_cursor?: (pos: number | null) => void;
 }
 
 /**
@@ -182,10 +184,12 @@ export class MarkedTextArea {
 		this.backdrop.scrollLeft = this.text_area.inputEl.scrollLeft;
 	}
 
-	/** Report the mark at the cursor when it changes. */
+	/** Report the cursor position, and the mark at the cursor when it changes. */
 	private update_cursor_mark(): void {
 		const input = this.text_area.inputEl;
-		const mark = input.selectionStart === input.selectionEnd ? mark_at(this.marks, input.selectionEnd) : null;
+		const collapsed = input.selectionStart === input.selectionEnd;
+		this.opts.on_cursor?.(collapsed ? input.selectionEnd : null);
+		const mark = collapsed ? mark_at(this.marks, input.selectionEnd) : null;
 		if (mark === this.cursor_mark) return;
 		this.cursor_mark = mark;
 		this.opts.on_cursor_mark(mark);

@@ -10,6 +10,7 @@ import {
 	mark_position,
 	marks_to_links,
 	remove_marks,
+	snap_boundary,
 	split_options,
 	split_points,
 	strip_marks,
@@ -121,6 +122,9 @@ describe('marks by hand', () => {
 		expect(mark_position(text, bound, 25)).toBe(26);
 		expect(mark_position(text, [], 2)).toBe(0);
 		expect(mark_position(text, [], 6)).toBe(7);
+		expect(snap_boundary(bound, 16)).toBe(13);
+		expect(snap_boundary(bound, 17)).toBeNull();
+		expect(snap_boundary([], 13)).toBeNull();
 	});
 
 	it('estimates the time within a segment, a bit early but not before its start', () => {

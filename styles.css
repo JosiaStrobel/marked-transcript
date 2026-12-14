@@ -177,7 +177,10 @@ body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review
 }
 
 .voice-notes-toggle-button.is-active,
-.voice-notes-toggle-button.is-active:hover {
+.voice-notes-toggle-button.is-active:hover,
+/* "Jump marker here" while the cursor is near a segment boundary (the marker snaps to it). */
+.voice-notes-icon-button.is-active,
+.voice-notes-icon-button.is-active:hover {
 	background-color: var(--interactive-accent);
 	color: var(--text-on-accent);
 }

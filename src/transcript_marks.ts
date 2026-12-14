@@ -92,17 +92,23 @@ function is_space(ch: string | undefined): boolean {
 	return ch === undefined || /\s/.test(ch);
 }
 
+/** Position of the segment boundary nearest to `pos` within `SNAP_CHARS`, else null. */
+export function snap_boundary(marks: readonly TextMark[], pos: number): number | null {
+	let best: number | null = null;
+	for (const m of marks) {
+		if (m.kind !== 'boundary' || Math.abs(m.start - pos) > SNAP_CHARS) continue;
+		if (best === null || Math.abs(m.start - pos) < Math.abs(best - pos)) best = m.start;
+	}
+	return best;
+}
+
 /**
  * Where a mark set at the cursor goes: the nearest segment boundary within `SNAP_CHARS`; else at a
  * word end or between words the start of the next word; inside a word its start.
  */
 export function mark_position(text: string, marks: readonly TextMark[], cursor: number): number {
 	const pos = Math.max(0, Math.min(cursor, text.length));
-	let best: number | null = null;
-	for (const m of marks) {
-		if (m.kind !== 'boundary' || Math.abs(m.start - pos) > SNAP_CHARS) continue;
-		if (best === null || Math.abs(m.start - pos) < Math.abs(best - pos)) best = m.start;
-	}
+	const best = snap_boundary(marks, pos);
 	if (best !== null) return best;
 	let p = pos;
 	if (is_space(text[p])) {
