@@ -253,7 +253,8 @@ export class ReviewModal extends Modal {
 		this.last_transcript = merged.text;
 		this.replaced_count = count;
 		this.terms_sent = terms;
-		this.text_area?.set_value(merged.text, all_marks);
+		// Cursor and view at the start of the new transcript (also when appended to own text).
+		this.text_area?.set_value(merged.text, all_marks, merged.text.length - transcript.length);
 		this.text_area?.text_area.inputEl.focus();
 		this.show_mark_buttons();
 		if (this.opts.auto_split) this.split_every(this.split_s, false);

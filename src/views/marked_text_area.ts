@@ -92,17 +92,26 @@ export class MarkedTextArea {
 		return this.value;
 	}
 
-	/** Set text and marks (after a transcription); undoable. */
-	set_value(value: string, marks: TextMark[]): void {
+	/** Set text and marks (after a transcription), cursor and view at `cursor`; undoable. */
+	set_value(value: string, marks: TextMark[], cursor = 0): void {
 		this.remember('transcript');
 		this.value = value;
 		this.marks = marks;
 		this.text_area.setValue(value);
 		this.render();
+		this.put_cursor(Math.min(cursor, value.length));
 		// Always report once, so the hint shows the new state.
 		this.cursor_mark = null;
 		this.opts.on_cursor_mark(null);
 		this.update_cursor_mark();
+	}
+
+	/** Put the cursor at `pos` and scroll it into view (setting the value leaves it at the end). */
+	private put_cursor(pos: number): void {
+		const input = this.text_area.inputEl;
+		input.setSelectionRange(pos, pos);
+		input.scrollTop = pos === 0 ? 0 : this.line_top(pos);
+		this.sync_scroll();
 	}
 
 	/** Marks of the current text. */
@@ -177,6 +186,27 @@ export class MarkedTextArea {
 		}
 		el.appendText(`${this.value.slice(pos)} `);
 		this.sync_scroll();
+	}
+
+	/** Scroll offset that puts the line of text position `pos` at the top, measured in the backdrop. */
+	private line_top(pos: number): number {
+		const el = this.backdrop;
+		const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+		let rest = pos;
+		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+			const len = node.textContent?.length ?? 0;
+			if (rest > len) {
+				rest -= len;
+				continue;
+			}
+			const range = document.createRange();
+			range.setStart(node, rest);
+			range.setEnd(node, rest);
+			const top = range.getBoundingClientRect().top - el.getBoundingClientRect().top;
+			const padding = parseFloat(getComputedStyle(el).paddingTop) || 0;
+			return Math.max(0, top + el.scrollTop - padding);
+		}
+		return 0;
 	}
 
 	private sync_scroll(): void {
