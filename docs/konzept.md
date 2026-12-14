@@ -23,6 +23,9 @@ offline mit Whisper `small` (langsam, ohne Internet) oder online mit Mistral Vox
        (`field-sizing: content`), bis das Fenster die maximale Dialoghöhe erreicht, dann scrollt es
      - Handy: ohne Titelzeile und × (Schließen mit Zurück oder Tippen daneben), kein zusätzlicher
        Abstand um die Knopfzeile
+     - Handy: Fenster füllt die sichtbare Höhe (Bildschirm minus Tastatur, per `visualViewport`),
+       das Textfeld nimmt den Rest; Cursorzeile bleibt beim Öffnen der Tastatur sichtbar
+       (2026-12-14, statt fester Höhe passend zu einer Tastatur und ohne Einstellung)
      - Knöpfe (Symbol, bei genug Breite plus ein Wort; Tooltip bzw. Label beim Gedrückthalten)
        **Einfügen** (Strg+Enter), **Neue Notiz**, **Gedankenablage**, **Kopieren**,
        **Verwerfen** (Mülleimer)

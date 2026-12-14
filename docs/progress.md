@@ -75,6 +75,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Offen
 
+- Handy-Test Review-Fenster füllt die Höhe über der Tastatur (`src/views/viewport_fit.ts`, `visualViewport`): Knopfleiste direkt über der Tastatur, Cursorzeile bleibt sichtbar, Querformat
 - Tablet-Test 11: Grenzstriche, „Marker hier“ (Fokus/Tastatur, erst nach Tippen in den Text sichtbar, hervorgehoben nahe einer Grenze), Menü „Teilen“ (bleibt offen beim Umschalten), Fenster „Andere Länge…“ oben, „Rückgängig“-Label, Player folgt dem Cursor
 - Tablet-Test 10d: Knopf trifft (Trefferfläche neben dem Link), ▶/⏸ wechselt, Cursor/Tastatur springt nicht, Label beim Gedrückthalten
 - Tablet-Test 10a/10b: Marker antippen (Live Preview, Lesemodus, weit gescrollt), Knopf mit und ohne Bildschirmtastatur (Fokus bleibt im Editor?), Gedrückthalten zeigt Label

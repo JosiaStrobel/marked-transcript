@@ -1,4 +1,4 @@
-import { type App, ButtonComponent, getIcon, Menu, Modal, Notice, setIcon, setTooltip } from 'obsidian';
+import { type App, ButtonComponent, getIcon, Menu, Modal, Notice, Platform, setIcon, setTooltip } from 'obsidian';
 import type { EditKind } from '../edit_history';
 import { type MessageKey, t } from '../i18n';
 import { is_in_list, suggest_rules } from '../list_suggestions';
@@ -28,6 +28,7 @@ import { LongPressLabels } from './long_press_labels';
 import { MarkedTextArea, mark_label } from './marked_text_area';
 import { SplitLengthModal } from './split_length_modal';
 import { type EngineChoice, TranscribeBar, type TermsSent } from './transcribe_bar';
+import { fit_to_viewport } from './viewport_fit';
 
 /** Button icons; names differ between Obsidian versions, the first available one is used. */
 const INSERT_ICONS = ['text-cursor-input', 'text-cursor', 'corner-down-left'];
@@ -126,6 +127,8 @@ export class ReviewModal extends Modal {
 	private untouched: string | null = null;
 	private transcribe_bar: TranscribeBar | null = null;
 	private split_button: HTMLElement | null = null;
+	/** Stops fitting the window to the viewport (phone). */
+	private stop_fit: (() => void) | null = null;
 	/** The user has put the cursor into the text since the last transcription. */
 	private cursor_set = false;
 	/** "Jump marker here", highlighted while the cursor is near a segment boundary. */
@@ -209,10 +212,13 @@ export class ReviewModal extends Modal {
 			return false;
 		});
 		text_area.text_area.inputEl.focus();
+		// Phone: the window fills the room above the keyboard; keep the cursor in view when it opens.
+		if (Platform.isPhone) this.stop_fit = fit_to_viewport(this.modalEl, () => text_area.reveal_cursor());
 	}
 
 	/** Report how the window was closed. */
 	onClose(): void {
+		this.stop_fit?.();
 		this.transcribe_bar?.abort();
 		this.text_area?.destroy();
 		if (this.audio_url) URL.revokeObjectURL(this.audio_url);

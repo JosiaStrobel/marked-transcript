@@ -66,9 +66,42 @@ body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review
 	display: none;
 }
 
-/* Phone: two lines more than the default text field height. */
-.is-phone .voice-notes-review .voice-notes-review-text {
-	min-height: calc(8em + 2lh);
+/*
+ * Phone: the window fills the visible height (screen minus on-screen keyboard, set by
+ * viewport_fit.ts) below its top margin; the text field takes the room left by the other rows.
+ */
+.is-phone .modal.voice-notes-review {
+	--voice-notes-review-height: calc(
+		var(--voice-notes-viewport-height, 100dvh) - var(--safe-area-inset-top) - 2 * var(--size-4-4)
+	);
+	display: flex;
+	flex-direction: column;
+	height: var(--voice-notes-review-height);
+	max-height: var(--voice-notes-review-height);
+}
+
+.is-phone .voice-notes-review .modal-content {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
+.is-phone .voice-notes-review .modal-content > * {
+	flex: 0 0 auto;
+}
+
+.is-phone .voice-notes-review .modal-content > .voice-notes-marked {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 0;
+	min-height: 4em;
+}
+
+.is-phone .voice-notes-review .voice-notes-marked .voice-notes-review-text {
+	flex: 1 1 auto;
+	min-height: 0;
+	resize: none;
 }
 
 .is-phone .modal-button-container.voice-notes-review-buttons {

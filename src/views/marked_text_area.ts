@@ -114,6 +114,19 @@ export class MarkedTextArea {
 		this.sync_scroll();
 	}
 
+	/** Scroll the cursor line into view if it is hidden (e.g. after the keyboard shrank the field). */
+	reveal_cursor(): void {
+		const input = this.text_area.inputEl;
+		if (document.activeElement !== input) return;
+		const top = this.line_top(input.selectionEnd);
+		const line_px = parseFloat(getComputedStyle(input).lineHeight) || 20;
+		const pad = parseFloat(getComputedStyle(input).paddingTop) || 0;
+		const visible = input.clientHeight - 2 * pad;
+		if (top >= input.scrollTop && top + line_px <= input.scrollTop + visible) return;
+		input.scrollTop = Math.max(0, top - visible / 3);
+		this.sync_scroll();
+	}
+
 	/** Marks of the current text. */
 	get_marks(): TextMark[] {
 		return this.marks;
