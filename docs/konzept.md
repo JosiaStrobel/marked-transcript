@@ -234,6 +234,24 @@ interface TranscriptionEngine {
   (`getSectionInfo`), in Live Preview über das interne `editor.cm` (`posAtDOM`), Rückfall: erste
   Einbettung dieser Datei in der Notiz. Knöpfe per `MutationObserver` auf den Arbeitsbereich.
 
+- **Sprungmarker (2026-12-14):** Ein Marker ist ein normaler Link mit Zeit und kurzem Anzeigetext,
+  `[[Aufnahme.m4a#t=1:23|1:23]]` (Media Fragments; erzeugt über `generateMarkdownLink`, folgt also
+  der Link-Einstellung des Nutzers). Zeit `m:ss` oder `h:mm:ss`, beim Lesen auch Sekunden und
+  `#t=start,ende`. Vorteile: Obsidian passt den Link beim Umbenennen an, der Marker hängt nicht an
+  seiner Stelle, ohne Plugin öffnet er die Datei; Media Extended versteht ihn auch. Kurzform `@1:23`
+  verworfen (geht beim Verschieben von Text kaputt).
+  - Tippen: Der eingebettete Player der Datei in dieser Notiz springt hin und spielt ab (der letzte
+    über dem Marker, sonst der erste) und wird bei Bedarf ins Bild gescrollt; ist er nicht
+    gerendert, wird erst zur Einbettung gescrollt.
+    Strg/Cmd-Klick öffnet die Datei wie bisher. Umsetzung über `workspace.openLinkText` (gilt für
+    Live Preview und Lesemodus). Ist die Datei nicht eingebettet, öffnet der Link die Datei (10c).
+  - Setzen: Knopf „Add jump marker“ neben „Transcribe here“: aktuelle Abspielposition an den
+    Cursor, wenn der Editor der Notiz den Fokus hat, sonst in eine neue Zeile unter der Einbettung
+    (nach den Markerzeilen, die dort schon stehen). Befehl „Insert audio marker“: zuletzt
+    abgespielter Player (sonst der erste in der Notiz), an den Cursor.
+  - Im Lesemodus als kleiner Chip (Klasse `voice-notes-marker`); in Live Preview normaler Link
+    (dort fehlt das Linkziel im DOM).
+
 ## Einstellungen
 
 | Einstellung | Standard |
@@ -286,6 +304,9 @@ interface TranscriptionEngine {
    - 8b: `save_audio` nutzt die Zielnotiz; API-Feld `note_path`.
 9. Knopf „Transcribe here“ am eingebetteten Player (`src/embed_line.ts` mit Tests,
    `src/views/embed_buttons.ts`).
+10. Sprungmarker: 10a Marker lesen und anspringen (`src/audio_marker.ts` mit Tests,
+    `src/views/audio_markers.ts`), 10b Knopf „Add jump marker“ und Befehl „Insert audio marker“,
+    10c (später) Marker für nicht eingebettete Dateien (z. B. kleiner schwebender Player).
 
 ## Offen
 

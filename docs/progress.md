@@ -45,7 +45,14 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 - [x] Teilschritt 9: Knopf „Transcribe here“ am eingebetteten Audio-Player, Text unter die Einbettung, „Link audio“ aus – Desktop getestet 2026-12-14, Tablet offen
 
+- [ ] Teilschritt 10: Sprungmarker `[[Datei.m4a#t=1:23|1:23]]`
+  - [x] 10a: Marker anspringen (`src/audio_marker.ts` mit Tests, `src/views/audio_markers.ts`), Player wird ins Bild gescrollt – Desktop getestet 2026-12-14, Tablet offen
+  - [x] 10b: Knopf „Add jump marker“, Befehl „Insert audio marker“ – Desktop getestet 2026-12-14, Tablet offen
+  - [ ] 10c: Marker für nicht eingebettete Dateien (später)
+
 ## Bekannte Probleme
+
+- Sprungmarker: `workspace.openLinkText` wird ersetzt (öffentliche Methode, aber Monkey-Patch); dass Live Preview Links darüber öffnet, ist nicht dokumentiert. `setEphemeralState({ line })` zum Scrollen. Nach Obsidian-Updates prüfen.
 
 - Knopf am Player nutzt das interne `editor.cm` (Live Preview) und die Klassen `.internal-embed.media-embed` (Stand 1.15.1); nach Obsidian-Updates prüfen.
 
@@ -58,6 +65,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   auf Android.
 
 ## Offen
+
+- Tablet-Test 10a/10b: Marker antippen (Live Preview, Lesemodus, weit gescrollt), Knopf mit und ohne Bildschirmtastatur (Fokus bleibt im Editor?), Gedrückthalten zeigt Label
 
 - Test 8b: Aufnahme im Editor in Notiz mit/ohne Regel (Desktop, Tablet); Gruppe „Audio“ am Handy
 

@@ -1,10 +1,12 @@
 import { getLanguage, Plugin } from 'obsidian';
 import { create_api, type VoiceNotesApi } from './api';
-import { register_audio_file_actions } from './audio_file_review';
+import { register_audio_file_actions, transcribe_embed_button } from './audio_file_review';
 import { set_language, t } from './i18n';
 import { RecordingSession } from './recording_session';
 import { DEFAULT_SETTINGS, parse_settings, type PluginSettings } from './settings';
 import { SettingsTab } from './settings_tab';
+import { AudioMarkers } from './views/audio_markers';
+import { register_embed_buttons } from './views/embed_buttons';
 
 /** Plugin entry: lifecycle and registration only, logic lives in modules. */
 export default class MainPlugin extends Plugin {
@@ -40,6 +42,8 @@ export default class MainPlugin extends Plugin {
 			},
 		});
 		register_audio_file_actions(this);
+		const markers = new AudioMarkers(this);
+		register_embed_buttons(this, [markers.embed_button(), transcribe_embed_button(this)]);
 	}
 
 	/** Load and validate settings from data.json. */

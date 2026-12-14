@@ -361,3 +361,13 @@ body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review
 	min-width: var(--size-4-9);
 	min-height: var(--size-4-9);
 }
+
+/* Jump markers into audio (reading view): small time chips. */
+a.internal-link.voice-notes-marker {
+	padding: 0 var(--size-4-1);
+	border-radius: var(--radius-s);
+	background-color: var(--background-modifier-hover);
+	font-variant-numeric: tabular-nums;
+	text-decoration: none;
+	white-space: nowrap;
+}

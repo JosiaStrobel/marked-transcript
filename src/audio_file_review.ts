@@ -7,7 +7,7 @@ import { ReplacementNote } from './replacement_note';
 import { dump_note } from './settings';
 import { engine_choices } from './transcription/engine_choices';
 import { AudioFileSuggest } from './views/audio_file_suggest';
-import { register_embed_buttons } from './views/embed_buttons';
+import { type EmbedButton, locate_embed } from './views/embed_buttons';
 import { type AudioToggles, type InsertChoice, ReviewModal } from './views/review_modal';
 import {
 	AUDIO_ACCEPT,
@@ -19,7 +19,7 @@ import {
 /** Menu icon; names differ between Obsidian versions, the first available one is used. */
 const MENU_ICONS = ['audio-lines', 'file-audio', 'mic'];
 
-/** Register the "Transcribe" file menu entry, the "Transcribe audio file" command and embed buttons. */
+/** Register the "Transcribe" file menu entry and the "Transcribe audio file" command. */
 export function register_audio_file_actions(plugin: MainPlugin): void {
 	const picker = new DevicePicker();
 	plugin.register(() => picker.dispose());
@@ -36,9 +36,6 @@ export function register_audio_file_actions(plugin: MainPlugin): void {
 		}),
 	);
 
-	// The file is already embedded there, so linking it again is off by default.
-	register_embed_buttons(plugin, (file, target) => void review_vault_file(plugin, file, target, false));
-
 	plugin.addCommand({
 		id: 'transcribe-audio-file',
 		name: t('command.transcribe_file'),
@@ -53,6 +50,25 @@ export function register_audio_file_actions(plugin: MainPlugin): void {
 			).open();
 		},
 	});
+}
+
+/** "Transcribe here" button on embedded players: the text goes on a new line below the embed. */
+export function transcribe_embed_button(plugin: MainPlugin): EmbedButton {
+	return {
+		icons: ['captions', 'text-quote', 'file-text'],
+		tooltip: t('embed.transcribe'),
+		run: (embed) => {
+			const place = locate_embed(plugin.app, embed);
+			const source = place?.view.file;
+			if (!place || !source) {
+				new Notice(t('notice.embed_not_found'));
+				return;
+			}
+			const pos = { line: place.line, ch: place.view.editor.getLine(place.line).length };
+			// The file is already embedded there, so linking it again is off by default.
+			void review_vault_file(plugin, place.file, { file_path: source.path, pos, own_line: true }, false);
+		},
+	};
 }
 
 /** Review window for an audio file in the vault: the file is always kept. */
