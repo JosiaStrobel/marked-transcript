@@ -1,3 +1,5 @@
+import { type AudioFolderRule, parse_rules } from './audio_folder_rules';
+
 /** Current version of the stored settings format. */
 export const SETTINGS_SCHEMA_VERSION = 1;
 
@@ -10,6 +12,8 @@ export interface PluginSettings {
 	schemaVersion: number;
 	/** Vault folder for recordings. */
 	audioFolder: string;
+	/** Audio folders by the folder of the note a recording belongs to (longest match wins). */
+	audioFolderRules: AudioFolderRule[];
 	/** Default of the "save audio" toggle in the review window. */
 	saveAudio: boolean;
 	/** Default of the "link audio" toggle in the review window. */
@@ -40,6 +44,7 @@ export interface PluginSettings {
 export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	schemaVersion: SETTINGS_SCHEMA_VERSION,
 	audioFolder: 'Voice Notes',
+	audioFolderRules: [],
 	saveAudio: true,
 	linkAudio: true,
 	language: 'de',
@@ -114,6 +119,7 @@ export function parse_settings(raw: unknown): PluginSettings {
 	if (!is_record(raw)) return settings;
 	// Migrate older schema versions here, then copy validated fields from raw.
 	settings.audioFolder = clean_folder(raw.audioFolder) ?? settings.audioFolder;
+	settings.audioFolderRules = parse_rules(raw.audioFolderRules);
 	if (typeof raw.saveAudio === 'boolean') settings.saveAudio = raw.saveAudio;
 	if (typeof raw.linkAudio === 'boolean') settings.linkAudio = raw.linkAudio;
 	settings.language = clean_language(raw.language) ?? settings.language;

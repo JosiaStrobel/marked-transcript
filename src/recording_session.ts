@@ -6,6 +6,7 @@ import { capture_target, deliver_text, type InsertTarget } from './insert_target
 import type MainPlugin from './main';
 import { Recorder, type RecordingResult } from './recorder';
 import { ReplacementNote } from './replacement_note';
+import { audio_folder_for } from './audio_folder_rules';
 import { dump_note } from './settings';
 import { engine_choices } from './transcription/engine_choices';
 import { ReviewModal } from './views/review_modal';
@@ -16,6 +17,13 @@ const TIMER_MS = 1000;
 
 /** Where the text of a recording goes: remembered editor cursor, or another plugin (API). */
 type Target = { kind: 'editor'; target: InsertTarget | null } | { kind: 'api'; request: RecordRequest };
+
+/** Note the text of a recording will end up in, if known (decides the audio folder). */
+function target_note(target: Target): string | null {
+	if (target.kind === 'editor') return target.target?.file_path ?? null;
+	const path = target.request.note_path;
+	return typeof path === 'string' ? path : null;
+}
 
 /** Drives one recording at a time: start/stop, recording indicator, saving, review window. */
 export class RecordingSession {
@@ -80,7 +88,7 @@ export class RecordingSession {
 				new Notice(t('notice.nothing_recorded'));
 				return;
 			}
-			const audio = await this.save_audio(result);
+			const audio = await this.save_audio(result, target_note(this.target));
 			this.open_review(audio, result.blob, this.target);
 		} finally {
 			this.stopping = false;
@@ -121,12 +129,13 @@ export class RecordingSession {
 		this.hide_indicator();
 	}
 
-	/** Write the recording to the audio folder right away (survives crashes). */
-	private async save_audio(result: RecordingResult): Promise<TFile | null> {
+	/** Write the recording to the audio folder of `note_path` right away (survives crashes). */
+	private async save_audio(result: RecordingResult, note_path: string | null): Promise<TFile | null> {
+		const { audioFolderRules, audioFolder } = this.plugin.settings;
 		try {
 			return await save_audio_file(
 				this.plugin.app,
-				this.plugin.settings.audioFolder,
+				audio_folder_for(audioFolderRules, audioFolder, note_path),
 				audio_base_name(new Date()),
 				mime_to_ext(result.mime),
 				await result.blob.arrayBuffer(),

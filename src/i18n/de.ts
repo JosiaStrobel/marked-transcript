@@ -72,6 +72,13 @@ const de: Messages = {
 	'notice.bad_response': 'Unerwartete Antwort von {name}.',
 	'settings.audio_folder.name': 'Audio-Ordner',
 	'settings.audio_folder.desc': 'Ordner für Aufnahmen.',
+	'settings.audio_rules.name': 'Audio-Ordner nach Notizordner',
+	'settings.audio_rules.desc':
+		'Aufnahmen für Notizen in einem Ordner (oder seinen Unterordnern) kommen in einen eigenen Audio-Ordner; die genaueste Regel gilt. Andere Aufnahmen kommen in den Audio-Ordner oben.',
+	'settings.audio_rules.empty': 'Keine Regeln.',
+	'settings.audio_rules.add': 'Regel hinzufügen',
+	'settings.audio_rules.note_folder': 'Notizordner',
+	'settings.audio_rules.audio_folder': 'Audio-Ordner',
 	'settings.save_audio.name': 'Audio speichern',
 	'settings.save_audio.desc': 'Vorgabe für „Audio speichern“ im Fenster nach der Aufnahme.',
 	'settings.link_audio.name': 'Audio verlinken',

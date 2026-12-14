@@ -70,6 +70,13 @@ const en = {
 	'notice.bad_response': 'Unexpected answer from {name}.',
 	'settings.audio_folder.name': 'Audio folder',
 	'settings.audio_folder.desc': 'Folder for recordings.',
+	'settings.audio_rules.name': 'Audio folders by note folder',
+	'settings.audio_rules.desc':
+		'Recordings for notes in a folder (or its subfolders) go to their own audio folder; the most specific rule wins. Other recordings go to the audio folder above.',
+	'settings.audio_rules.empty': 'No rules.',
+	'settings.audio_rules.add': 'Add rule',
+	'settings.audio_rules.note_folder': 'Note folder',
+	'settings.audio_rules.audio_folder': 'Audio folder',
 	'settings.save_audio.name': 'Save audio',
 	'settings.save_audio.desc': 'Default for "save audio" in the window after recording.',
 	'settings.link_audio.name': 'Link audio',

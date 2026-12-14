@@ -302,3 +302,23 @@ body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review
 	white-space: nowrap;
 	pointer-events: none;
 }
+
+/* Audio folder rule: note folder → audio folder over the full row width. */
+.voice-notes-rule .setting-item-info {
+	display: none;
+}
+
+.voice-notes-rule .setting-item-control {
+	flex: 1 1 auto;
+	flex-wrap: nowrap;
+	justify-content: flex-start;
+}
+
+.voice-notes-rule .setting-item-control input {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.voice-notes-rule-arrow {
+	color: var(--text-muted);
+}

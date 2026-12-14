@@ -11,6 +11,11 @@ export interface RecordRequest {
 	 * The review window shows only "Insert" (no cursor, new note or thought dump).
 	 */
 	on_text: (text: string, audio: TFile | null) => void | Promise<void>;
+	/**
+	 * Vault path of the note the text will end up in (optional); the audio folder rules apply to
+	 * it. Without it the recording goes to the default audio folder.
+	 */
+	note_path?: string;
 }
 
 /** Small versioned API for other plugins: `app.plugins.getPlugin('voice-notes').api`. */

@@ -213,6 +213,17 @@ interface TranscriptionEngine {
   wird sie beendet (Text geht dorthin, wo sie gestartet wurde). Im Fenster dann nur „Einfügen“ (ohne
   neue Notiz und Gedankenablage). Erster Nutzer: journal-prayer (Eindrücke im Gebets-Detail).
   Inkompatible Änderungen nur mit neuer Versionsnummer.
+- **Audioordner nach Notizordner (abgestimmt 2026-12-14):** Einstellung `audioFolderRules`, Liste
+  von Regeln „Notizordner → Audioordner“, z. B. `Journal` → `media/audios/journal`. Maßgeblich ist
+  die Notiz, in die der Text beim Start der Aufnahme gehen soll (`capture_target`): Liegt sie im
+  Notizordner oder einem Unterordner davon, speichert `save_audio` die Datei im Audioordner der
+  Regel, sonst im bisherigen `audioFolder` (Standard). Passen mehrere Regeln, gewinnt der längste
+  Notizordner. Ohne Zielnotiz (kein Editor offen) gilt der Standard. Vorhandene Dateien werden nicht
+  verschoben. Auswahl als reine Funktion mit Tests. Grund: Tagebuch-Aufnahmen (journal-prayer)
+  getrennt ablegen, ohne neue Kopplung; gilt auch für Befehl und Ribbon in Tagebuchnotizen.
+  - **API:** `record` bekommt das optionale Feld `note_path` (Notiz, in die der Text am Ende kommt);
+    darauf gelten dieselben Regeln. Fehlt es, gilt der Standard. Abwärtskompatibel, `version`
+    bleibt 1. Nutzer: journal-prayer gibt bei Eindrücken den Pfad des Gebetsanliegens mit.
 
 ## Einstellungen
 
@@ -220,6 +231,7 @@ interface TranscriptionEngine {
 |---|---|
 | Sprache | `de` |
 | Audio-Ordner | `Voice Notes` |
+| Audioordner nach Notizordner (Regeln) | leer |
 | Audio speichern (Vorgabe im Fenster) | an |
 | Audio verlinken (Vorgabe im Fenster) | an |
 | API-Key je Anbieter (Name des Secrets in `SecretStorage`) | leer |
@@ -258,6 +270,11 @@ interface TranscriptionEngine {
    - 7a2: Eintrag als Callout, Einstellung `dumpCallout`.
    - 7b entfällt (2026-12-03): Ein Befehl „Aufnahme in Gedankenablage“ spart gegenüber dem Knopf
      nur einen Klick. Stattdessen Idee „Schnellmodus“ (siehe „Ideen“).
+8. Audioordner nach Notizordner (siehe Entscheidung „Audioordner nach Notizordner“).
+   - 8a: reine Funktion Audioordner für Notizpfad (`src/audio_folder_rules.ts`, mit Tests),
+     Einstellung `audioFolderRules` mit Validierung (neues Feld mit Standard, `schemaVersion`
+     bleibt 1), Regelliste in den Einstellungen (Ordnervorschläge), i18n.
+   - 8b: `save_audio` nutzt die Zielnotiz; API-Feld `note_path`.
 
 ## Offen
 

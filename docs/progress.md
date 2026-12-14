@@ -33,6 +33,12 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 7a2: Eintrag als Callout (`> [!tip] Zeit`), Einstellung Callout-Typ – getestet 2026-12-03
   - 7b entfällt; Idee „Schnellmodus“ im Konzept (abwarten, Knopf erst im Alltag nutzen)
 
+- [ ] Teilschritt 8: Audioordner nach Notizordner
+  - [x] 8a: `src/audio_folder_rules.ts` (mit Tests), Einstellung `audioFolderRules`, Regelliste mit
+    Ordnervorschlägen (`src/views/folder_suggest.ts`), Zeile „Notizordner → Audio-Ordner“ ohne
+    Bezeichnung – Einstellungsseite getestet 2026-12-14 (Desktop)
+  - [x] 8b: `save_audio` nutzt die Zielnotiz, API-Feld `note_path` – Test in Obsidian offen
+
 ## Bekannte Probleme
 
 - Mistral-Modell fest auf `voxtral-mini-transcribe-3` (wegen `context_bias`): wird es veraltet,
@@ -44,6 +50,9 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   auf Android.
 
 ## Offen
+
+- Test 8b in Obsidian (Desktop, Tablet): Aufnahme in Notiz mit/ohne Regel, Gebets-Eindruck mit
+  `note_path` (journal-prayer Schritt 21); Regelzeile am Handy
 
 - Tablet-Test 4d/4e: Tippen in markiertes Wort zeigt „Gehört: …“, Hinterlegung deckungsgleich mit
   Bildschirmtastatur

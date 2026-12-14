@@ -1,12 +1,15 @@
 import {
 	type App,
 	PluginSettingTab,
+	type Setting,
 	type SettingDefinition,
 	type SettingDefinitionItem,
 } from 'obsidian';
 import { t } from './i18n';
 import type MainPlugin from './main';
 import { PROVIDER_PRESETS } from './transcription/providers';
+import type { AudioFolderRule } from './audio_folder_rules';
+import { FolderSuggest } from './views/folder_suggest';
 import { clean_callout, clean_language, is_valid_url, type OnlineProvider, parse_settings } from './settings';
 
 /** Settings fields holding API key secret names. */
@@ -28,6 +31,21 @@ export class SettingsTab extends PluginSettingTab {
 				name: t('settings.audio_folder.name'),
 				desc: t('settings.audio_folder.desc'),
 				control: { type: 'folder', key: 'audioFolder' },
+			},
+			{ name: t('settings.audio_rules.name'), desc: t('settings.audio_rules.desc') },
+			{
+				type: 'list',
+				emptyState: t('settings.audio_rules.empty'),
+				items: this.plugin.settings.audioFolderRules.map((rule, index) => ({
+					name: `${rule.note_folder} ${rule.audio_folder}`,
+					render: (setting: Setting) => this.render_rule(setting, index),
+				})),
+				onDelete: (index) => void this.update_rules((rules) => rules.splice(index, 1)),
+				addItem: {
+					name: t('settings.audio_rules.add'),
+					action: () =>
+						void this.update_rules((rules) => rules.push({ note_folder: '', audio_folder: '' })),
+				},
 			},
 			{
 				name: t('settings.save_audio.name'),
@@ -158,9 +176,43 @@ export class SettingsTab extends PluginSettingTab {
 		];
 	}
 
+	/** One rule row: note folder and audio folder as text fields with folder suggestions. */
+	private render_rule(setting: Setting, index: number): void {
+		// The name only serves the settings search; the row shows the two fields with an arrow.
+		setting.settingEl.addClass('voice-notes-rule');
+		const field = (key: keyof AudioFolderRule, placeholder: string) =>
+			setting.addText((text) => {
+				new FolderSuggest(this.app, text.inputEl);
+				text
+					.setPlaceholder(placeholder)
+					.setValue(this.plugin.settings.audioFolderRules[index]?.[key] ?? '')
+					.onChange(async (value) => {
+						const rules = this.plugin.settings.audioFolderRules.map((r) => ({ ...r }));
+						const rule = rules[index];
+						if (!rule) return;
+						rule[key] = value;
+						this.plugin.settings = parse_settings({ ...this.plugin.settings, audioFolderRules: rules });
+						await this.plugin.save_settings();
+					});
+			});
+		field('note_folder', t('settings.audio_rules.note_folder'));
+		setting.controlEl.createSpan({ cls: 'voice-notes-rule-arrow', text: '→' });
+		field('audio_folder', t('settings.audio_rules.audio_folder'));
+	}
+
+	/** Change the rules, save them and redraw the tab. */
+	private async update_rules(change: (rules: AudioFolderRule[]) => void): Promise<void> {
+		const rules = this.plugin.settings.audioFolderRules.map((r) => ({ ...r }));
+		change(rules);
+		this.plugin.settings = parse_settings({ ...this.plugin.settings, audioFolderRules: rules });
+		await this.plugin.save_settings();
+		this.update();
+	}
+
 	/** Validate the changed value together with all settings, then persist. */
 	async setControlValue(key: string, value: unknown): Promise<void> {
 		this.plugin.settings = parse_settings({ ...this.plugin.settings, [key]: value });
 		await this.plugin.save_settings();
 	}
 }
+
