@@ -26,6 +26,10 @@ offline mit Whisper `small` (langsam, ohne Internet) oder online mit Mistral Vox
      - Handy: Fenster füllt die sichtbare Höhe (Bildschirm minus Tastatur, per `visualViewport`),
        das Textfeld nimmt den Rest; Cursorzeile bleibt beim Öffnen der Tastatur sichtbar
        (2026-12-14, statt fester Höhe passend zu einer Tastatur und ohne Einstellung)
+     - Mobilgeräte: Bildschirmtastatur nur per Schalter (Tastatur-Symbol, `inputmode="none"`), damit
+       Tippen in den Text nur den Cursor setzt (Marker); Startzustand per Einstellung
+       `keyboardOnTap` (Standard aus), kein Speichern pro Gerät. Am Handy sitzen „Rückgängig“ und
+       der Schalter rechts in der Audio-Zeile (2026-12-14)
      - Knöpfe (Symbol, bei genug Breite plus ein Wort; Tooltip bzw. Label beim Gedrückthalten)
        **Einfügen** (Strg+Enter), **Neue Notiz**, **Gedankenablage**, **Kopieren**,
        **Verwerfen** (Mülleimer)

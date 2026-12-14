@@ -52,6 +52,11 @@ export class SettingsTab extends PluginSettingTab {
 						control: { type: 'toggle', key: 'markerParagraphs' },
 					},
 					{
+						name: t('settings.keyboard_on_tap.name'),
+						desc: t('settings.keyboard_on_tap.desc'),
+						control: { type: 'toggle', key: 'keyboardOnTap' },
+					},
+					{
 						name: t('settings.audio_folder.name'),
 						desc: t('settings.audio_folder.desc'),
 						control: { type: 'folder', key: 'audioFolder' },

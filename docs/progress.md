@@ -59,7 +59,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Bekannte Probleme
 
-- `src/views/review_modal.ts` hat ~470 Zeilen: Marker-Knöpfe (Teilen, Marker hier) und Audio-Schalter in eigene Dateien auslagern.
+- `src/views/review_modal.ts` hat ~650 Zeilen: Marker-Knöpfe (Teilen, Marker hier) und Audio-Schalter in eigene Dateien auslagern.
 
 - Sprungmarker: `workspace.openLinkText` wird ersetzt (öffentliche Methode, aber Monkey-Patch); dass Live Preview Links darüber öffnet, ist nicht dokumentiert. `setEphemeralState({ line })` zum Scrollen. Nach Obsidian-Updates prüfen.
 
@@ -68,6 +68,8 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - Mistral-Modell fest auf `voxtral-mini-transcribe-3` (wegen `context_bias`): wird es veraltet,
   Namen in `src/transcription/providers.ts` nachziehen (Mistral-Docs, „Models Overview“).
 
+- Review-Fenster am Handy: Höhe über der Tastatur über `--safe-area-inset-bottom` (intern, Obsidian trägt dort am Android-Handy die Tastaturhöhe ein; `visualViewport` ändert sich dort nicht), Stand 1.15.1; nach Obsidian-Updates prüfen.
+
 ## Zu prüfen
 
 - SecretStorage: pro Vault getrennt? (Desktop-Code legt es per `saveLocalStorage` ab.) Verhalten
@@ -75,7 +77,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Offen
 
-- Handy-Test Review-Fenster füllt die Höhe über der Tastatur (`src/views/viewport_fit.ts`, `visualViewport`): Knopfleiste direkt über der Tastatur, Cursorzeile bleibt sichtbar, Querformat
+- Handy-Test Querformat: Review-Fenster über der Tastatur (Höhe und Tastatur-Schalter am Handy getestet 2026-12-14)
 - Tablet-Test 11: Grenzstriche, „Marker hier“ (Fokus/Tastatur, erst nach Tippen in den Text sichtbar, hervorgehoben nahe einer Grenze), Menü „Teilen“ (bleibt offen beim Umschalten), Fenster „Andere Länge…“ oben, „Rückgängig“-Label, Player folgt dem Cursor
 - Tablet-Test 10d: Knopf trifft (Trefferfläche neben dem Link), ▶/⏸ wechselt, Cursor/Tastatur springt nicht, Label beim Gedrückthalten
 - Tablet-Test 10a/10b: Marker antippen (Live Preview, Lesemodus, weit gescrollt), Knopf mit und ohne Bildschirmtastatur (Fokus bleibt im Editor?), Gedrückthalten zeigt Label

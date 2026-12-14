@@ -22,6 +22,8 @@ export interface PluginSettings {
 	autoSplit: boolean;
 	/** Jump markers in transcripts start a new paragraph (else they stand inline in the text). */
 	markerParagraphs: boolean;
+	/** Mobile: the on-screen keyboard opens when the review text is tapped (else via its switch). */
+	keyboardOnTap: boolean;
 	/** Spoken language as ISO 639-1 code; empty lets the provider detect it. */
 	language: string;
 	/** Vault path of the note with the replacement list. */
@@ -53,6 +55,7 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	linkAudio: true,
 	autoSplit: false,
 	markerParagraphs: true,
+	keyboardOnTap: false,
 	language: 'de',
 	replacementsFile: 'Voice Notes/Replacements.md',
 	dumpFile: 'Voice Notes/Gedankenablage.md',
@@ -130,6 +133,7 @@ export function parse_settings(raw: unknown): PluginSettings {
 	if (typeof raw.linkAudio === 'boolean') settings.linkAudio = raw.linkAudio;
 	if (typeof raw.autoSplit === 'boolean') settings.autoSplit = raw.autoSplit;
 	if (typeof raw.markerParagraphs === 'boolean') settings.markerParagraphs = raw.markerParagraphs;
+	if (typeof raw.keyboardOnTap === 'boolean') settings.keyboardOnTap = raw.keyboardOnTap;
 	settings.language = clean_language(raw.language) ?? settings.language;
 	settings.replacementsFile = clean_note_path(raw.replacementsFile) ?? settings.replacementsFile;
 	settings.dumpFile = clean_note_path(raw.dumpFile) ?? settings.dumpFile;

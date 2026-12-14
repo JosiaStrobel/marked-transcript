@@ -77,8 +77,11 @@ export class MarkedTextArea {
 		for (const type of ['keyup', 'pointerup', 'focus', 'select']) {
 			input.addEventListener(type, () => this.update_cursor_mark());
 		}
-		// Resizing by hand can scroll the textarea.
-		this.resize_observer = new ResizeObserver(() => this.sync_scroll());
+		// Resizing (by hand, or the phone keyboard shrinking the window) can hide the cursor.
+		this.resize_observer = new ResizeObserver(() => {
+			this.reveal_cursor();
+			this.sync_scroll();
+		});
 		this.resize_observer.observe(input);
 	}
 

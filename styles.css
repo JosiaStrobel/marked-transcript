@@ -67,12 +67,15 @@ body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review
 }
 
 /*
- * Phone: the window fills the visible height (screen minus on-screen keyboard, set by
- * viewport_fit.ts) below its top margin; the text field takes the room left by the other rows.
+ * Phone: the window fills the visible height below its top margin, down to the keyboard; the text field takes the room
+ * left by the other rows. Obsidian on Android puts the keyboard height into --safe-area-inset-bottom
+ * (internal, as of 1.15.1); where the keyboard shrinks the viewport instead, viewport_fit.ts sets
+ * --voice-notes-viewport-height. The smaller one counts, so the keyboard is never taken off twice.
  */
 .is-phone .modal.voice-notes-review {
 	--voice-notes-review-height: calc(
-		var(--voice-notes-viewport-height, 100dvh) - var(--safe-area-inset-top) - 2 * var(--size-4-4)
+		min(var(--voice-notes-viewport-height, 100dvh), 100dvh - var(--safe-area-inset-bottom, 0px)) -
+			var(--safe-area-inset-top) - var(--size-4-4)
 	);
 	display: flex;
 	flex-direction: column;
@@ -452,4 +455,12 @@ a.internal-link.voice-notes-marker {
 .voice-notes-split-length input[type='number'] {
 	width: 6em;
 	text-align: center;
+}
+
+/* Phone: "undo" and the keyboard switch at the right end of the audio row. */
+.voice-notes-row-end {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	margin-inline-start: auto;
 }

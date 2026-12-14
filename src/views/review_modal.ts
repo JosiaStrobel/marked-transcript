@@ -28,6 +28,7 @@ import { LongPressLabels } from './long_press_labels';
 import { MarkedTextArea, mark_label } from './marked_text_area';
 import { SplitLengthModal } from './split_length_modal';
 import { type EngineChoice, TranscribeBar, type TermsSent } from './transcribe_bar';
+import { apply_keyboard } from './keyboard_toggle';
 import { fit_to_viewport } from './viewport_fit';
 
 /** Button icons; names differ between Obsidian versions, the first available one is used. */
@@ -37,6 +38,7 @@ const AUDIO_ICONS = ['file-audio', 'file-audio-2', 'file-music', 'file'];
 const SPLIT_ICONS = ['pilcrow', 'wrap-text', 'text'];
 const MARK_HERE_ICONS = ['bookmark-plus', 'bookmark', 'map-pin'];
 const UNDO_ICONS = ['undo-2', 'undo', 'rotate-ccw'];
+const KEYBOARD_ICONS = ['keyboard', 'type'];
 /** The paused player is moved to the cursor only if it is at least this far off, in seconds. */
 const CUE_TOLERANCE_S = 0.5;
 
@@ -112,6 +114,8 @@ export interface ReviewOptions {
 	auto_split: boolean;
 	/** Default: marks start a new paragraph (else inline). */
 	marker_paragraphs: boolean;
+	/** Mobile, default of the keyboard switch: the on-screen keyboard opens on tap. */
+	keyboard_on_tap: boolean;
 	/** Only "Insert" (text goes back to another plugin through the API), no new note or dump. */
 	insert_only?: boolean;
 	/** Insert the text at the remembered cursor, into a new note or the thought dump. */
@@ -134,6 +138,8 @@ export class ReviewModal extends Modal {
 	/** "Jump marker here", highlighted while the cursor is near a segment boundary. */
 	private mark_here_button: HTMLElement | null = null;
 	private undo_button: HTMLButtonElement | null = null;
+	/** On-screen keyboard opens on tap (mobile; default from the settings, for this window). */
+	private keyboard_on = true;
 	/** Player of the recording at the top. */
 	private player: HTMLAudioElement | null = null;
 	/** Paragraph length last chosen for splitting, in seconds. */
@@ -171,6 +177,7 @@ export class ReviewModal extends Modal {
 	onOpen(): void {
 		this.containerEl.addClass('voice-notes-top-modal');
 		this.modalEl.addClass('voice-notes-review');
+		this.keyboard_on = !Platform.isMobile || this.opts.keyboard_on_tap;
 		this.setTitle(this.opts.title ?? t('review.title'));
 		const { contentEl } = this;
 
@@ -211,9 +218,10 @@ export class ReviewModal extends Modal {
 			void this.insert('cursor');
 			return false;
 		});
+		apply_keyboard(text_area.text_area.inputEl, this.keyboard_on, false);
 		text_area.text_area.inputEl.focus();
-		// Phone: the window fills the room above the keyboard; keep the cursor in view when it opens.
-		if (Platform.isPhone) this.stop_fit = fit_to_viewport(this.modalEl, () => text_area.reveal_cursor());
+		// Phone: the window fills the room above the keyboard (styles.css).
+		if (Platform.isPhone) this.stop_fit = fit_to_viewport(this.modalEl);
 	}
 
 	/** Report how the window was closed. */
@@ -280,9 +288,29 @@ export class ReviewModal extends Modal {
 				.onClick((evt) => {
 					if (!labels.consume_click()) action(evt);
 				}).buttonEl;
-		this.undo_button = add(UNDO_ICONS, t('review.undo_none'), () => this.undo());
+		// Phone: "undo" and the keyboard switch sit at the right end of the audio row, if there is one.
+		if (!Platform.isPhone || this.opts.audio_toggles === 'none') this.add_edit_tools(bar, labels);
 		this.split_button = add(SPLIT_ICONS, t('review.split'), (evt) => this.open_split_menu({ x: evt.clientX, y: evt.clientY }));
 		this.mark_here_button = add(MARK_HERE_ICONS, t('review.mark_here'), () => this.mark_here());
+		this.show_mark_buttons();
+	}
+
+	/** "Undo" and, on mobile, the switch for the on-screen keyboard. */
+	private add_edit_tools(parent: HTMLElement, labels: LongPressLabels): void {
+		this.undo_button = new ButtonComponent(parent)
+			.setIcon(first_icon(UNDO_ICONS))
+			.setTooltip(t('review.undo_none'))
+			.setClass('voice-notes-icon-button')
+			.onClick(() => {
+				if (!labels.consume_click()) this.undo();
+			}).buttonEl;
+		if (!Platform.isMobile) return;
+		const look = { icon: first_icon(KEYBOARD_ICONS), word: '', tooltip: t('review.keyboard') };
+		this.add_toggle_button(parent, labels, look, this.keyboard_on, (on) => {
+			this.keyboard_on = on;
+			const input = this.text_area?.text_area.inputEl;
+			if (input) apply_keyboard(input, on, true);
+		});
 		this.show_mark_buttons();
 	}
 
@@ -472,6 +500,7 @@ export class ReviewModal extends Modal {
 			}),
 		);
 		for (const el of needs_save) el.toggleClass('voice-notes-hidden', !this.save_audio);
+		if (Platform.isPhone) this.add_edit_tools(row.createDiv({ cls: 'voice-notes-row-end' }), labels);
 	}
 
 	/** Icon button that switches on and off (accent color while on); returns its element. */
