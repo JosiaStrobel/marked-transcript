@@ -79,7 +79,7 @@ export class TranscribeBar {
 		this.set_running(choice.label);
 		try {
 			const terms = await this.opts.load_terms();
-			const text = await choice.engine.transcribe(this.opts.recording, {
+			const { text } = await choice.engine.transcribe(this.opts.recording, {
 				language: this.opts.language,
 				signal: controller.signal,
 				terms,

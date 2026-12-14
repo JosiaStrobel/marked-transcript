@@ -1,10 +1,18 @@
 /** Request and response format of OpenAI-compatible /audio/transcriptions endpoints. */
 
+import type { Segment } from './engine';
+
 /** Text field of a multipart body as [name, value]; names may repeat. */
 export type FormField = readonly [string, string];
 
 /** How an endpoint takes vocabulary terms: one `context_bias` field each (Mistral) or a `prompt`. */
 export type VocabularyStyle = 'context_bias' | 'prompt';
+
+/**
+ * How an endpoint gives segment timestamps: OpenAI/Groq need `response_format=verbose_json` and
+ * `timestamp_granularities[]`, Mistral takes `timestamp_granularities` with its plain JSON answer.
+ */
+export type TimestampStyle = 'openai' | 'mistral';
 
 /** At most this many `context_bias` entries (older Mistral docs: up to 100). */
 export const MAX_BIAS_TERMS = 100;
@@ -83,18 +91,24 @@ export function audio_extension(mime_type: string): string {
 	return known[base] ?? 'webm';
 }
 
-/** Form fields of a transcription request; an empty language is left out (auto detection). */
+/**
+ * Form fields of a transcription request; an empty language is left out (auto detection).
+ * With `timestamps`, segment timestamps are asked for in that endpoint's style.
+ */
 export function transcription_fields(
 	model: string,
 	language: string,
 	terms: readonly string[] = [],
 	style: VocabularyStyle = 'prompt',
+	timestamps: TimestampStyle | null = null,
 ): FormField[] {
 	const fields: FormField[] = [
 		['model', model],
-		['response_format', 'json'],
+		['response_format', timestamps === 'openai' ? 'verbose_json' : 'json'],
 	];
 	if (language) fields.push(['language', language]);
+	if (timestamps === 'openai') fields.push(['timestamp_granularities[]', 'segment']);
+	if (timestamps === 'mistral') fields.push(['timestamp_granularities', 'segment']);
 	return fields.concat(vocabulary_fields(terms, style));
 }
 
@@ -128,6 +142,29 @@ function is_record(value: unknown): value is Record<string, unknown> {
 /** Text of a successful response `{ "text": "…" }`, or null if the shape is unexpected. */
 export function parse_transcription(json: unknown): string | null {
 	return is_record(json) && typeof json.text === 'string' ? json.text.trim() : null;
+}
+
+/** Finite, non-negative number or null. */
+function seconds(value: unknown): number | null {
+	return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+/**
+ * Segments `{ start, end, text }` (seconds) of a response, in time order; entries without start or
+ * text are skipped. Null if there are none.
+ */
+export function parse_segments(json: unknown): Segment[] | null {
+	if (!is_record(json) || !Array.isArray(json.segments)) return null;
+	const list: Segment[] = [];
+	for (const item of json.segments as unknown[]) {
+		if (!is_record(item) || typeof item.text !== 'string') continue;
+		const start = seconds(item.start);
+		const text = item.text.trim();
+		if (start === null || !text) continue;
+		list.push({ start, end: seconds(item.end), text });
+	}
+	list.sort((a, b) => a.start - b.start);
+	return list.length > 0 ? list : null;
 }
 
 /** Best-effort error message from an error response body (OpenAI, Mistral, FastAPI shapes). */

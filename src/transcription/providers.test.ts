@@ -20,6 +20,7 @@ describe('resolve_endpoint', () => {
 			model,
 			max_bytes,
 			vocabulary: 'prompt',
+			timestamps: 'openai',
 			secret_name: 'groq-api-key',
 			key_required: true,
 		});
@@ -40,6 +41,7 @@ describe('resolve_endpoint', () => {
 			key_required: false,
 			max_bytes: null,
 			vocabulary: 'prompt',
+			timestamps: 'openai',
 		});
 	});
 

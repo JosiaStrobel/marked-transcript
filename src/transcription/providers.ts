@@ -1,5 +1,5 @@
 import { ONLINE_PROVIDERS, type OnlineProvider, type PluginSettings } from '../settings';
-import type { VocabularyStyle } from './openai_format';
+import type { TimestampStyle, VocabularyStyle } from './openai_format';
 
 /** Fixed endpoint of a built-in provider. */
 interface ProviderPreset {
@@ -9,6 +9,8 @@ interface ProviderPreset {
 	max_bytes: number;
 	/** How vocabulary terms are sent. */
 	vocabulary: VocabularyStyle;
+	/** How segment timestamps are asked for. */
+	timestamps: TimestampStyle;
 	/** Page where users create an API key. */
 	key_page: string;
 }
@@ -21,6 +23,7 @@ export const PROVIDER_PRESETS: Readonly<Record<Exclude<OnlineProvider, 'custom'>
 			model: 'voxtral-mini-transcribe-3',
 			max_bytes: 500 * 1000 * 1000,
 			vocabulary: 'context_bias',
+			timestamps: 'mistral',
 			key_page: 'https://console.mistral.ai/api-keys',
 		},
 		groq: {
@@ -29,6 +32,7 @@ export const PROVIDER_PRESETS: Readonly<Record<Exclude<OnlineProvider, 'custom'>
 			// Free tier; the paid tier allows more only via URL upload.
 			max_bytes: 25 * 1024 * 1024,
 			vocabulary: 'prompt',
+			timestamps: 'openai',
 			key_page: 'https://console.groq.com/keys',
 		},
 	};
@@ -46,6 +50,8 @@ export interface OnlineEndpoint {
 	max_bytes: number | null;
 	/** How vocabulary terms are sent; OpenAI-compatible custom endpoints take a `prompt`. */
 	vocabulary: VocabularyStyle;
+	/** How segment timestamps are asked for; custom endpoints follow OpenAI. */
+	timestamps: TimestampStyle;
 }
 
 /** Endpoint of a provider, or null if it is not set up (key missing, URL or model empty). */
@@ -65,11 +71,12 @@ export function resolve_endpoint(
 			key_required: false,
 			max_bytes: null,
 			vocabulary: 'prompt',
+			timestamps: 'openai',
 		};
 	}
 	if (!secret_name || !has_secret(secret_name)) return null;
-	const { url, model, max_bytes, vocabulary } = PROVIDER_PRESETS[provider];
-	return { provider, url, model, max_bytes, vocabulary, secret_name, key_required: true };
+	const { url, model, max_bytes, vocabulary, timestamps } = PROVIDER_PRESETS[provider];
+	return { provider, url, model, max_bytes, vocabulary, timestamps, secret_name, key_required: true };
 }
 
 /** All set-up providers in fixed order, one button each in the review window. */

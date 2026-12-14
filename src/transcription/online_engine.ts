@@ -2,6 +2,7 @@ import { type App, requestUrl, type RequestUrlResponse } from 'obsidian';
 import {
 	throw_if_aborted,
 	type TranscribeOptions,
+	type Transcript,
 	type TranscriptionEngine,
 	TranscriptionError,
 } from './engine';
@@ -9,6 +10,7 @@ import {
 	audio_extension,
 	build_multipart,
 	error_message,
+	parse_segments,
 	parse_transcription,
 	select_terms,
 	transcription_fields,
@@ -28,8 +30,8 @@ export class OnlineEngine implements TranscriptionEngine {
 		private readonly endpoint: OnlineEndpoint,
 	) {}
 
-	/** Upload the recording and return the transcript. */
-	async transcribe(audio: Blob, opts: TranscribeOptions): Promise<string> {
+	/** Upload the recording and return the transcript (with segments if asked for and delivered). */
+	async transcribe(audio: Blob, opts: TranscribeOptions): Promise<Transcript> {
 		const headers = this.auth_headers();
 		const { max_bytes } = this.endpoint;
 		if (max_bytes !== null && audio.size > max_bytes) {
@@ -43,6 +45,7 @@ export class OnlineEngine implements TranscriptionEngine {
 				opts.language,
 				opts.terms,
 				this.endpoint.vocabulary,
+				opts.timestamps ? this.endpoint.timestamps : null,
 			),
 			{
 				name: 'file',
@@ -53,7 +56,7 @@ export class OnlineEngine implements TranscriptionEngine {
 		);
 		const response = await this.post(body, content_type, headers, opts.signal);
 		throw_if_aborted(opts.signal);
-		return this.read_text(response);
+		return this.read_transcript(response, opts.timestamps === true);
 	}
 
 	/** How many of the terms fit into the endpoint's limit. */
@@ -103,7 +106,7 @@ export class OnlineEngine implements TranscriptionEngine {
 	}
 
 	/** Extract the transcript or turn an error response into a TranscriptionError. */
-	private read_text(response: RequestUrlResponse): string {
+	private read_transcript(response: RequestUrlResponse, timestamps: boolean): Transcript {
 		const json = parse_json(response.text);
 		if (response.status >= 400) {
 			const message = error_message(json, response.text.slice(0, 300) || 'HTTP error');
@@ -113,7 +116,7 @@ export class OnlineEngine implements TranscriptionEngine {
 		if (text === null) {
 			throw new TranscriptionError('bad-response', response.text.slice(0, 300));
 		}
-		return text;
+		return { text, segments: timestamps ? parse_segments(json) : null };
 	}
 }
 

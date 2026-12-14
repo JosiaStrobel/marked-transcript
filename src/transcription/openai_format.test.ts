@@ -5,6 +5,7 @@ import {
 	error_message,
 	MAX_BIAS_TERMS,
 	MAX_PROMPT_CHARS,
+	parse_segments,
 	parse_transcription,
 	select_terms,
 	transcription_fields,
@@ -82,6 +83,20 @@ describe('transcription_fields', () => {
 		]);
 		expect(transcription_fields('m', '', ['A', 'B'], 'prompt')).toContainEqual(['prompt', 'A, B']);
 	});
+
+	it('asks for segment timestamps in the style of the endpoint', () => {
+		expect(transcription_fields('m', 'de', [], 'prompt', 'openai')).toEqual([
+			['model', 'm'],
+			['response_format', 'verbose_json'],
+			['language', 'de'],
+			['timestamp_granularities[]', 'segment'],
+		]);
+		expect(transcription_fields('m', '', [], 'context_bias', 'mistral')).toEqual([
+			['model', 'm'],
+			['response_format', 'json'],
+			['timestamp_granularities', 'segment'],
+		]);
+	});
 });
 
 describe('vocabulary_fields', () => {
@@ -137,5 +152,27 @@ describe('error_message', () => {
 	it('falls back for unknown bodies', () => {
 		expect(error_message(undefined, 'HTTP 500')).toBe('HTTP 500');
 		expect(error_message({}, 'HTTP 500')).toBe('HTTP 500');
+	});
+});
+
+describe('parse_segments', () => {
+	it('reads start, end and trimmed text in time order', () => {
+		const json = {
+			text: 'x',
+			segments: [
+				{ id: 1, start: 4.5, end: null, text: ' zwei ' },
+				{ id: 0, start: 0, end: 4.2, text: 'eins' },
+			],
+		};
+		expect(parse_segments(json)).toEqual([
+			{ start: 0, end: 4.2, text: 'eins' },
+			{ start: 4.5, end: null, text: 'zwei' },
+		]);
+	});
+
+	it('skips broken entries and returns null without segments', () => {
+		expect(parse_segments({ segments: [{ start: -1, text: 'a' }, { start: 1, text: ' ' }, 'x'] })).toBeNull();
+		expect(parse_segments({ text: 'x' })).toBeNull();
+		expect(parse_segments(null)).toBeNull();
 	});
 });

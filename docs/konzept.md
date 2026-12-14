@@ -257,6 +257,18 @@ interface TranscriptionEngine {
     auch beim Knopf zur Einbettung gescrollt. Live Preview über ein CodeMirror-ViewPlugin (Widget
     hinter dem Link, nicht im Quelltextmodus), Lesemodus per Post-Processor.
 
+- **Marker beim Transkribieren (2026-12-14):** Auf Wunsch liefert der Anbieter Abschnitte mit
+  Zeitstempeln (Groq/OpenAI: `response_format=verbose_json` und `timestamp_granularities[]=segment`;
+  Mistral: `timestamp_granularities=segment` bei normalem JSON; eigener Endpunkt wie OpenAI). Die
+  Abschnitte werden zu Absätzen zusammengefasst: neuer Absatz bei einer Sprechpause ≥ 2 s, sobald
+  der Absatz mindestens 20 s lang ist, spätestens nach 60 s. Jeder Absatz beginnt mit einem
+  Marker. Unter 60 s Aufnahme oder bei nur einem Absatz gibt es keine Marker.
+  - Nur mit gespeicherter Audiodatei (der Marker braucht die Datei).
+  - Im Prüffenster steht kurz `[1:23]` am Zeilenanfang (Ersetzungsliste und Markierungen
+    funktionieren weiter), beim Einfügen wird daraus der Link `[[Aufnahme.m4a#t=1:23|1:23]]`.
+  - Einstellung an/aus (Standard aus), Schalter im Fenster wie bei „Save audio“ (11b).
+  - Liefert der Anbieter keine Abschnitte, bleibt es beim reinen Text.
+
 ## Einstellungen
 
 | Einstellung | Standard |
@@ -313,6 +325,9 @@ interface TranscriptionEngine {
     `src/views/audio_markers.ts`), 10b Knopf „Add jump marker“ und Befehl „Insert audio marker“,
     10c (später) Marker für nicht eingebettete Dateien (z. B. kleiner schwebender Player),
     10d Knopf ▶/⏸ hinter jedem Marker (`src/views/marker_buttons.ts`, `src/views/marker_playback.ts`).
+11. Marker beim Transkribieren: 11a Zeitstempel anfordern und lesen (`openai_format.ts`,
+    `Transcript` in `engine.ts`), Absätze und Marken (`src/transcript_marks.ts` mit Tests);
+    11b Einstellung, Schalter im Fenster, Marken beim Einfügen in Links umwandeln.
 
 ## Offen
 

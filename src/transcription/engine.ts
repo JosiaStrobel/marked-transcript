@@ -14,14 +14,30 @@ export interface TranscribeOptions {
 	signal: AbortSignal;
 	/** Names and terms the engine should spell this way, if it supports vocabulary hints. */
 	terms?: readonly string[];
+	/** Ask for segment timestamps (for jump markers); engines that cannot just leave them out. */
+	timestamps?: boolean;
 	on_progress?: (info: ProgressInfo) => void;
+}
+
+/** Part of a transcript with its start (and end, if known) in seconds of the recording. */
+export interface Segment {
+	start: number;
+	end: number | null;
+	text: string;
+}
+
+/** Result of a transcription. */
+export interface Transcript {
+	text: string;
+	/** Timed segments if they were asked for and the engine delivered them, else null. */
+	segments: Segment[] | null;
 }
 
 /** Common interface of offline and online engines. */
 export interface TranscriptionEngine {
 	readonly id: string;
-	/** Transcribe a recording and return the plain text. */
-	transcribe(audio: Blob, opts: TranscribeOptions): Promise<string>;
+	/** Transcribe a recording; segments only with `opts.timestamps`. */
+	transcribe(audio: Blob, opts: TranscribeOptions): Promise<Transcript>;
 	/** How many of the terms the engine sends (limits); missing: it ignores terms. */
 	count_sent_terms?(terms: readonly string[]): number;
 }
