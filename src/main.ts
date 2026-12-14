@@ -6,6 +6,8 @@ import { RecordingSession } from './recording_session';
 import { DEFAULT_SETTINGS, parse_settings, type PluginSettings } from './settings';
 import { SettingsTab } from './settings_tab';
 import { AudioMarkers } from './views/audio_markers';
+import { register_marker_buttons } from './views/marker_buttons';
+import { MarkerPlayback } from './views/marker_playback';
 import { register_embed_buttons } from './views/embed_buttons';
 
 /** Plugin entry: lifecycle and registration only, logic lives in modules. */
@@ -42,7 +44,9 @@ export default class MainPlugin extends Plugin {
 			},
 		});
 		register_audio_file_actions(this);
-		const markers = new AudioMarkers(this);
+		const playback = new MarkerPlayback(this);
+		const markers = new AudioMarkers(this, playback);
+		register_marker_buttons(this, playback);
 		register_embed_buttons(this, [markers.embed_button(), transcribe_embed_button(this)]);
 	}
 

@@ -8,6 +8,8 @@ const de: Messages = {
 	'command.insert_marker': 'Audio-Sprungmarker einfügen',
 	'embed.add_marker': 'Sprungmarker setzen',
 	'notice.no_player': 'Kein Audio-Player gefunden. Spiele zuerst eine eingebettete Aufnahme ab.',
+	'marker.play': 'Ab hier abspielen (ohne Springen)',
+	'marker.pause': 'Pause',
 	'menu.transcribe': 'Transkribieren',
 	'suggest.from_device': 'Vom Gerät wählen …',
 	'suggest.placeholder': 'Audiodateien suchen',

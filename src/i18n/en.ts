@@ -6,6 +6,8 @@ const en = {
 	'command.insert_marker': 'Insert audio marker',
 	'embed.add_marker': 'Add jump marker',
 	'notice.no_player': 'No audio player found. Play an embedded recording first.',
+	'marker.play': 'Play from here (stays in place)',
+	'marker.pause': 'Pause',
 	'menu.transcribe': 'Transcribe',
 	'suggest.from_device': 'Choose from device…',
 	'suggest.placeholder': 'Search audio files',

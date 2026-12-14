@@ -65,3 +65,31 @@ export function marker_anchor_line(lines: readonly string[], embed: number): num
 	while (line + 1 < lines.length && is_marker_line(lines[line + 1] ?? '')) line++;
 	return line;
 }
+
+/** Same key for every spelling of a marker (encoded or not): "path#seconds". */
+export function marker_key(linktext: string): string | null {
+	const marker = parse_marker(linktext);
+	return marker ? `${marker.path}#${marker.seconds}` : null;
+}
+
+/** A marker link in source text: its range and link target. */
+export interface MarkerLink {
+	from: number;
+	to: number;
+	linktext: string;
+}
+
+/** Wikilinks and markdown links, with a leading "!" for embeds. */
+const LINKS = /(!?)\[\[([^\]\n]+?)\]\]|(!?)\[[^\]\n]*\]\(([^)\n]+)\)/g;
+
+/** Marker links (not embeds) in `text`, in order. */
+export function find_marker_links(text: string): MarkerLink[] {
+	const found: MarkerLink[] = [];
+	for (const m of text.matchAll(LINKS)) {
+		const wiki = m[2];
+		if ((wiki !== undefined ? m[1] : m[3]) === '!') continue;
+		const target = wiki !== undefined ? (wiki.split('|')[0] ?? '') : (m[4] ?? '').trim().replace(/^<(.*)>$/, '$1');
+		if (parse_marker(target)) found.push({ from: m.index, to: m.index + m[0].length, linktext: target });
+	}
+	return found;
+}

@@ -371,3 +371,18 @@ a.internal-link.voice-notes-marker {
 	text-decoration: none;
 	white-space: nowrap;
 }
+
+/* Play/pause button behind jump markers; a generous hit area, small icon. */
+.voice-notes-marker-play {
+	display: inline-flex;
+	vertical-align: middle;
+	margin-inline-start: var(--size-2-2);
+	padding: var(--size-2-2);
+	border-radius: var(--radius-s);
+	--icon-size: var(--icon-xs);
+	cursor: var(--cursor);
+}
+
+.voice-notes-marker-play.is-playing {
+	color: var(--interactive-accent);
+}

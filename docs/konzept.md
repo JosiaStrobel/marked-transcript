@@ -251,6 +251,11 @@ interface TranscriptionEngine {
     abgespielter Player (sonst der erste in der Notiz), an den Cursor.
   - Im Lesemodus als kleiner Chip (Klasse `voice-notes-marker`); in Live Preview normaler Link
     (dort fehlt das Linkziel im DOM).
+  - Knopf ▶/⏸ direkt hinter jedem Marker (10d, 2026-12-14): spielt ab der Markerzeit **ohne zu
+    scrollen** (Lesestelle bleibt) bzw. pausiert; zeigt ⏸, solange der Player von diesem Marker aus
+    läuft. Tippen auf den Link springt dagegen mit Scrollen. Ist der Player nicht gerendert, wird
+    auch beim Knopf zur Einbettung gescrollt. Live Preview über ein CodeMirror-ViewPlugin (Widget
+    hinter dem Link, nicht im Quelltextmodus), Lesemodus per Post-Processor.
 
 ## Einstellungen
 
@@ -306,7 +311,8 @@ interface TranscriptionEngine {
    `src/views/embed_buttons.ts`).
 10. Sprungmarker: 10a Marker lesen und anspringen (`src/audio_marker.ts` mit Tests,
     `src/views/audio_markers.ts`), 10b Knopf „Add jump marker“ und Befehl „Insert audio marker“,
-    10c (später) Marker für nicht eingebettete Dateien (z. B. kleiner schwebender Player).
+    10c (später) Marker für nicht eingebettete Dateien (z. B. kleiner schwebender Player),
+    10d Knopf ▶/⏸ hinter jedem Marker (`src/views/marker_buttons.ts`, `src/views/marker_playback.ts`).
 
 ## Offen
 

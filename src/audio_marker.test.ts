@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+	find_marker_links,
 	format_time,
 	is_marker_line,
 	marker_anchor_line,
+	marker_key,
 	marker_subpath,
 	parse_marker,
 	parse_time,
@@ -72,5 +74,20 @@ describe('marker lines', () => {
 		expect(marker_anchor_line(lines, 0)).toBe(2);
 		expect(marker_anchor_line(['![[a.m4a]]', 'Text'], 0)).toBe(0);
 		expect(marker_anchor_line(['![[a.m4a]]'], 0)).toBe(0);
+	});
+});
+
+describe('find_marker_links', () => {
+	it('finds wiki and markdown marker links, not embeds or other links', () => {
+		const text = '![[a.m4a]] [[a.m4a#t=0:10|0:10]] x [[Note]] [0:20](<media/b c.mp3#t=0:20>) ![](a.m4a#t=5)';
+		expect(find_marker_links(text)).toEqual([
+			{ from: 11, to: 32, linktext: 'a.m4a#t=0:10' },
+			{ from: 44, to: 74, linktext: 'media/b c.mp3#t=0:20' },
+		]);
+	});
+
+	it('gives the same key for every spelling', () => {
+		expect(marker_key('media/b%20c.mp3#t=20')).toBe(marker_key('media/b c.mp3#t=0:20'));
+		expect(marker_key('Note')).toBeNull();
 	});
 });

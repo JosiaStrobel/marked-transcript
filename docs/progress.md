@@ -48,6 +48,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [ ] Teilschritt 10: Sprungmarker `[[Datei.m4a#t=1:23|1:23]]`
   - [x] 10a: Marker anspringen (`src/audio_marker.ts` mit Tests, `src/views/audio_markers.ts`), Player wird ins Bild gescrollt – Desktop getestet 2026-12-14, Tablet offen
   - [x] 10b: Knopf „Add jump marker“, Befehl „Insert audio marker“ – Desktop getestet 2026-12-14, Tablet offen
+  - [x] 10d: Knopf ▶/⏸ hinter jedem Marker, spielt ohne Scrollen (`src/views/marker_buttons.ts`, `src/views/marker_playback.ts`; `@codemirror/view`/`state` als devDependency) – Desktop getestet 2026-12-14, Tablet offen
   - [ ] 10c: Marker für nicht eingebettete Dateien (später)
 
 ## Bekannte Probleme
@@ -66,6 +67,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 ## Offen
 
+- Tablet-Test 10d: Knopf trifft (Trefferfläche neben dem Link), ▶/⏸ wechselt, Cursor/Tastatur springt nicht, Label beim Gedrückthalten
 - Tablet-Test 10a/10b: Marker antippen (Live Preview, Lesemodus, weit gescrollt), Knopf mit und ohne Bildschirmtastatur (Fokus bleibt im Editor?), Gedrückthalten zeigt Label
 
 - Test 8b: Aufnahme im Editor in Notiz mit/ohne Regel (Desktop, Tablet); Gruppe „Audio“ am Handy
