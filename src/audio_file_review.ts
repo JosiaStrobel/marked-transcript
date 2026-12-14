@@ -135,7 +135,8 @@ function open_review(
 		discards_audio: false,
 		save_audio: settings.saveAudio,
 		link_audio,
-		markers: settings.transcriptMarkers,
+		auto_split: settings.autoSplit,
+		marker_paragraphs: settings.markerParagraphs,
 		on_insert,
 		on_close: () => {},
 	}).open();

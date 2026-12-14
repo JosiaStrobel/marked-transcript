@@ -1,21 +1,24 @@
 /*
  * Marked ranges in the text field: what the replacement list changed or deleted, with what was
- * heard, and list terms the model wrote itself. They follow edits of the text and disappear once
+ * heard, list terms the model wrote itself, and segment boundaries of a timed transcript. They follow edits of the text and disappear once
  * the marked text itself is edited. No Obsidian dependency.
  */
 
 /**
  * replaced: word written by a rule; deleted: place of deleted words (the space there, or empty);
- * term: list term the model wrote itself.
+ * term: list term the model wrote itself; boundary: start of a timed segment (empty).
  */
-export type MarkKind = 'replaced' | 'deleted' | 'term';
+export type MarkKind = 'replaced' | 'deleted' | 'term' | 'boundary';
 
-/** Range [start, end) of the text with its kind and the heard text (empty for terms). */
+/** Range [start, end) of the text with its kind and the heard text (empty for terms, boundaries). */
 export interface TextMark {
 	start: number;
 	end: number;
 	kind: MarkKind;
 	from: string;
+	/** Boundaries only: start of the segment and where it ends, in seconds of the recording. */
+	seconds?: number;
+	until?: number | null;
 }
 
 /** Move marks by `delta` characters (transcript appended after existing text). */
@@ -48,7 +51,11 @@ export function shift_marks(before: string, after: string, marks: readonly TextM
 	return out;
 }
 
-/** Mark containing the position (cursor right after a word counts as in it), or null. */
+/**
+ * Mark containing the position (cursor right after a word counts as in it), or null. Word marks
+ * win over a segment boundary at the same place.
+ */
 export function mark_at(marks: readonly TextMark[], pos: number): TextMark | null {
-	return marks.find((m) => m.start <= pos && pos <= m.end) ?? null;
+	const hits = marks.filter((m) => m.start <= pos && pos <= m.end);
+	return hits.find((m) => m.kind !== 'boundary') ?? hits[0] ?? null;
 }

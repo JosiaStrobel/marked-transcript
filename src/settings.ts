@@ -18,8 +18,10 @@ export interface PluginSettings {
 	saveAudio: boolean;
 	/** Default of the "link audio" toggle in the review window. */
 	linkAudio: boolean;
-	/** Default of the "markers" toggle: jump markers at paragraph starts of the transcript. */
-	transcriptMarkers: boolean;
+	/** Default of the "split" toggle: split transcripts into paragraphs with jump markers. */
+	autoSplit: boolean;
+	/** Jump markers in transcripts start a new paragraph (else they stand inline in the text). */
+	markerParagraphs: boolean;
 	/** Spoken language as ISO 639-1 code; empty lets the provider detect it. */
 	language: string;
 	/** Vault path of the note with the replacement list. */
@@ -49,7 +51,8 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	audioFolderRules: [],
 	saveAudio: true,
 	linkAudio: true,
-	transcriptMarkers: false,
+	autoSplit: false,
+	markerParagraphs: true,
 	language: 'de',
 	replacementsFile: 'Voice Notes/Replacements.md',
 	dumpFile: 'Voice Notes/Gedankenablage.md',
@@ -125,7 +128,8 @@ export function parse_settings(raw: unknown): PluginSettings {
 	settings.audioFolderRules = parse_rules(raw.audioFolderRules);
 	if (typeof raw.saveAudio === 'boolean') settings.saveAudio = raw.saveAudio;
 	if (typeof raw.linkAudio === 'boolean') settings.linkAudio = raw.linkAudio;
-	if (typeof raw.transcriptMarkers === 'boolean') settings.transcriptMarkers = raw.transcriptMarkers;
+	if (typeof raw.autoSplit === 'boolean') settings.autoSplit = raw.autoSplit;
+	if (typeof raw.markerParagraphs === 'boolean') settings.markerParagraphs = raw.markerParagraphs;
 	settings.language = clean_language(raw.language) ?? settings.language;
 	settings.replacementsFile = clean_note_path(raw.replacementsFile) ?? settings.replacementsFile;
 	settings.dumpFile = clean_note_path(raw.dumpFile) ?? settings.dumpFile;

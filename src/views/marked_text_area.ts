@@ -1,4 +1,6 @@
 import { TextAreaComponent } from 'obsidian';
+import { format_time } from '../audio_marker';
+import { type EditKind, EditHistory } from '../edit_history';
 import { t } from '../i18n';
 import { type MarkKind, mark_at, shift_marks, type TextMark } from '../text_marks';
 
@@ -7,6 +9,7 @@ const MARK_CLASS: Record<MarkKind, string> = {
 	replaced: 'voice-notes-mark',
 	deleted: 'voice-notes-mark mod-deleted',
 	term: 'voice-notes-mark mod-term',
+	boundary: 'voice-notes-mark mod-boundary',
 };
 
 /** Half width in px of the hover area of an empty mark (deleted words without a space left). */
@@ -15,6 +18,7 @@ const EMPTY_MARK_HOVER_PX = 5;
 /** What a mark stands for: heard text, deleted text or a list term. */
 export function mark_label(mark: TextMark): string {
 	if (mark.kind === 'term') return t('review.list_term');
+	if (mark.kind === 'boundary') return t('review.segment_at', { time: format_time(mark.seconds ?? 0) });
 	if (mark.kind === 'deleted') return t('review.deleted', { text: mark.from });
 	return t('review.heard', { text: mark.from });
 }
@@ -26,6 +30,8 @@ export interface MarkedTextAreaOptions {
 	on_change: (value: string) => void;
 	/** Mark at the cursor changed (null: cursor not in a marked word). */
 	on_cursor_mark: (mark: TextMark | null) => void;
+	/** The user put the cursor somewhere (tap, click or keys; not focusing by the program). */
+	on_cursor_moved?: (pos: number) => void;
 }
 
 /**
@@ -42,6 +48,8 @@ export class MarkedTextArea {
 	private cursor_mark: TextMark | null = null;
 	private hover_mark: TextMark | null = null;
 	private readonly resize_observer: ResizeObserver;
+	/** States before edits, for `undo`. */
+	private readonly history = new EditHistory<{ value: string; marks: TextMark[]; cursor: number }>();
 
 	constructor(
 		parent: HTMLElement,
@@ -59,6 +67,11 @@ export class MarkedTextArea {
 		input.addEventListener('scroll', () => this.sync_scroll());
 		input.addEventListener('mousemove', (evt) => this.on_hover(evt));
 		input.addEventListener('mouseleave', () => this.show_tip(null));
+		for (const type of ['keyup', 'pointerup'] as const) {
+			input.addEventListener(type, () => {
+				if (input.selectionStart === input.selectionEnd) opts.on_cursor_moved?.(input.selectionEnd);
+			});
+		}
 		for (const type of ['keyup', 'pointerup', 'focus', 'select']) {
 			input.addEventListener(type, () => this.update_cursor_mark());
 		}
@@ -77,8 +90,9 @@ export class MarkedTextArea {
 		return this.value;
 	}
 
-	/** Set text and marks (after a transcription). */
+	/** Set text and marks (after a transcription); undoable. */
 	set_value(value: string, marks: TextMark[]): void {
+		this.remember('transcript');
 		this.value = value;
 		this.marks = marks;
 		this.text_area.setValue(value);
@@ -94,8 +108,51 @@ export class MarkedTextArea {
 		return this.marks;
 	}
 
-	/** User edit: carry the marks over, then report the new text. */
+	/**
+	 * Replace the text by the program (marks already carried over) and put the cursor at `cursor`;
+	 * undoable as one step of `kind`.
+	 */
+	replace_value(value: string, marks: TextMark[], cursor: number, kind: EditKind): void {
+		this.remember(kind);
+		this.show(value, marks, cursor);
+	}
+
+	/** Kind of the edit `undo` takes back, or null if there is none. */
+	undo_kind(): EditKind | null {
+		return this.history.peek();
+	}
+
+	/** Go back to the state before the last edit (typing counts in bursts); false if none. */
+	undo(): boolean {
+		const entry = this.history.undo();
+		if (!entry) return false;
+		const { value, marks, cursor } = entry.state;
+		this.show(value, marks, Math.min(cursor, value.length));
+		return true;
+	}
+
+	/** Remember the current state before an edit of `kind`. */
+	private remember(kind: EditKind): void {
+		const cursor = this.text_area.inputEl.selectionStart;
+		this.history.record({ value: this.value, marks: this.marks, cursor }, kind, Date.now());
+	}
+
+	/** Show text and marks, put the cursor at `cursor` and report the change. */
+	private show(value: string, marks: TextMark[], cursor: number): void {
+		this.value = value;
+		this.marks = marks;
+		this.text_area.setValue(value);
+		this.render();
+		const input = this.text_area.inputEl;
+		input.focus();
+		input.setSelectionRange(cursor, cursor);
+		this.update_cursor_mark();
+		this.opts.on_change(value);
+	}
+
+	/** User edit: remember the state before it, carry the marks over, then report the new text. */
 	private on_input(value: string): void {
+		this.history.record({ value: this.value, marks: this.marks, cursor: this.text_area.inputEl.selectionStart }, 'typing', Date.now());
 		this.marks = shift_marks(this.value, value, this.marks);
 		this.value = value;
 		this.render();

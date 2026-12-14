@@ -257,21 +257,57 @@ interface TranscriptionEngine {
     auch beim Knopf zur Einbettung gescrollt. Live Preview über ein CodeMirror-ViewPlugin (Widget
     hinter dem Link, nicht im Quelltextmodus), Lesemodus per Post-Processor.
 
-- **Marker beim Transkribieren (2026-12-14):** Auf Wunsch liefert der Anbieter Abschnitte mit
-  Zeitstempeln (Groq/OpenAI: `response_format=verbose_json` und `timestamp_granularities[]=segment`;
-  Mistral: `timestamp_granularities=segment` bei normalem JSON; eigener Endpunkt wie OpenAI). Die
-  Abschnitte werden zu Absätzen zusammengefasst: neuer Absatz bei einer Sprechpause ≥ 2 s, sobald
-  der Absatz mindestens 20 s lang ist, spätestens nach 60 s. Jeder Absatz beginnt mit einem
-  Marker. Unter 60 s Aufnahme oder bei nur einem Absatz gibt es keine Marker.
-  - Nur mit gespeicherter Audiodatei (der Marker braucht die Datei).
-  - Im Prüffenster steht kurz `[1:23]` am Zeilenanfang (Ersetzungsliste und Markierungen
+- **Marker beim Transkribieren (2026-12-14):** Wird die Audiodatei gespeichert, fordert jede
+  Transkription Abschnitte mit Zeitstempeln an (Groq/OpenAI: `response_format=verbose_json` und
+  `timestamp_granularities[]=segment`; Mistral: `timestamp_granularities=segment` bei normalem
+  JSON, mit `language` und `context_bias` getestet; eigener Endpunkt wie OpenAI). Liefert der
+  Anbieter keine, bleibt es beim reinen Text.
+  - **Grenzen und „Marker hier“ (immer):** Im Textfeld markiert ein feiner Strich in Akzentfarbe
+    jeden Abschnittsbeginn (Hover bzw. Cursor zeigt „Abschnitt ab 1:23“). Knopf „Marker hier“ (in
+    der Anbieter-Zeile, nur sichtbar, solange es Grenzen gibt): neuer Absatz mit `[m:ss]` an der
+    nächsten Abschnittsgrenze, wenn eine höchstens 3 Zeichen vom Cursor entfernt ist (verfehlte
+    Tipper), sonst am Anfang des nächsten Worts (Cursor am Wortende oder zwischen Wörtern) bzw.
+    des Worts, in dem der Cursor steht; Zeit anteilig nach Textposition im Abschnitt geschätzt,
+    1 s früher, nicht vor dessen Beginn. Überflüssige Marken einfach löschen. Die Grenzen gehen als
+    Platzhalter U+E003 durch die Ersetzungsliste (wie U+E000–E002); Ersetzungen über eine
+    Abschnittsgrenze hinweg greifen dann nicht.
+  - **Teilen (Knopf und Option):** Knopf „Teilen“ in der Anbieter-Zeile neben „Marker hier“
+    (nur sichtbar, solange es Grenzen gibt) teilt den aktuellen Text jederzeit, auch nach
+    Korrekturen: neuer Absatz an der ersten Grenze nach einem Satzende (`.`, `?`, `!`, `…`) oder
+    einer Sprechpause ≥ 2 s, sobald der Absatz 60 s lang ist, spätestens nach 90 s; jeder Absatz
+    beginnt mit `[m:ss]`, der erste nur, wenn überhaupt geteilt wird. Vorhandene Marken (auch von
+    Hand) zählen als Absatzbeginn, zweimal Teilen ändert nichts. Einstellung „Transkript
+    automatisch teilen“ (`autoSplit`, Standard aus): nach jeder Transkription automatisch teilen
+    (ohne Meldung, wenn nichts zu teilen ist). Satzende statt nur Pausen, weil Groq/Whisper
+    lückenlose Abschnitte liefert (dort griff die Pausenregel nie). Zuerst 20–60 s pro Absatz und
+    ein Schalter im Fenster, auf Wunsch des Nutzers etwa eine Minute und Knopf statt Schalter.
+  - **Menü am Knopf „Teilen“:** „Bei jedem Abschnitt“ (Marker an jeder Grenze ohne Marke),
+    „Etwa alle 30 s / 1 min / 2 min / 5 min teilen“ (Obergrenze jeweils das 1,5-fache; Haken an der
+    zuletzt gewählten Länge im Fenster, anfangs 1 min, auch für das automatische Teilen),
+    „Andere Länge…“ (kleines Fenster, Sekunden mit −/+ in 10-s-Schritten, 10 s – 1 h, am Handy
+    oben), Schalter „Mit neuem Absatz“ (Menü bleibt offen; Vorgabe aus der Einstellung
+    `markerParagraphs`, Standard an; aus: Marke inline mit Leerzeichen, gilt auch für „Marker
+    hier“) und „Sprungmarker entfernen“ (nimmt alle Marken heraus; Absätze, die eine Marke mit
+    Leerzeile angelegt hat, werden mit Leerzeichen wieder zusammengefügt, ein einzelner
+    Zeilenumbruch bleibt). Feiner teilen geht direkt, gröber über „entfernen“ und neu teilen.
+  - **Rückgängig:** Knopf in der Anbieter-Zeile vor „Teilen“, immer sichtbar (auch ohne
+    Zeitstempel), ausgegraut ohne Schritt; Tooltip bzw. Label „Rückgängig: <Aktion>“. (Zuerst im
+    Menü von „Teilen“, auf Wunsch des Nutzers als eigener Knopf.) Eigener Verlauf im Textfeld
+    (`src/edit_history.ts`), weil die Aktionen den Text per Programm setzen (der eingebaute
+    Undo-Speicher geht dabei verloren) und am Handy Strg+Z fehlt: die letzten 30 Stände vor
+    Transkription, Teilen, Marker hier, Marker entfernen und Tippen (Tippen zu Schüben
+    zusammengefasst, neuer Schritt nach 1,5 s Pause).
+  - **Player folgt dem Cursor:** Setzt der Nutzer den Cursor in den Text (Tippen, Klicken,
+    Pfeiltasten; nicht das Fokussieren durch das Programm), springt der Player oben im Fenster an
+    die geschätzte Zeit (wie „Marker hier“, 1 s früher), ohne abzuspielen. Nur wenn er pausiert ist
+    (beim Hören korrigieren soll die Wiedergabe nicht springen) und nur mit Abschnittsgrenzen.
+  - **Marken im Text:** `[m:ss]` bzw. `[h:mm:ss]` mit Leerraum oder Textanfang/-ende davor und
+    danach, am Zeilenanfang wie inline; so erkannt beim Teilen (als Absatzbeginn), Entfernen und
+    beim Einfügen (Links).
+  - Im Prüffenster steht kurz `[1:23]` (Ersetzungsliste und Markierungen
     funktionieren weiter), beim Einfügen wird daraus der Link `[[Aufnahme.m4a#t=1:23|1:23]]`.
-  - Einstellung „Sprungmarker im Transkript“ (`transcriptMarkers`, Standard aus) als Vorgabe für den
-    Schalter „Marker“ in der Audio-Zeile des Fensters (nur sichtbar, solange „Save audio“ an ist);
-    er wirkt auf die nächste Transkription. Ohne gespeicherte Audiodatei werden vorhandene Marken
-    beim Einfügen entfernt. Über die API (journal-prayer) kommen die Marken schon als Links an,
-    relativ zu `note_path`.
-  - Liefert der Anbieter keine Abschnitte, bleibt es beim reinen Text.
+    Ohne gespeicherte Audiodatei werden vorhandene Marken beim Einfügen entfernt. Über die API
+    (journal-prayer) kommen die Marken schon als Links an, relativ zu `note_path`.
 
 ## Einstellungen
 
@@ -282,7 +318,8 @@ interface TranscriptionEngine {
 | Audioordner nach Notizordner (Regeln) | leer |
 | Audio speichern (Vorgabe im Fenster) | an |
 | Audio verlinken (Vorgabe im Fenster) | an |
-| Sprungmarker im Transkript (Vorgabe im Fenster) | aus |
+| Transkript automatisch teilen (nach jeder Transkription) | aus |
+| Sprungmarker mit neuem Absatz (sonst inline) | an |
 | API-Key je Anbieter (Name des Secrets in `SecretStorage`) | leer |
 | URL, Modell und Name (nur eigener Endpunkt) | leer |
 | Gedankenablage | `Voice Notes/Gedankenablage.md` |
@@ -333,6 +370,8 @@ interface TranscriptionEngine {
 11. Marker beim Transkribieren: 11a Zeitstempel anfordern und lesen (`openai_format.ts`,
     `Transcript` in `engine.ts`), Absätze und Marken (`src/transcript_marks.ts` mit Tests);
     11b Einstellung, Schalter im Fenster, Marken beim Einfügen in Links umwandeln.
+    11c Teilung auch am Satzende; 11d Grenzen im Textfeld und Knopf „Marker hier“, Zeitstempel
+    immer, Knopf „Teilen“ (etwa 60 s), automatisch nur mit Option `autoSplit`.
 
 ## Offen
 

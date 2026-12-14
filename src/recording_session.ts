@@ -160,7 +160,8 @@ export class RecordingSession {
 			discards_audio: audio !== null,
 			save_audio: settings.saveAudio,
 			link_audio: settings.linkAudio,
-			markers: settings.transcriptMarkers,
+			auto_split: settings.autoSplit,
+			marker_paragraphs: settings.markerParagraphs,
 			insert_only: target.kind === 'api',
 			on_insert: async (text, choice) => {
 				const saved = choice.save_audio ? audio : null;

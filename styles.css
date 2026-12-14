@@ -386,3 +386,31 @@ a.internal-link.voice-notes-marker {
 .voice-notes-marker-play.is-playing {
 	color: var(--interactive-accent);
 }
+
+/* Segment boundary of a timed transcript: a thin accent-colored line that takes no room. */
+.voice-notes-mark.mod-boundary {
+	position: relative;
+	background: none;
+}
+
+.voice-notes-mark.mod-boundary::before {
+	content: '';
+	position: absolute;
+	top: 0.15em;
+	bottom: 0.15em;
+	left: -1px;
+	border-left: 1px solid var(--text-accent);
+}
+
+/* Paragraph length dialog: −, number, unit, + in one row. */
+.voice-notes-split-length {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--size-4-2);
+}
+
+.voice-notes-split-length input[type='number'] {
+	width: 6em;
+	text-align: center;
+}
