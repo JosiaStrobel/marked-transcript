@@ -390,7 +390,10 @@ a.internal-link.voice-notes-marker {
 	color: var(--interactive-accent);
 }
 
-/* Segment boundary of a timed transcript: a thin accent-colored line that takes no room. */
+/*
+ * Segment boundary of a timed transcript: a thin accent-colored line that takes no room (the
+ * backdrop must match the textarea glyph by glyph); drawn in the middle of the space before the word.
+ */
 .voice-notes-mark.mod-boundary {
 	position: relative;
 	background: none;
@@ -401,7 +404,7 @@ a.internal-link.voice-notes-marker {
 	position: absolute;
 	top: 0.15em;
 	bottom: 0.15em;
-	left: -1px;
+	left: -0.15em;
 	border-left: 1px solid var(--text-accent);
 }
 
