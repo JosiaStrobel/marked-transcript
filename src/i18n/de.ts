@@ -8,6 +8,8 @@ const de: Messages = {
 	'menu.transcribe': 'Transkribieren',
 	'suggest.from_device': 'Vom Gerät wählen …',
 	'suggest.placeholder': 'Audiodateien suchen',
+	'notice.embed_not_found': 'Audio in der Notiz nicht gefunden.',
+	'embed.transcribe': 'Hier transkribieren',
 	'notice.read_failed': 'Audiodatei konnte nicht gelesen werden.',
 	'status.recording': '● Aufnahme {time}',
 	'review.title': 'Sprachnotiz',

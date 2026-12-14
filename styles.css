@@ -343,3 +343,21 @@ body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review
 	display: flex;
 	color: var(--text-muted);
 }
+
+/* "Transcribe here" next to embedded audio players. */
+.internal-embed.media-embed:has(> .voice-notes-embed-button) {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-1);
+}
+
+.internal-embed.media-embed:has(> .voice-notes-embed-button) audio {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.voice-notes-embed-button {
+	flex: 0 0 auto;
+	min-width: var(--size-4-9);
+	min-height: var(--size-4-9);
+}

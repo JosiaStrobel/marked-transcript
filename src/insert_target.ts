@@ -9,6 +9,8 @@ export type InsertDest = 'cursor' | 'new-note' | 'dump';
 export interface InsertTarget {
 	file_path: string;
 	pos: EditorPosition;
+	/** Put the text on a new line after `pos` (below an embed). */
+	own_line?: boolean;
 }
 
 /**
@@ -59,7 +61,7 @@ async function insert_text(app: App, target: InsertTarget | null, text: string):
 			view = leaf.view instanceof MarkdownView ? leaf.view : null;
 		}
 		if (view) {
-			insert_in_view(app, view, target.pos, text);
+			insert_in_view(app, view, target.pos, target.own_line ? `\n${text}` : text);
 			return file;
 		}
 	}

@@ -7,6 +7,7 @@ import { ReplacementNote } from './replacement_note';
 import { dump_note } from './settings';
 import { engine_choices } from './transcription/engine_choices';
 import { AudioFileSuggest } from './views/audio_file_suggest';
+import { register_embed_buttons } from './views/embed_buttons';
 import { type AudioToggles, type InsertChoice, ReviewModal } from './views/review_modal';
 import {
 	AUDIO_ACCEPT,
@@ -18,7 +19,7 @@ import {
 /** Menu icon; names differ between Obsidian versions, the first available one is used. */
 const MENU_ICONS = ['audio-lines', 'file-audio', 'mic'];
 
-/** Register the "Transcribe" file menu entry and the "Transcribe audio file" command. */
+/** Register the "Transcribe" file menu entry, the "Transcribe audio file" command and embed buttons. */
 export function register_audio_file_actions(plugin: MainPlugin): void {
 	const picker = new DevicePicker();
 	plugin.register(() => picker.dispose());
@@ -34,6 +35,9 @@ export function register_audio_file_actions(plugin: MainPlugin): void {
 			);
 		}),
 	);
+
+	// The file is already embedded there, so linking it again is off by default.
+	register_embed_buttons(plugin, (file, target) => void review_vault_file(plugin, file, target, false));
 
 	plugin.addCommand({
 		id: 'transcribe-audio-file',
@@ -56,6 +60,7 @@ async function review_vault_file(
 	plugin: MainPlugin,
 	file: TFile,
 	target: InsertTarget | null = capture_target(plugin.app),
+	link_audio = plugin.settings.linkAudio,
 ): Promise<void> {
 	const { app } = plugin;
 	let recording: Blob;
@@ -66,7 +71,7 @@ async function review_vault_file(
 		new Notice(t('notice.read_failed'));
 		return;
 	}
-	open_review(plugin, file.name, recording, 'link-only', async (text, choice) => {
+	open_review(plugin, file.name, recording, 'link-only', link_audio, async (text, choice) => {
 		const linked = choice.link_audio ? file : null;
 		await deliver_text(app, choice.dest, target, dump_note(plugin.settings), text, linked);
 	});
@@ -78,7 +83,7 @@ function review_device_file(plugin: MainPlugin, file: File, target: InsertTarget
 	const { base, ext } = split_file_name(file.name);
 	// Android often reports no MIME type; the extension tells the server the format.
 	const recording = new Blob([file], { type: file.type || audio_mime(ext) });
-	open_review(plugin, file.name, recording, 'save-and-link', async (text, choice) => {
+	open_review(plugin, file.name, recording, 'save-and-link', plugin.settings.linkAudio, async (text, choice) => {
 		let linked: TFile | null = null;
 		if (choice.save_audio) {
 			let saved: TFile;
@@ -100,6 +105,7 @@ function open_review(
 	title: string,
 	recording: Blob,
 	audio_toggles: AudioToggles,
+	link_audio: boolean,
 	on_insert: (text: string, choice: InsertChoice) => Promise<void>,
 ): void {
 	const { app, settings } = plugin;
@@ -113,7 +119,7 @@ function open_review(
 		audio_toggles,
 		discards_audio: false,
 		save_audio: settings.saveAudio,
-		link_audio: settings.linkAudio,
+		link_audio,
 		on_insert,
 		on_close: () => {},
 	}).open();

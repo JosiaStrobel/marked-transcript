@@ -43,7 +43,11 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 - [x] Befehl „Transcribe audio file“: Ordner durchklicken ohne Suchtext (Start im Audio-Ordner, „..“ zurück, nur Ordner mit Audio; `src/audio_browse.ts` mit Tests), Suche wie bisher – Desktop getestet 2026-12-14
 
+- [x] Teilschritt 9: Knopf „Transcribe here“ am eingebetteten Audio-Player, Text unter die Einbettung, „Link audio“ aus – Desktop getestet 2026-12-14, Tablet offen
+
 ## Bekannte Probleme
+
+- Knopf am Player nutzt das interne `editor.cm` (Live Preview) und die Klassen `.internal-embed.media-embed` (Stand 1.15.1); nach Obsidian-Updates prüfen.
 
 - Mistral-Modell fest auf `voxtral-mini-transcribe-3` (wegen `context_bias`): wird es veraltet,
   Namen in `src/transcription/providers.ts` nachziehen (Mistral-Docs, „Models Overview“).

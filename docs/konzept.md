@@ -225,6 +225,15 @@ interface TranscriptionEngine {
     darauf gelten dieselben Regeln. Fehlt es, gilt der Standard. Abwärtskompatibel, `version`
     bleibt 1. Nutzer: journal-prayer gibt bei Eindrücken den Pfad des Gebetsanliegens mit.
 
+- **Knopf am eingebetteten Player (abgestimmt 2026-12-14):** Das Menü mit den drei Punkten am
+  Audio-Player gehört zu Chromium/WebView und ist nicht erweiterbar. Stattdessen ein Symbol-Knopf
+  „Transcribe here“ rechts neben jedem eingebetteten Audio-Player (Live Preview und Lesemodus;
+  Tooltip bzw. Label beim Gedrückthalten). Er öffnet das Fenster für vorhandene Dateien; „Insert“
+  setzt den Text in eine neue Zeile unter der Einbettung. „Link audio“ ist dort standardmäßig aus
+  (die Datei ist schon eingebettet). Zeile der Einbettung: im Lesemodus per Post-Processor
+  (`getSectionInfo`), in Live Preview über das interne `editor.cm` (`posAtDOM`), Rückfall: erste
+  Einbettung dieser Datei in der Notiz. Knöpfe per `MutationObserver` auf den Arbeitsbereich.
+
 ## Einstellungen
 
 | Einstellung | Standard |
@@ -275,6 +284,8 @@ interface TranscriptionEngine {
      Einstellung `audioFolderRules` mit Validierung (neues Feld mit Standard, `schemaVersion`
      bleibt 1), Regelliste in den Einstellungen (Ordnervorschläge), i18n.
    - 8b: `save_audio` nutzt die Zielnotiz; API-Feld `note_path`.
+9. Knopf „Transcribe here“ am eingebetteten Player (`src/embed_line.ts` mit Tests,
+   `src/views/embed_buttons.ts`).
 
 ## Offen
 

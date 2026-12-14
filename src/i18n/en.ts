@@ -7,6 +7,8 @@ const en = {
 	'suggest.from_device': 'Choose from device…',
 	'suggest.placeholder': 'Search audio files',
 	'notice.read_failed': 'Could not read the audio file.',
+	'notice.embed_not_found': 'Could not find the audio in the note.',
+	'embed.transcribe': 'Transcribe here',
 	'status.recording': '● Recording {time}',
 	'review.title': 'Voice note',
 	'review.text_placeholder': 'Text of the voice note',
