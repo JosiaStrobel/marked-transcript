@@ -211,7 +211,9 @@ export class MarkedTextArea {
 
 	/** Show what was heard above the hovered word, or hide the tip. */
 	private show_tip(hit: { mark: TextMark | null; span: HTMLElement } | null): void {
-		const mark = hit?.mark ?? null;
+		// Segment boundaries get no tip: it covers the text right where the cursor is placed.
+		const found = hit?.mark ?? null;
+		const mark = found?.kind === 'boundary' ? null : found;
 		if (mark === this.hover_mark) return;
 		this.hover_mark = mark;
 		this.tip.toggleClass('voice-notes-hidden', !hit || !mark);
