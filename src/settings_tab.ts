@@ -28,34 +28,44 @@ export class SettingsTab extends PluginSettingTab {
 	getSettingDefinitions(): SettingDefinitionItem[] {
 		return [
 			{
-				name: t('settings.audio_folder.name'),
-				desc: t('settings.audio_folder.desc'),
-				control: { type: 'folder', key: 'audioFolder' },
-			},
-			{ name: t('settings.audio_rules.name'), desc: t('settings.audio_rules.desc') },
-			{
-				type: 'list',
-				emptyState: t('settings.audio_rules.empty'),
-				items: this.plugin.settings.audioFolderRules.map((rule, index) => ({
-					name: `${rule.note_folder} ${rule.audio_folder}`,
-					render: (setting: Setting) => this.render_rule(setting, index),
-				})),
-				onDelete: (index) => void this.update_rules((rules) => rules.splice(index, 1)),
-				addItem: {
-					name: t('settings.audio_rules.add'),
-					action: () =>
-						void this.update_rules((rules) => rules.push({ note_folder: '', audio_folder: '' })),
-				},
-			},
-			{
-				name: t('settings.save_audio.name'),
-				desc: t('settings.save_audio.desc'),
-				control: { type: 'toggle', key: 'saveAudio' },
-			},
-			{
-				name: t('settings.link_audio.name'),
-				desc: t('settings.link_audio.desc'),
-				control: { type: 'toggle', key: 'linkAudio' },
+				type: 'group',
+				heading: t('settings.audio.heading'),
+				items: [
+					{
+						name: t('settings.save_audio.name'),
+						desc: t('settings.save_audio.desc'),
+						control: { type: 'toggle', key: 'saveAudio' },
+					},
+					{
+						name: t('settings.link_audio.name'),
+						desc: t('settings.link_audio.desc'),
+						control: { type: 'toggle', key: 'linkAudio' },
+					},
+					{
+						name: t('settings.audio_folder.name'),
+						desc: t('settings.audio_folder.desc'),
+						control: { type: 'folder', key: 'audioFolder' },
+					},
+					{ name: t('settings.audio_rules.name'), desc: t('settings.audio_rules.desc') },
+					...this.plugin.settings.audioFolderRules.map((rule, index) => ({
+						// The name only serves the settings search; the row shows the two fields.
+						name: `${rule.note_folder} ${rule.audio_folder}`,
+						render: (setting: Setting) => this.render_rule(setting, index),
+					})),
+					{
+						name: t('settings.audio_rules.add'),
+						render: (setting: Setting) => {
+							setting.settingEl.addClass('voice-notes-rule-add');
+							setting.addButton((button) =>
+								button
+									.setButtonText(t('settings.audio_rules.add'))
+									.onClick(() =>
+										void this.update_rules((rules) => rules.push({ note_folder: '', audio_folder: '' })),
+									),
+							);
+						},
+					},
+				],
 			},
 			{
 				name: t('settings.language.name'),
@@ -178,7 +188,6 @@ export class SettingsTab extends PluginSettingTab {
 
 	/** One rule row: note folder and audio folder as text fields with folder suggestions. */
 	private render_rule(setting: Setting, index: number): void {
-		// The name only serves the settings search; the row shows the two fields with an arrow.
 		setting.settingEl.addClass('voice-notes-rule');
 		const field = (key: keyof AudioFolderRule, placeholder: string) =>
 			setting.addText((text) => {
@@ -198,6 +207,12 @@ export class SettingsTab extends PluginSettingTab {
 		field('note_folder', t('settings.audio_rules.note_folder'));
 		setting.controlEl.createSpan({ cls: 'voice-notes-rule-arrow', text: '→' });
 		field('audio_folder', t('settings.audio_rules.audio_folder'));
+		setting.addExtraButton((button) =>
+			button
+				.setIcon('trash-2')
+				.setTooltip(t('settings.audio_rules.delete'))
+				.onClick(() => void this.update_rules((rules) => rules.splice(index, 1))),
+		);
 	}
 
 	/** Change the rules, save them and redraw the tab. */

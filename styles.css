@@ -322,3 +322,12 @@ body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review
 .voice-notes-rule-arrow {
 	color: var(--text-muted);
 }
+
+/* "Add rule" button directly below the rules, aligned left. */
+.voice-notes-rule-add .setting-item-info {
+	display: none;
+}
+
+.voice-notes-rule-add .setting-item-control {
+	justify-content: flex-start;
+}
