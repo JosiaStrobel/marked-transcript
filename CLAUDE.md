@@ -6,6 +6,7 @@ Erstellt aus dem eigenen Obsidian-Plugin-Preset (basiert auf dem Obsidian Sample
 
 **Konzept und Entscheidungen stehen in `docs/konzept.md`.** Vor größeren Änderungen dort nachlesen. Bei Unklarheiten oder Abweichungen vom Konzept erst nachfragen.
 
+<!-- shared:begin technik -->
 ## Technik
 
 - TypeScript (`"strict": true`) → gebündelt zu `main.js` mit esbuild; Typen aus `obsidian`. Paketmanager: npm.
@@ -14,6 +15,7 @@ Erstellt aus dem eigenen Obsidian-Plugin-Preset (basiert auf dem Obsidian Sample
 - Einstiegspunkt `src/main.ts`. Release-Dateien: `main.js`, `manifest.json`, `styles.css`.
 - Build-Artefakte (`node_modules/`, `main.js`) nicht committen.
 - Kein `npm audit fix --force` (stuft `eslint-plugin-obsidianmd` zurück); Audit-Meldungen aus dem Lint-Plugin betreffen nur das Linting.
+<!-- shared:end -->
 
 ## Feste Regeln
 
@@ -29,6 +31,7 @@ Erstellt aus dem eigenen Obsidian-Plugin-Preset (basiert auf dem Obsidian Sample
 - Eine klare Aufgabe pro Datei; ab ca. 200–300 Zeilen aufteilen.
 - Logik von Obsidian trennen: reine Funktionen ohne Obsidian-Abhängigkeit, mit Unit-Tests (Vitest).
 
+<!-- shared:begin coding-stil -->
 ## Coding-Stil
 
 - Alle Listener und Intervalle über `this.registerEvent()`, `this.registerDomEvent()`, `this.registerInterval()`, damit beim Deaktivieren nichts zurückbleibt. Code so schreiben, dass Neuladen keine Listener verdoppelt.
@@ -45,7 +48,9 @@ Erstellt aus dem eigenen Obsidian-Plugin-Preset (basiert auf dem Obsidian Sample
 - Befehle über `this.addCommand()` mit stabilen IDs (nicht umbenennen).
 - Fehler für den Nutzer über `new Notice(...)`, technische Details per `console.error`.
 - UI-Texte mehrsprachig (Deutsch und Englisch), kurz und klar; nie direkt im Code, sondern über `t('schlüssel')` aus `src/i18n/`. `en.ts` ist die Referenz, jede weitere Sprache braucht alle Schlüssel. Satzstil: Englisch nur erstes Wort groß (prüft ESLint), Deutsch nur erstes Wort groß außer Substantive. (Grund für `src/i18n/`: Die Lint-Regel `sentence-case` passt nicht zu deutschen Texten im Code.) `t()` fällt bei fehlendem Schlüssel auf Englisch bzw. den Schlüssel zurück, weil `npm run dev` auch Zwischenstände baut.
+<!-- shared:end -->
 
+<!-- shared:begin erprobte-muster -->
 ## Erprobte Muster (aus MOC Tree, Ripe, Bible Annotating)
 
 ### Frontmatter schreiben
@@ -54,14 +59,14 @@ Erstellt aus dem eigenen Obsidian-Plugin-Preset (basiert auf dem Obsidian Sample
 - Stattdessen zeilenweise per `this.app.vault.process`: nur die betroffenen Zeilen ändern, Einrückung, Quoting und Zeilenenden übernehmen. Bei unsicheren Formen nicht schreiben, sondern überspringen und melden. Vorlage: `frontmatter_lines.ts` / `yaml_scalar.ts` aus MOC Tree (mit Tests) übernehmen statt neu schreiben.
 - `processFrontMatter` nur für Dateien, die das Plugin vollständig selbst erzeugt und verwaltet.
 - **Feld- und Wertnamen auf Englisch** (entschieden 2026-11-30, gilt für alle meine Plugins): Frontmatter-Felder, feste Werte und Namen von Code-Blöcken, die ein Plugin liest oder schreibt, englisch, kebab-case, ohne Umlaute. Allgemeine Wörter bekommen ein Präfix (`card-style` statt `style`). Als Werte die internen Namen aus dem Code, dann braucht es keine Übersetzungstabellen. Deutsch bleiben nur Inhalte (Namen, Titel) und Syntax im Notiztext, die zum deutschen Inhalt gehört (z. B. `b:Joh 3,16`).
-- Vorhandene deutsche Felder werden pro Plugin **einmal ohne Übergangszeit** umgestellt: Zuordnung alt → neu im Konzept abstimmen, einmaliger Migrationsbefehl (zeilenweise, siehe oben), Umstellung an einem Termin gemeinsam mit dem Nutzer (`git diff` prüfen). Auf dem Tablet zuerst das Plugin aktualisieren, dann synchronisieren. Vorbild: bible-annotating, `docs/bibel-plugin-konzept.md`, Abschnitt „Frontmatter auf Englisch“.
+- Vorhandene deutsche Felder werden pro Plugin **einmal ohne Übergangszeit** umgestellt: Zuordnung alt → neu im Konzept abstimmen, einmaliger Migrationsbefehl (zeilenweise, siehe oben), Umstellung an einem Termin gemeinsam mit dem Nutzer (`git diff` prüfen). Auf dem Tablet zuerst das Plugin aktualisieren, dann synchronisieren. Vorbild: bible-annotating, `docs/bibel-plugin-konzept.md`, Abschnitt „Frontmatter auf Englisch“; Code des Migrationsbefehls (allgemeine Logik plus Tabelle, mit Tests) dort im Commit `bdc1c46` (`src/data/english_migration.ts`, `src/commands/english_migration.ts`), danach entfernt.
 
 ### Touch, Stift, Tablet
 
 - Standard-Geste: kurz tippen = Hauptaktion, gedrückt halten (0,4–0,5 s, kurze Vibration) = Menü oder Details; Rechtsklick und Hovern mit Maus zeigen dasselbe. Abbruch bei Bewegung > 10 px.
 - Klicks per `addEventListener('click')` bzw. `registerDomEvent(…, 'click', …)`, nicht `onClickEvent` (reagiert auch auf Rechtsklick über `auxclick`).
 - Wird nach Gedrückthalten neu gezeichnet, landen Androids nachfolgendes `click` und Long-Press-`contextmenu` auf dem Element, das jetzt dort liegt: `click` nur nach eigenem `pointerdown` werten, `contextmenu` kurz nach einem Touch-/Stift-Druck ignorieren.
-- Menüpunkte, Schalter und Knöpfe, die nicht selbsterklärend sind, bekommen einen kurzen Tooltip: am PC per Hovern (`setTooltip`), am Tablet per Gedrückthalten (Label einblenden, der Klick nach dem Gedrückthalten löst nichts aus). Bei Obsidian-Menüs braucht das das interne `MenuItem.dom`/`Menu.dom` (mit Rückfall: ohne Tooltip). Fertig in `src/views/menu_tooltips.ts` (`item_tooltip`, `menu_tooltips`) und `src/views/long_press_labels.ts` (auch für reine Symbol-Knöpfe); ungenutzte Dateien löschen.
+- Menüpunkte, Schalter und Knöpfe, die nicht selbsterklärend sind, bekommen einen kurzen Tooltip: am PC per Hovern (`setTooltip`), am Tablet per Gedrückthalten (Label einblenden, der Klick nach dem Gedrückthalten löst nichts aus). Bei Obsidian-Menüs braucht das das interne `MenuItem.dom`/`Menu.dom` (mit Rückfall: ohne Tooltip). Fertig in `src/views/menu_tooltips.ts` (`item_tooltip`, `menu_tooltips`) und `src/views/long_press_labels.ts` (auch für reine Symbol-Knöpfe; im Preset enthalten, fehlen sie in einem älteren Plugin, von dort übernehmen); ungenutzte Dateien löschen.
 - Obsidians Hover-Popup zeigt mit Finger und Stift wenig: eigenes Feld unter dem Element, schließt beim Tippen daneben.
 - Stift über `pointerType: 'pen'` bei `pointerdown` erkennen (Android-WebView liefert kein `touchType`). Während der Stift aufliegt Fingereingaben ignorieren (Handballen).
 - Wisch- und Ziehgesten an Griffen oder Zeichenflächen nicht weiterreichen (sonst öffnet Obsidian die Seitenleisten); `touch-action: none` für Gleitgesten.
@@ -79,7 +84,7 @@ Erstellt aus dem eigenen Obsidian-Plugin-Preset (basiert auf dem Obsidian Sample
 - Schwere Arbeit (Index aufbauen, Dateien scannen) erst nach `workspace.onLayoutReady`; Reaktionen auf `metadataCache`-/Vault-Events entprellen (300 ms – 3 s).
 - Große Daten stückweise laden und cachen, nie alles auf einmal (Speicher auf dem Tablet).
 - Live Preview über ein CodeMirror-ViewPlugin; `@codemirror/*` nur als devDependency, Versionen an die von `obsidian` angleichen.
-- Menüs, die offen bleiben (Schalter umschalten, Auswahl-Zeile „Bezeichnung: Wert“, Tippen öffnet die Optionen darüber): Obsidian schließt ein `Menu` bei jedem Eintrag-Klick, `setSubmenu` ist intern. Muster: im `onClick` das Menü sofort neu öffnen, Zustand dabei neu lesen (Menü über eine `build()`-Funktion statt Momentaufnahme). Auswahl-Zeile: Hauptmenü sofort neu öffnen, Auswahlmenü per `setTimeout` darüber an der Zeile; `mousedown`/`click` im Auswahlmenü per `stopPropagation` vom Fenster fernhalten (sonst schließt das Hauptmenü als „Klick außerhalb“); in `onHide` altes Hauptmenü schließen und neu öffnen, im selben Schritt (kein Flackern). Schwäche: braucht das interne `Menu.dom`; fehlt es, flackert es nur kurz. Hilfsfunktionen fertig in `src/views/menu_tooltips.ts` (`keep_menus_below`); Beispiel: `open_card_menu` / `add_choice_item` in bible-annotating, `src/views/reader_header.ts`.
+- Menüs, die offen bleiben (Schalter umschalten, Auswahl-Zeile „Bezeichnung: Wert“, Tippen öffnet die Optionen darüber): Obsidian schließt ein `Menu` bei jedem Eintrag-Klick, `setSubmenu` ist intern. Muster: im `onClick` das Menü sofort neu öffnen, Zustand dabei neu lesen (Menü über eine `build()`-Funktion statt Momentaufnahme). Auswahl-Zeile: Hauptmenü sofort neu öffnen, Auswahlmenü per `setTimeout` darüber an der Zeile; `mousedown`/`click` im Auswahlmenü per `stopPropagation` vom Fenster fernhalten (sonst schließt das Hauptmenü als „Klick außerhalb“); in `onHide` altes Hauptmenü schließen und neu öffnen, im selben Schritt (kein Flackern). Schwäche: braucht das interne `Menu.dom`; fehlt es, flackert es nur kurz. Hilfsfunktionen fertig in `src/views/menu_tooltips.ts` (`keep_menus_below`, im Preset enthalten); Beispiel: `open_card_menu` / `add_choice_item` in bible-annotating, `src/views/reader_header.ts`.
 - Untermenüs, Faustregel: Einträge nur gruppieren (Klick führt eine Aktion aus, danach ist das Menü fertig) → Obsidians internes `Menu.setSectionSubmenu(section, { title, icon })`, mit Rückfall auf ein flaches Menü (Vorlage: `src/file_actions.ts` in MOC Tree). Werte einstellen, Menü soll offen bleiben (Auswahl-Zeilen, Schalter) → eigenes Muster oben (`add_choice_item`); Obsidians Untermenü schließt beim Klick das ganze Menü und öffnet per Hovern statt Tippen. Ausnahme für einzelne wiederholte Aktionen im Untermenü (z. B. „Move up“/„Move down“): im `onClick` das ganze Menü neu aufbauen (Zustand neu lesen) und nach `showAtMouseEvent` das Untermenü per `open_submenu(menu, titel)` wieder öffnen (interne `Menu.items`, `MenuItem.submenu`/`titleEl`, `MenuItem.openSubmenu` bzw. `Menu.openSubmenu`; Rückfall: nur Hauptmenü). Die Zeile, zu der das Menü gehört, solange markieren (Klasse per Positionsschlüssel, übersteht Neuzeichnen; Zähler, damit das Schließen des alten Menüs das neue nicht entmarkiert; `menu.onHide`). Am PC und Tablet getestet. Vorlage: `src/menu_submenus.ts`, `show_entry_menu` in `src/tree_menu.ts`, `mark_menu_row` in `src/tree_entries.ts` aus MOC Tree.
 - **Teilen und Dateien öffnen am Handy** (Android, Obsidian 1.15.1, getestet 2026-12-09): `navigator.share`/`navigator.canShare` fehlen (auch am Linux-Desktop), und Obsidians Capacitor hat kein `Share`-Plugin (vorhanden u. a. App, Browser, Clipboard, Filesystem). Dateien lassen sich daher nicht über das Teilen-Menü von Android schicken. Was funktioniert: Text per `window.open('https://wa.me/?text=' + encodeURIComponent(text))` (öffnet WhatsApp, Kontakt dort wählen), `navigator.clipboard.writeText`, das interne `app.openWithDefaultApp(path)` (öffnet die Datei in der Standard-App, von dort teilbar; auch Desktop) und `adapter.getFullPath(path)`. Das interne `app.showInFolder(path)` gibt es auf Android, es tut dort aber nichts: nur bei `Platform.isDesktopApp` anbieten. Für Dateimanager am Handy den Dateinamen kopieren statt des Pfads (sie suchen nur nach Namen). `navigator.share` trotzdem per Feature-Abfrage anbieten (für andere Plattformen). Vorlage: `src/prayer/impression_share.ts` in journal-prayer.
 - Interne, undokumentierte APIs nur mit Rückfall verwenden und unter „Bekannte Probleme“ in `progress.md` notieren (nach Obsidian-Updates prüfen).
@@ -88,11 +93,15 @@ Erstellt aus dem eigenen Obsidian-Plugin-Preset (basiert auf dem Obsidian Sample
 
 - Kopplung an andere eigene Plugins nur über Frontmatter-Konventionen (z. B. `title` und `aliases` für MOC Tree) oder deren kleine versionierte API (`MocTreeApi`), optional: ohne das andere Plugin muss alles funktionieren.
 - Speichert das Plugin Daten in Notizen, eine Formatbeschreibung für KI-Werkzeuge nach `.ai-context/<plugin-id>/format.md` schreiben (Ordner als Einstellung `aiFolder`, Standard `.ai-context`, wird nie indexiert). Statische Beschreibung statt berechnetem Stand; nur schreiben, wenn sich der Inhalt gegenüber der Datei auf dem Gerät ändert (Git-Sync über mehrere Geräte), feste Sortierung, klein halten.
+<!-- shared:end -->
 
+<!-- shared:begin manifest -->
 ## Manifest
 
 - Plugin-ID `voice-notes` – stabil halten, entspricht dem Ordnernamen im Vault. `version` nach SemVer; `minAppVersion` aktuell halten, wenn neuere APIs genutzt werden.
+<!-- shared:end -->
 
+<!-- shared:begin testen -->
 ## Testen in Obsidian
 
 - Entwickelt wird im **Test-Vault `PluginDev`**, nicht im echten Studien-Vault.
@@ -101,6 +110,7 @@ Erstellt aus dem eigenen Obsidian-Plugin-Preset (basiert auf dem Obsidian Sample
 - Regelmäßig auch auf dem Android-Tablet testen: Syncthing überträgt `main.js`, `manifest.json` und `styles.css` (Muster in `PluginDev/.stignore` um das neue Plugin ergänzen, auf dem Tablet ebenso). Auf Mobile gibt es kein Hot Reload: Plugin aus- und einschalten.
 - Tests in Obsidian kann Claude nicht selbst ausführen: konkrete Testschritte (Desktop und Tablet) mit erwartetem Ergebnis nennen und auf Rückmeldung warten. Ungetestetes in `progress.md` als offen vermerken.
 - Für Testdaten eine Beispieldatei im Test-Vault anlegen, die alle Fälle abdeckt (auch fehlerhafte).
+<!-- shared:end -->
 
 ## Arbeitsweise
 
