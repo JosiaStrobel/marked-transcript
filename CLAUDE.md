@@ -104,9 +104,15 @@ Erstellt aus dem eigenen Obsidian-Plugin-Preset (basiert auf dem Obsidian Sample
 <!-- shared:end -->
 
 <!-- shared:begin manifest -->
-## Manifest
+## Manifest und Veröffentlichen
 
 - Plugin-ID `voice-notes` – stabil halten, entspricht dem Ordnernamen im Vault. `version` nach SemVer; `minAppVersion` aktuell halten, wenn neuere APIs genutzt werden.
+- **Veröffentlichen** (Stand 2026-12, erprobt mit MOC Tree 0.2.0):
+  - Vorher: `LICENSE` auf den eigenen Namen (ältere Plugins nennen noch Dynalist Inc. aus der Sample-Vorlage), `version-bump.mjs` mit abschließendem Zeilenumbruch und `release.yml` auf den Stand des Presets bringen; README auf Englisch mit Screenshots; `manifest.json`: Beschreibung endet mit Punkt, ohne „Obsidian“, ID ohne „obsidian“ und im Katalog noch frei.
+  - Version: `npm version x.y.z` (Tag ohne „v“ wegen `.npmrc`; braucht einen sauberen Arbeitsbaum, sonst `--no-git-tag-version` und Commit und Tag von Hand), dann `git push origin main --follow-tags`. Der Workflow `release.yml` erstellt ein **Draft**-Release; auf GitHub prüfen und „Publish release“ (BRAT und Katalog sehen keine Drafts).
+  - Mit BRAT („Add a beta plugin for testing“) in einem **leeren Test-Vault** prüfen, nie in PluginDev oder im echten Vault (BRAT überschreibt den Plugin-Ordner).
+  - Einreichen über https://community.obsidian.md (Obsidian-Account, GitHub verknüpfen, „Add your plugin“), **kein PR mehr an `obsidianmd/obsidian-releases`**. Die automatische Prüfung liest `manifest.json` vom Default-Branch; Korrekturen nur per neuem Release mit höherer Version.
+  - Eigene Seitenleisten-Ansicht beim Einschalten öffnen: `onUserEnable()` (ab 1.7.2; nur bei Aktivierung durch den Nutzer, nicht bei jedem Start), darin `workspace.onLayoutReady` und die Ansicht wie der Befehl öffnen.
 <!-- shared:end -->
 
 <!-- shared:begin testen -->
