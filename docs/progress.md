@@ -57,6 +57,33 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 11c: Teilung auch am Satzende (gleiche Dichte bei Groq und Mistral), Absätze etwa 60–90 s – Desktop getestet 2026-12-14
   - [x] 11d: Abschnittsgrenzen im Textfeld (immer, wenn Audio gespeichert), Knopf „Marker hier“ (`extract_boundaries`, `mark_position`, `time_at`, `insert_mark` in `src/transcript_marks.ts`), Knopf „Teilen“ mit Menü (jeder Abschnitt, 30 s – 5 min, eigene Länge `src/views/split_length_modal.ts`, „Mit neuem Absatz“/inline mit Einstellung `markerParagraphs`, „Sprungmarker entfernen“, „Rückgängig“-Knopf mit Verlauf `src/edit_history.ts`, pausierter Player folgt dem Cursor; `split_points`, `all_boundary_points`, `apply_splits`, `remove_marks`), automatisch nur mit Option `autoSplit`; „Marker hier“ erst nach Setzen des Cursors sichtbar und hervorgehoben, wenn er auf eine Grenze springt (`snap_boundary`), kein Tooltip an Grenzen – Desktop getestet 2026-12-14, Tablet offen
 
+## Veröffentlichen (geplant, später)
+
+ID `voice-notes` und Name „Voice Notes“ sind im Katalog vergeben (jhm531). Entschieden 2026-12-22:
+neue ID **`marked-transcript`**, Name „Marked Transcript“ (im Katalog frei). Punkte mit
+„Empfehlung“ vor Beginn noch bestätigen.
+
+- [ ] Code: `manifest.json` (ID, Name, Beschreibung ohne Whisper, etwa „Record voice notes, review
+  and correct the transcript, and transcribe online with Mistral, Groq or a custom endpoint."),
+  `package.json`, `src/api.ts`-Kommentar, CLAUDE.md, Doku-Überschriften
+- [ ] Interne Namen auf `marked-transcript` (Empfehlung): CSS-Klassen `voice-notes-*`, Präfix in
+  `console.error`, Typ `VoiceNotesApi`
+- [ ] Standardordner `Voice Notes` behalten (Empfehlung: beschreibt den Inhalt)
+- [ ] `LICENSE` aus dem Preset (nennt noch Dynalist Inc.), `version-bump.mjs` (Zeilenumbruch am
+  Ende) und `release.yml` (`checkout@v7`, `setup-node@v7`) an das Preset angleichen
+- [ ] journal-prayer: `getPlugin('voice-notes')` in `src/shared/voice_notes.ts` → neue ID (Empfehlung:
+  ohne Rückfall; beide Plugins gemeinsam übertragen)
+- [ ] Umbenennen: GitHub-Repo → `JosiaStrobel/marked-transcript` (User, dann `origin` anpassen),
+  Ordner in PluginDev, `PluginDev/.stignore`, `~/.claude/CLAUDE.md` (Plugin-Liste),
+  `PLUGINS` in `sync-plugin-claude.py`, Ordner im echten Vault (`josias_notes`, nicht committen),
+  Tablet (erst Plugin aktualisieren, dann synchronisieren). `data.json` wandert mit, API-Keys
+  (SecretStorage, per Name) bleiben. Danach neuen Ordner in VS Code öffnen, neuer Chat.
+- [ ] Tablet-Durchlauf der offenen Tests (siehe „Offen“) vor 0.1.0
+- [ ] README auf Englisch mit Screenshots; Netzwerkzugriff offenlegen (Audio geht an Mistral/Groq/
+  eigenen Endpunkt, Account bzw. API-Key nötig)
+- [ ] Release nach CLAUDE.md „Veröffentlichen“ (Draft prüfen, BRAT im leeren Test-Vault,
+  einreichen über community.obsidian.md)
+
 ## Bekannte Probleme
 
 - `src/views/review_modal.ts` hat ~650 Zeilen: Marker-Knöpfe (Teilen, Marker hier) und Audio-Schalter in eigene Dateien auslagern.
