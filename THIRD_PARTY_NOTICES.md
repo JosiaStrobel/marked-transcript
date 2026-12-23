@@ -1,6 +1,6 @@
 # Third-party notices
 
-src/recorder.ts and the matching rules in src/replacements.ts are adapted from voice-scribe (https://github.com/mrrepac/voice-scribe):
+src/recorder.ts, the matching rules in src/replacements.ts and the floating record button in src/views/record_button.ts are adapted from voice-scribe (https://github.com/mrrepac/voice-scribe):
 
 MIT License
 

@@ -12,6 +12,9 @@ describe('parse_settings', () => {
 		expect(parse_settings({ linkAudio: false }).linkAudio).toBe(false);
 		expect(parse_settings({ sendTerms: false }).sendTerms).toBe(false);
 		expect(parse_settings({ sendTerms: 1 }).sendTerms).toBe(true);
+		expect(parse_settings({ floatingButtonPhone: false }).floatingButtonPhone).toBe(false);
+		expect(parse_settings({ floatingButtonTablet: 'off' }).floatingButtonTablet).toBe(true);
+		expect(parse_settings({ floatingButtonDesktop: true }).floatingButtonDesktop).toBe(true);
 	});
 
 	it('cleans the audio folder', () => {

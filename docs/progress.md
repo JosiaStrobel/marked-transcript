@@ -51,6 +51,13 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 10d: Knopf ▶/⏸ hinter jedem Marker, spielt ohne Scrollen (`src/views/marker_buttons.ts`, `src/views/marker_playback.ts`; `@codemirror/view`/`state` als devDependency) – Desktop getestet 2026-12-14, Handy/Tablet im Alltag
   - [ ] 10c: Marker für nicht eingebettete Dateien (später)
 
+- [x] Teilschritt 12: Schwebender Aufnahmeknopf (`src/views/record_button.ts`)
+  - [x] 12a: Knopf rechts oben, Einstellung, Sichtbarkeit, Aufnahmezustand
+  - [x] 12b: Verschieben, Position pro Gerät (`src/fab_position.ts` mit Tests), Ausweichen vor
+    Tastatur und Navigationsleiste, an der aktiven Notiz ausgerichtet, Desktop-Variante;
+    Einstellung als Zeile mit Knöpfen Phone/Tablet/Desktop – Desktop, Handy und Tablet
+    getestet 2026-12-23
+
 - [x] Teilschritt 11: Marker beim Transkribieren
   - [x] 11a: Zeitstempel anfordern und lesen, Absätze mit `[m:ss]`, Umwandlung in Links (`src/transcript_marks.ts`, Tests) – Transkription wie bisher getestet 2026-12-14 (Groq, Mistral), im Fenster noch nicht genutzt
   - [x] 11b: Einstellung (jetzt `autoSplit`), Schalter im Fenster, Links beim Einfügen (`resolve_marks` in `insert_target.ts`, auch API) – Desktop getestet 2026-12-14 (Groq, Mistral), Handy/Tablet und API (journal-prayer) im Alltag
@@ -118,6 +125,10 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
 
 - Knopf am Player nutzt das interne `editor.cm` (Live Preview) und die Klassen `.internal-embed.media-embed` (Stand 1.15.1); nach Obsidian-Updates prüfen.
 
+- Schwebender Aufnahmeknopf: Grenze unten über die interne Klasse `.mobile-navbar` und
+  `--safe-area-inset-bottom` (Tastaturhöhe am Android-Handy), Stand 1.15.1; nach Obsidian-Updates
+  prüfen.
+
 - Mistral-Modell fest auf `voxtral-mini-transcribe-3` (wegen `context_bias`): wird es veraltet,
   Namen in `src/transcription/providers.ts` nachziehen (Mistral-Docs, „Models Overview“).
 
@@ -130,12 +141,12 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
 
 ## Offen
 
-- Keine offenen Tests: Handy und Tablet im Alltag genutzt, ohne Probleme (2026-12-23).
+- Keine offenen Tests (Stand 2026-12-23).
 
 ## Nächster Schritt
 
-Prüfung von 0.1.1 auf community.obsidian.md abwarten (siehe „Veröffentlichen“). Danach Idee
-schwebender Aufnahmeknopf (abschaltbar, wie in voice-scribe) im Konzept abstimmen. Teilschritt 3 (Offline) zurückgestellt; vor Beginn die
+Teilschritt 12 als 0.2.0 veröffentlichen (nach der Katalog-Prüfung von
+0.1.1, siehe „Veröffentlichen“). Teilschritt 3 (Offline) zurückgestellt; vor Beginn die
 Entscheidungen im Konzept („Offen“) bestätigen.
 
 ## Notizen zur Sitzung 2026-12-03

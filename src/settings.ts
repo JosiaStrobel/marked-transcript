@@ -7,6 +7,10 @@ export const SETTINGS_SCHEMA_VERSION = 1;
 export const ONLINE_PROVIDERS = ['mistral', 'groq', 'custom'] as const;
 export type OnlineProvider = (typeof ONLINE_PROVIDERS)[number];
 
+/** Settings switching the floating record button on per device type. */
+export const FAB_DEVICE_KEYS = ['floatingButtonPhone', 'floatingButtonTablet', 'floatingButtonDesktop'] as const;
+export type FabDeviceKey = (typeof FAB_DEVICE_KEYS)[number];
+
 /** Plugin settings as stored in data.json. */
 export interface PluginSettings {
 	schemaVersion: number;
@@ -24,6 +28,10 @@ export interface PluginSettings {
 	markerParagraphs: boolean;
 	/** Mobile: the on-screen keyboard opens when the review text is tapped (else via its switch). */
 	keyboardOnTap: boolean;
+	/** Floating record button over notes, per device type. */
+	floatingButtonPhone: boolean;
+	floatingButtonTablet: boolean;
+	floatingButtonDesktop: boolean;
 	/** Spoken language as ISO 639-1 code; empty lets the provider detect it. */
 	language: string;
 	/** Vault path of the note with the replacement list. */
@@ -56,6 +64,9 @@ export const DEFAULT_SETTINGS: Readonly<PluginSettings> = {
 	autoSplit: false,
 	markerParagraphs: true,
 	keyboardOnTap: false,
+	floatingButtonPhone: true,
+	floatingButtonTablet: true,
+	floatingButtonDesktop: false,
 	language: '',
 	replacementsFile: 'Voice Notes/Replacements.md',
 	dumpFile: 'Voice Notes/Thought dump.md',
@@ -134,6 +145,10 @@ export function parse_settings(raw: unknown): PluginSettings {
 	if (typeof raw.autoSplit === 'boolean') settings.autoSplit = raw.autoSplit;
 	if (typeof raw.markerParagraphs === 'boolean') settings.markerParagraphs = raw.markerParagraphs;
 	if (typeof raw.keyboardOnTap === 'boolean') settings.keyboardOnTap = raw.keyboardOnTap;
+	for (const key of FAB_DEVICE_KEYS) {
+		const value = raw[key];
+		if (typeof value === 'boolean') settings[key] = value;
+	}
 	settings.language = clean_language(raw.language) ?? settings.language;
 	settings.replacementsFile = clean_note_path(raw.replacementsFile) ?? settings.replacementsFile;
 	settings.dumpFile = clean_note_path(raw.dumpFile) ?? settings.dumpFile;

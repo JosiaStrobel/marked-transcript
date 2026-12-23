@@ -36,6 +36,14 @@ export class LongPressLabels {
 		return ended;
 	}
 
+	/** Stop without a label, e.g. when the press turns into a drag. */
+	cancel(): void {
+		if (this.timer !== null) window.clearTimeout(this.timer);
+		this.timer = null;
+		this.active = false;
+		this.current = null;
+	}
+
 	/** Start the timer on an icon-only button. */
 	private on_down(evt: PointerEvent): void {
 		this.end();

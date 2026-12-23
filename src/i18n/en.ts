@@ -1,6 +1,8 @@
 /** English UI texts; reference for all other languages. Placeholders: {name}. */
 const en = {
 	'command.toggle_recording': 'Start/stop recording',
+	'fab.start': 'Start recording',
+	'fab.stop': 'Stop recording',
 	'command.cancel_recording': 'Cancel recording',
 	'command.transcribe_file': 'Transcribe audio file',
 	'command.insert_marker': 'Insert audio marker',
@@ -26,6 +28,11 @@ const en = {
 	'split.apply': 'Split',
 	'settings.marker_paragraphs.name': 'Jump markers with a new paragraph',
 	'settings.marker_paragraphs.desc': 'Markers from "split" and "jump marker here" start a new paragraph; off: they stand inline in the text. Can be switched in the menu of "split".',
+	'settings.floating_button.name': 'Floating record button',
+	'settings.floating_button.desc': 'Round microphone button at the top right of the open note: tap to start or stop a recording, drag to move it down. Choose the devices that show it.',
+	'settings.floating_button.phone': 'Phone',
+	'settings.floating_button.tablet': 'Tablet',
+	'settings.floating_button.desktop': 'Desktop',
 	'settings.keyboard_on_tap.name': 'Keyboard on tap (mobile)',
 	'settings.keyboard_on_tap.desc': 'In the voice note window, tapping the text opens the on-screen keyboard. Off: tapping only moves the cursor (e.g. for jump markers); the keyboard button next to "undo" opens it.',
 	'review.undo': 'Undo: {action}',

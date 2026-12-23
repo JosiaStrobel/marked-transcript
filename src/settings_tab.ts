@@ -5,12 +5,26 @@ import {
 	type SettingDefinition,
 	type SettingDefinitionItem,
 } from 'obsidian';
-import { t } from './i18n';
+import { type MessageKey, t } from './i18n';
 import type MainPlugin from './main';
 import { PROVIDER_PRESETS } from './transcription/providers';
 import type { AudioFolderRule } from './audio_folder_rules';
 import { FolderSuggest } from './views/folder_suggest';
-import { clean_callout, clean_language, is_valid_url, type OnlineProvider, parse_settings } from './settings';
+import {
+	clean_callout,
+	clean_language,
+	type FabDeviceKey,
+	is_valid_url,
+	type OnlineProvider,
+	parse_settings,
+} from './settings';
+
+/** Buttons of the floating record button setting: setting key and label. */
+const FAB_DEVICES: readonly { key: FabDeviceKey; label: MessageKey }[] = [
+	{ key: 'floatingButtonPhone', label: 'settings.floating_button.phone' },
+	{ key: 'floatingButtonTablet', label: 'settings.floating_button.tablet' },
+	{ key: 'floatingButtonDesktop', label: 'settings.floating_button.desktop' },
+];
 
 /** Settings fields holding API key secret names. */
 type SecretKey = `${OnlineProvider}Secret`;
@@ -31,6 +45,11 @@ export class SettingsTab extends PluginSettingTab {
 				type: 'group',
 				heading: t('settings.audio.heading'),
 				items: [
+					{
+						name: t('settings.floating_button.name'),
+						desc: t('settings.floating_button.desc'),
+						render: (setting: Setting) => this.render_fab_devices(setting),
+					},
 					{
 						name: t('settings.save_audio.name'),
 						desc: t('settings.save_audio.desc'),
@@ -201,6 +220,26 @@ export class SettingsTab extends PluginSettingTab {
 		];
 	}
 
+	/** Floating record button: one toggle button per device type (accent colour = on). */
+	private render_fab_devices(setting: Setting): void {
+		setting.setName(t('settings.floating_button.name')).setDesc(t('settings.floating_button.desc'));
+		setting.settingEl.addClass('marked-transcript-fab-devices');
+		for (const { key, label } of FAB_DEVICES) {
+			setting.addButton((button) => {
+				const show_state = (): void => {
+					const on = this.plugin.settings[key];
+					button.buttonEl.toggleClass('mod-cta', on);
+					button.buttonEl.setAttr('aria-pressed', String(on));
+				};
+				button.setButtonText(t(label)).onClick(async () => {
+					await this.setControlValue(key, !this.plugin.settings[key]);
+					show_state();
+				});
+				show_state();
+			});
+		}
+	}
+
 	/** One rule row: note folder and audio folder as text fields with folder suggestions. */
 	private render_rule(setting: Setting, index: number): void {
 		setting.settingEl.addClass('marked-transcript-rule');
@@ -243,6 +282,7 @@ export class SettingsTab extends PluginSettingTab {
 	async setControlValue(key: string, value: unknown): Promise<void> {
 		this.plugin.settings = parse_settings({ ...this.plugin.settings, [key]: value });
 		await this.plugin.save_settings();
+		this.plugin.settings_changed();
 	}
 }
 

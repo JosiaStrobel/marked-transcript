@@ -12,6 +12,69 @@
 	color: var(--text-error);
 }
 
+/* Setting "Floating record button": the three device buttons wrap below the text on narrow screens. */
+.marked-transcript-fab-devices .setting-item-control {
+	flex-wrap: wrap;
+	gap: var(--size-4-2);
+}
+
+/* Floating record button: top right of the active note (place set by record_button.ts); above notes,
+   below menus and windows. */
+.marked-transcript-fab {
+	position: fixed;
+	top: var(--marked-transcript-fab-top, calc(var(--safe-area-inset-top, 0px) + 64px));
+	left: var(--marked-transcript-fab-left, calc(100vw - 70px));
+	z-index: var(--layer-popover);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 52px;
+	height: 52px;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	color: var(--text-on-accent);
+	background-color: var(--interactive-accent);
+	box-shadow: var(--shadow-s);
+	transition: transform 0.08s ease, background-color 0.15s ease;
+	touch-action: none;
+}
+
+.marked-transcript-fab.marked-transcript-hidden {
+	display: none;
+}
+
+.marked-transcript-fab:active {
+	transform: scale(0.92);
+}
+
+/* While dragging the button follows the finger at once, a bit larger. */
+.marked-transcript-fab.is-dragging {
+	transition: none;
+	transform: scale(1.08);
+}
+
+.marked-transcript-fab svg {
+	width: 24px;
+	height: 24px;
+}
+
+.marked-transcript-fab.is-recording {
+	color: var(--text-on-accent);
+	background-color: var(--color-red);
+	animation: marked-transcript-fab-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes marked-transcript-fab-pulse {
+	0%,
+	100% {
+		box-shadow: var(--shadow-s), 0 0 0 0 rgba(var(--color-red-rgb), 0.5);
+	}
+	50% {
+		box-shadow: var(--shadow-s), 0 0 0 10px rgba(var(--color-red-rgb), 0);
+	}
+}
+
 .marked-transcript-player {
 	display: block;
 	width: 100%;

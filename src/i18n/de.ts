@@ -3,6 +3,8 @@ import type { Messages } from './en';
 /** German UI texts. */
 const de: Messages = {
 	'command.toggle_recording': 'Aufnahme starten/stoppen',
+	'fab.start': 'Aufnahme starten',
+	'fab.stop': 'Aufnahme stoppen',
 	'command.cancel_recording': 'Aufnahme abbrechen',
 	'command.transcribe_file': 'Audiodatei transkribieren',
 	'command.insert_marker': 'Audio-Sprungmarker einfügen',
@@ -28,6 +30,11 @@ const de: Messages = {
 	'split.apply': 'Teilen',
 	'settings.marker_paragraphs.name': 'Sprungmarker mit neuem Absatz',
 	'settings.marker_paragraphs.desc': 'Marker von „Teilen“ und „Marker hier“ beginnen einen neuen Absatz; aus: Sie stehen inline im Text. Im Menü von „Teilen“ umschaltbar.',
+	'settings.floating_button.name': 'Schwebender Aufnahmeknopf',
+	'settings.floating_button.desc': 'Runder Mikrofon-Knopf rechts oben in der offenen Notiz: Tippen startet oder stoppt eine Aufnahme, Ziehen verschiebt ihn nach unten. Wähle die Geräte, die ihn zeigen.',
+	'settings.floating_button.phone': 'Handy',
+	'settings.floating_button.tablet': 'Tablet',
+	'settings.floating_button.desktop': 'Desktop',
 	'settings.keyboard_on_tap.name': 'Tastatur beim Tippen (Mobilgeräte)',
 	'settings.keyboard_on_tap.desc': 'Im Sprachnotiz-Fenster öffnet Tippen in den Text die Bildschirmtastatur. Aus: Tippen setzt nur den Cursor (z. B. für Sprungmarker); der Tastatur-Knopf neben „Rückgängig“ öffnet sie.',
 	'review.undo': 'Rückgängig: {action}',

@@ -315,6 +315,21 @@ interface TranscriptionEngine {
     funktionieren weiter), beim Einfügen wird daraus der Link `[[Aufnahme.m4a#t=1:23|1:23]]`.
     Ohne gespeicherte Audiodatei werden vorhandene Marken beim Einfügen entfernt. Über die API
     (journal-prayer) kommen die Marken schon als Links an, relativ zu `note_path`.
+- **Schwebender Aufnahmeknopf (entschieden 2026-12-23, nach voice-scribe `src/fab.ts`, MIT):**
+  runder Mikrofon-Knopf rechts oben im Inhaltsbereich der aktiven Notiz (passt auch bei geteilten
+  Ansichten und offener rechter Seitenleiste). Rechts oben statt unten in der Zeile der
+  Navigationsleiste, weil journal-prayer in Tagebuchnotizen die unteren Ecken belegt und die
+  Tastatur oben nicht stört. Zuerst nur mobil geplant; auf Wunsch des Nutzers auch am Desktop,
+  mit eigener Einstellung je Variante.
+  - Sichtbar, wenn eine Notiz aktiv ist; während der Aufnahme immer (Stoppen von überall).
+  - Tippen = Aufnahme starten/stoppen wie der Befehl (Ziel ist der Cursor; `pointerdown` mit
+    `preventDefault`, damit Editor-Fokus und Tastatur bleiben). Gedrückt halten = Label.
+  - Aufnahme läuft: rot, pulsierend, Stopp-Symbol; die Notice mit Timer bleibt.
+  - Einstellung als eine Zeile mit drei Umschalt-Knöpfen „Phone“, „Tablet“, „Desktop“ (Akzentfarbe =
+    an; `floatingButtonPhone`/`floatingButtonTablet` an, `floatingButtonDesktop` aus; nach
+    `Platform.isPhone`/`isTablet`), wirkt sofort. Am Desktop Tooltip per Hovern.
+  - 12b: senkrecht verschiebbar (ab 10 px Bewegung), Position pro Gerät per `saveLocalStorage`
+    (mit `schemaVersion`), weicht Navigationsleiste und Tastatur aus.
 
 ## Einstellungen
 
@@ -333,6 +348,7 @@ interface TranscriptionEngine {
 | Callout-Typ der Gedankenablage | `tip` |
 | Notiz mit Ersetzungsliste | `Voice Notes/Replacements.md` |
 | Begriffe an den Anbieter senden | an |
+| Schwebender Aufnahmeknopf: Handy, Tablet / Desktop | an / aus |
 | Offline-Modell | `small` (Desktop) |
 
 ## Teilschritte
@@ -379,6 +395,10 @@ interface TranscriptionEngine {
     11b Einstellung, Schalter im Fenster, Marken beim Einfügen in Links umwandeln.
     11c Teilung auch am Satzende; 11d Grenzen im Textfeld und Knopf „Marker hier“, Zeitstempel
     immer, Knopf „Teilen“ (etwa 60 s), automatisch nur mit Option `autoSplit`.
+12. Schwebender Aufnahmeknopf (siehe Entscheidung): 12a Knopf, Einstellung, Sichtbarkeit,
+    Aufnahmezustand (`src/views/record_button.ts`); 12b Verschieben, gespeicherte Position
+    (`src/fab_position.ts` mit Tests), Ausweichen vor Tastatur und Navigationsleiste,
+    Desktop-Variante.
 
 ## Offen
 
