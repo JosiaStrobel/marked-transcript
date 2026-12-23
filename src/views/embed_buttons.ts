@@ -6,6 +6,8 @@ import { is_audio_extension } from '../voice_note_format';
 import { LongPressLabels } from './long_press_labels';
 
 const BUTTON_CLS = 'marked-transcript-embed-button';
+/** Set on embeds that got buttons (lays out player and buttons in a row). */
+const EMBED_CLS = 'marked-transcript-embed-row';
 /** Source line of an embed in the reading view, set by the post processor. */
 const LINE_ATTR = 'data-marked-transcript-line';
 
@@ -81,6 +83,7 @@ export function register_embed_buttons(plugin: Plugin, buttons: readonly EmbedBu
 		frame = null;
 		for (const embed of Array.from(app.workspace.containerEl.querySelectorAll<HTMLElement>('.internal-embed.media-embed'))) {
 			if (!embed.querySelector('audio') || embed.querySelector(`.${BUTTON_CLS}`)) continue;
+			embed.addClass(EMBED_CLS);
 			for (const def of buttons) add_button(embed, def);
 		}
 	};
@@ -95,6 +98,7 @@ export function register_embed_buttons(plugin: Plugin, buttons: readonly EmbedBu
 		observer.disconnect();
 		if (frame !== null) window.cancelAnimationFrame(frame);
 		app.workspace.containerEl.querySelectorAll(`.${BUTTON_CLS}`).forEach((el) => el.remove());
+		app.workspace.containerEl.querySelectorAll(`.${EMBED_CLS}`).forEach((el) => el.removeClass(EMBED_CLS));
 	});
 }
 

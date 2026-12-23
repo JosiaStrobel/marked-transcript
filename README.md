@@ -26,6 +26,8 @@ This plugin sends audio to an online service for transcription. Nothing is sent 
 - **Where it goes:** to the provider you pick: [Mistral](https://mistral.ai), [Groq](https://groq.com), or the custom endpoint you configure. Their terms and privacy policies apply.
 - **Accounts:** each provider needs an account and an API key. Mistral requires an active plan (for example pay-as-you-go); credit alone is not enough.
 - **API keys** are stored in Obsidian's keychain on each device, not in the vault and not in `data.json`.
+- **Vault access:** the plugin lists vault files only to find audio files and folders (for "Transcribe audio file" and folder suggestions); it reads and writes only the notes and audio files you work with.
+- **Clipboard:** only written when you press the copy button in the review window.
 - No telemetry; no other network access.
 
 Recording, the word list, markers and the thought dump work without a provider.
@@ -92,4 +94,4 @@ npm test
 
 ## License
 
-[MIT](LICENSE)
+[0BSD](LICENSE). Parts are adapted from [voice-scribe](https://github.com/mrrepac/voice-scribe) (MIT), see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

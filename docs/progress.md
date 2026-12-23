@@ -98,8 +98,17 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
 - [x] README auf Englisch mit Screenshots (`docs/images/`), Abschnitt „Network use and privacy“
   (2026-12-23). Standardwerte für den Katalog: Language leer (automatisch), Thought dump
   `Voice Notes/Thought dump.md`; im frischen Vault (BRAT-Test) prüfen
-- [ ] Release nach CLAUDE.md „Veröffentlichen“ (Draft prüfen, BRAT im leeren Test-Vault,
-  einreichen über community.obsidian.md)
+- [x] Release 0.1.0 (2026-12-23): Tag von Hand (Version stand schon), Workflow brauchte ein
+  öffentliches Repo (Attestation geht nicht bei privaten User-Repos), Draft geprüft und
+  veröffentlicht; BRAT-Test in `BratTest` erfolgreich (Standardwerte, Aufnahme, Einfügen,
+  Gedankenablage)
+- [x] Erste Prüfung im Katalog (0.1.0) fehlgeschlagen: Attestation mit GitHubs interner
+  Sigstore-Instanz signiert (Workflow per `gh run rerun` nach dem Umstellen auf öffentlich lief
+  noch im privaten Kontext; künftig neuen Tag statt Rerun), Lizenz nicht erkannt (MIT-Hinweis in
+  `LICENSE` → `THIRD_PARTY_NOTICES.md`), CSS-Warnungen `:has` (durch Klassen ersetzt).
+  Warnung `text-decoration` bewusst gelassen (Chromium kann es). 0.1.1 am Desktop und Handy
+  getestet 2026-12-23
+- [ ] 0.1.1 erneut einreichen bzw. Prüfung abwarten
 
 ## Bekannte Probleme
 
@@ -116,8 +125,8 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
 
 ## Zu prüfen
 
-- SecretStorage: pro Vault getrennt? (Desktop-Code legt es per `saveLocalStorage` ab.) Verhalten
-  auf Android.
+- SecretStorage am Desktop pro Vault getrennt (BRAT-Test 2026-12-23: Key im neuen Vault neu
+  eingeben, keine Auswahl vorhandener Keys anderer Vaults). Verhalten auf Android offen.
 
 ## Offen
 
@@ -125,8 +134,8 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
 
 ## Nächster Schritt
 
-Release 0.1.0 (siehe „Veröffentlichen“): `npm version`, Draft prüfen, BRAT im leeren Test-Vault
-(dort auch die neuen Standardwerte), einreichen. Teilschritt 3 (Offline) zurückgestellt; vor Beginn die
+Prüfung von 0.1.1 auf community.obsidian.md abwarten (siehe „Veröffentlichen“). Danach Idee
+schwebender Aufnahmeknopf (abschaltbar, wie in voice-scribe) im Konzept abstimmen. Teilschritt 3 (Offline) zurückgestellt; vor Beginn die
 Entscheidungen im Konzept („Offen“) bestätigen.
 
 ## Notizen zur Sitzung 2026-12-03

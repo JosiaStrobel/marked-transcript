@@ -175,7 +175,7 @@ export class ReviewModal extends Modal {
 
 	/** Build the window content. */
 	onOpen(): void {
-		this.containerEl.addClass('marked-transcript-top-modal');
+		this.containerEl.addClass('marked-transcript-top-modal', 'marked-transcript-review-container');
 		this.modalEl.addClass('marked-transcript-review');
 		this.keyboard_on = !Platform.isMobile || this.opts.keyboard_on_tap;
 		this.setTitle(this.opts.title ?? t('review.title'));

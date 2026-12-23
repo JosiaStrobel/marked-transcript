@@ -62,7 +62,7 @@ body:not(.is-mobile) .marked-transcript-review .marked-transcript-marked .marked
  */
 /* Everything but the content, and any × in this window's container (placement differs by app). */
 .is-phone .modal.marked-transcript-review > :not(.modal-content),
-.is-phone .modal-container:has(.marked-transcript-review) .modal-close-button {
+.is-phone .modal-container.marked-transcript-review-container .modal-close-button {
 	display: none;
 }
 
@@ -384,13 +384,13 @@ body:not(.is-mobile) .marked-transcript-review .marked-transcript-marked .marked
 }
 
 /* "Transcribe here" next to embedded audio players. */
-.internal-embed.media-embed:has(> .marked-transcript-embed-button) {
+.internal-embed.media-embed.marked-transcript-embed-row {
 	display: flex;
 	align-items: center;
 	gap: var(--size-4-1);
 }
 
-.internal-embed.media-embed:has(> .marked-transcript-embed-button) audio {
+.internal-embed.media-embed.marked-transcript-embed-row audio {
 	flex: 1 1 auto;
 	min-width: 0;
 }
