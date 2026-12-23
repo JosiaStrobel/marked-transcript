@@ -18,11 +18,11 @@
 	gap: var(--size-4-2);
 }
 
-/* Floating record button: top right of the active note (place set by record_button.ts); above notes,
-   below menus and windows. */
+/* Floating record button: at the edge of the active note (place set by record_button.ts); above
+   notes, below menus and windows. Snaps to its side with a short slide. */
 .marked-transcript-fab {
 	position: fixed;
-	top: var(--marked-transcript-fab-top, calc(var(--safe-area-inset-top, 0px) + 64px));
+	top: var(--marked-transcript-fab-top, 50vh);
 	left: var(--marked-transcript-fab-left, calc(100vw - 70px));
 	z-index: var(--layer-popover);
 	display: flex;
@@ -36,7 +36,7 @@
 	color: var(--text-on-accent);
 	background-color: var(--interactive-accent);
 	box-shadow: var(--shadow-s);
-	transition: transform 0.08s ease, background-color 0.15s ease;
+	transition: transform 0.08s ease, background-color 0.15s ease, left 0.15s ease, top 0.15s ease;
 	touch-action: none;
 }
 

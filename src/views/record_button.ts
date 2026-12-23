@@ -4,7 +4,7 @@
  */
 
 import { getIcon, MarkdownView, Platform, setIcon, setTooltip } from 'obsidian';
-import { clamp_offset, fab_position, parse_fab_offset } from '../fab_position';
+import { drag_xy, drop_place, type FabArea, type FabPlace, fab_position, fab_xy, parse_fab_place } from '../fab_position';
 import { t } from '../i18n';
 import type MainPlugin from '../main';
 import type { RecordingSession } from '../recording_session';
@@ -38,10 +38,11 @@ function safe_area_bottom(): number {
 }
 
 /**
- * Round microphone button at the top right of the active note: tap starts or stops a recording,
- * holding shows its label (hover on desktop), dragging moves it down (position kept per device).
- * Shown while a note is active, and always while recording (so it can be stopped from anywhere).
- * Separate settings for mobile and desktop. Created once, then only shown, hidden and placed.
+ * Round microphone button at the edge of the active note (starts on the right, vertically centred):
+ * tap starts or stops a recording, holding shows its label (hover on desktop), dragging moves it
+ * anywhere and on release it snaps to the nearest edge (place kept per device). Shown while a note
+ * is active, and always while recording (so it can be stopped from anywhere). Settings per device
+ * type. Created once, then only shown, hidden and placed.
  */
 export class RecordButton {
 	private readonly button: HTMLButtonElement;
@@ -51,9 +52,9 @@ export class RecordButton {
 	private icon = '';
 	/** Content area of the active note the button sits in (kept while no note is active). */
 	private anchor: HTMLElement | null = null;
-	/** Offset chosen by dragging, and the one shown after the limits. */
-	private offset = 0;
-	private shown = 0;
+	/** Place chosen by dragging, and the top left corner shown now. */
+	private place_choice: FabPlace;
+	private xy = { x: 0, y: 0 };
 	private ignore_click_until = 0;
 
 	constructor(
@@ -62,7 +63,7 @@ export class RecordButton {
 	) {
 		const button = activeDocument.body.createEl('button', { cls: `${BUTTON_CLS} ${HIDDEN_CLS}` });
 		this.button = button;
-		this.offset = parse_fab_offset(plugin.app.loadLocalStorage(STORE_KEY));
+		this.place_choice = parse_fab_place(plugin.app.loadLocalStorage(STORE_KEY));
 		this.labels = new LongPressLabels(button, `.${BUTTON_CLS}`);
 		this.add_drag();
 		button.addEventListener('click', (evt) => {
@@ -127,23 +128,33 @@ export class RecordButton {
 		this.observer.observe(el);
 	}
 
-	/**
-	 * Put the button at the top right of the note area, moved down by `wanted` px, but not above
-	 * its place and not below the note area, navbar or keyboard. Keeps the last place while no
-	 * note area is visible.
-	 */
-	private place(wanted = this.offset): void {
-		const button = this.button;
-		if (button.hasClass(HIDDEN_CLS) || !this.anchor?.isConnected) return;
-		const area = this.anchor.getBoundingClientRect();
-		if (area.width === 0 || area.height === 0) return;
-		const size = button.offsetHeight || DEFAULT_SIZE_PX;
-		const slot_top = area.top + MARGIN_PX;
-		this.shown = clamp_offset(wanted, slot_top, size, this.bottom_limit(area.bottom), MARGIN_PX);
-		button.setCssProps({
-			'--marked-transcript-fab-left': `${area.right - size - MARGIN_PX}px`,
-			'--marked-transcript-fab-top': `${slot_top + this.shown}px`,
+	/** Free area of the note on screen: note content minus keyboard and navbar; null if hidden. */
+	private free_area(): FabArea | null {
+		if (!this.anchor?.isConnected) return null;
+		const rect = this.anchor.getBoundingClientRect();
+		if (rect.width === 0 || rect.height === 0) return null;
+		return { left: rect.left, right: rect.right, top: rect.top, bottom: this.bottom_limit(rect.bottom) };
+	}
+
+	/** Button size in px. */
+	private size(): number {
+		return this.button.offsetHeight || DEFAULT_SIZE_PX;
+	}
+
+	/** Show the button at a top left corner. */
+	private move_to(xy: { x: number; y: number }): void {
+		this.xy = xy;
+		this.button.setCssProps({
+			'--marked-transcript-fab-left': `${xy.x}px`,
+			'--marked-transcript-fab-top': `${xy.y}px`,
 		});
+	}
+
+	/** Put the button at its chosen place in the note; keeps the last place while no note is visible. */
+	private place(): void {
+		if (this.button.hasClass(HIDDEN_CLS)) return;
+		const area = this.free_area();
+		if (area) this.move_to(fab_xy(area, this.size(), MARGIN_PX, this.place_choice));
 	}
 
 	/** Lowest free screen position: note area, keyboard (visual viewport or safe area), navbar. */
@@ -157,38 +168,41 @@ export class RecordButton {
 		return bottom;
 	}
 
-	/** Vertical dragging; the offset is stored per device when the drag ends. */
+	/** Dragging in all directions; on release the button snaps to the nearest edge (stored per device). */
 	private add_drag(): void {
 		const button = this.button;
-		let start_y = 0;
-		let start_offset = 0;
+		let start = { px: 0, py: 0, x: 0, y: 0 };
 		let dragging = false;
 		button.addEventListener('pointerdown', (evt) => {
 			// Keep the editor's focus: the cursor stays the insert target and the keyboard stays open.
 			evt.preventDefault();
 			button.setPointerCapture(evt.pointerId);
-			start_y = evt.clientY;
-			start_offset = this.shown;
+			start = { px: evt.clientX, py: evt.clientY, ...this.xy };
 			dragging = false;
 		});
 		button.addEventListener('pointermove', (evt) => {
 			if (!button.hasPointerCapture(evt.pointerId)) return;
-			const dy = evt.clientY - start_y;
-			if (!dragging && Math.abs(dy) < DRAG_PX) return;
+			const dx = evt.clientX - start.px;
+			const dy = evt.clientY - start.py;
+			if (!dragging && Math.hypot(dx, dy) < DRAG_PX) return;
+			const area = this.free_area();
+			if (!area) return;
 			if (!dragging) {
 				dragging = true;
 				this.labels.cancel();
 				button.addClass('is-dragging');
 			}
-			this.place(start_offset + dy);
+			this.move_to(drag_xy(area, this.size(), MARGIN_PX, start.x + dx, start.y + dy));
 		});
 		const finish = (): void => {
 			if (!dragging) return;
 			dragging = false;
 			button.removeClass('is-dragging');
 			this.ignore_click_until = Date.now() + DRAG_CLICK_MS;
-			this.offset = this.shown;
-			this.plugin.app.saveLocalStorage(STORE_KEY, fab_position(this.offset));
+			const area = this.free_area();
+			if (area) this.place_choice = drop_place(area, this.size(), MARGIN_PX, this.xy.x, this.xy.y);
+			this.plugin.app.saveLocalStorage(STORE_KEY, fab_position(this.place_choice));
+			this.place();
 		};
 		button.addEventListener('pointerup', finish);
 		button.addEventListener('pointercancel', finish);

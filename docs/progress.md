@@ -52,11 +52,13 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [ ] 10c: Marker für nicht eingebettete Dateien (später)
 
 - [x] Teilschritt 12: Schwebender Aufnahmeknopf (`src/views/record_button.ts`)
-  - [x] 12a: Knopf rechts oben, Einstellung, Sichtbarkeit, Aufnahmezustand
+  - [x] 12a: Knopf, Einstellung, Sichtbarkeit, Aufnahmezustand
   - [x] 12b: Verschieben, Position pro Gerät (`src/fab_position.ts` mit Tests), Ausweichen vor
     Tastatur und Navigationsleiste, an der aktiven Notiz ausgerichtet, Desktop-Variante;
     Einstellung als Zeile mit Knöpfen Phone/Tablet/Desktop – Desktop, Handy und Tablet
     getestet 2026-12-23
+  - [x] 12c: Start rechts mittig, frei ziehen, rastet am näheren Rand ein – getestet 2026-12-23;
+    danach alle vier Kanten (`schemaVersion` 3, migriert Version 2) – getestet 2026-12-23
 
 - [x] Teilschritt 11: Marker beim Transkribieren
   - [x] 11a: Zeitstempel anfordern und lesen, Absätze mit `[m:ss]`, Umwandlung in Links (`src/transcript_marks.ts`, Tests) – Transkription wie bisher getestet 2026-12-14 (Groq, Mistral), im Fenster noch nicht genutzt

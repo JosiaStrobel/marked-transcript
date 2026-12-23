@@ -31,7 +31,7 @@ const de: Messages = {
 	'settings.marker_paragraphs.name': 'Sprungmarker mit neuem Absatz',
 	'settings.marker_paragraphs.desc': 'Marker von „Teilen“ und „Marker hier“ beginnen einen neuen Absatz; aus: Sie stehen inline im Text. Im Menü von „Teilen“ umschaltbar.',
 	'settings.floating_button.name': 'Schwebender Aufnahmeknopf',
-	'settings.floating_button.desc': 'Runder Mikrofon-Knopf rechts oben in der offenen Notiz: Tippen startet oder stoppt eine Aufnahme, Ziehen verschiebt ihn nach unten. Wähle die Geräte, die ihn zeigen.',
+	'settings.floating_button.desc': 'Runder Mikrofon-Knopf am Rand der offenen Notiz: Tippen startet oder stoppt eine Aufnahme, Ziehen verschiebt ihn (er rastet am nächsten Rand ein). Wähle die Geräte, die ihn zeigen.',
 	'settings.floating_button.phone': 'Handy',
 	'settings.floating_button.tablet': 'Tablet',
 	'settings.floating_button.desktop': 'Desktop',

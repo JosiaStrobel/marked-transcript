@@ -316,10 +316,10 @@ interface TranscriptionEngine {
     Ohne gespeicherte Audiodatei werden vorhandene Marken beim Einfügen entfernt. Über die API
     (journal-prayer) kommen die Marken schon als Links an, relativ zu `note_path`.
 - **Schwebender Aufnahmeknopf (entschieden 2026-12-23, nach voice-scribe `src/fab.ts`, MIT):**
-  runder Mikrofon-Knopf rechts oben im Inhaltsbereich der aktiven Notiz (passt auch bei geteilten
-  Ansichten und offener rechter Seitenleiste). Rechts oben statt unten in der Zeile der
-  Navigationsleiste, weil journal-prayer in Tagebuchnotizen die unteren Ecken belegt und die
-  Tastatur oben nicht stört. Zuerst nur mobil geplant; auf Wunsch des Nutzers auch am Desktop,
+  runder Mikrofon-Knopf am Rand des Inhaltsbereichs der aktiven Notiz (passt auch bei geteilten
+  Ansichten und offener rechter Seitenleiste); Start rechts, senkrecht mittig, damit man ihn schnell
+  findet (zuerst rechts oben, geändert 2026-12-23). Nicht unten in der Zeile der
+  Navigationsleiste, weil journal-prayer in Tagebuchnotizen die unteren Ecken belegt. Zuerst nur mobil geplant; auf Wunsch des Nutzers auch am Desktop,
   mit eigener Einstellung je Variante.
   - Sichtbar, wenn eine Notiz aktiv ist; während der Aufnahme immer (Stoppen von überall).
   - Tippen = Aufnahme starten/stoppen wie der Befehl (Ziel ist der Cursor; `pointerdown` mit
@@ -328,8 +328,12 @@ interface TranscriptionEngine {
   - Einstellung als eine Zeile mit drei Umschalt-Knöpfen „Phone“, „Tablet“, „Desktop“ (Akzentfarbe =
     an; `floatingButtonPhone`/`floatingButtonTablet` an, `floatingButtonDesktop` aus; nach
     `Platform.isPhone`/`isTablet`), wirkt sofort. Am Desktop Tooltip per Hovern.
-  - 12b: senkrecht verschiebbar (ab 10 px Bewegung), Position pro Gerät per `saveLocalStorage`
-    (mit `schemaVersion`), weicht Navigationsleiste und Tastatur aus.
+  - 12b/c: frei verschiebbar (ab 10 px Bewegung), rastet beim Loslassen an der nächsten der vier
+    Kanten ein (in Ecken gewinnen die Seiten; verdeckt so keinen Text in der Mitte). Pro Gerät per
+    `saveLocalStorage` gespeichert (`schemaVersion` 3, Version 2 mit nur links/rechts wird
+    übernommen): Kante und Position entlang der Kante als Anteil des freien Bereichs, damit es bei
+    geteilten Ansichten und offener Tastatur passt (rückt dann anteilig nach oben, unten sitzt er
+    über der Tastatur). Weicht Navigationsleiste und Tastatur aus.
 
 ## Einstellungen
 
