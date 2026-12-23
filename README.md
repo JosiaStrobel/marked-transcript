@@ -6,6 +6,8 @@ Works on desktop and mobile (Android tested; touch and pen friendly).
 
 ![Review window: player, provider buttons, transcript with jump markers, audio options and insert buttons](docs/images/review.png)
 
+<img src="docs/images/review-phone.jpg" width="280" alt="The same review window on a phone, with segment boundaries in the transcript">
+
 ## Features
 
 - **Record and review.** Start a recording from the ribbon or the command palette. When you stop, a review window opens: listen to the audio, transcribe it, edit the text, then insert it at the cursor, into a new note, or copy it.
