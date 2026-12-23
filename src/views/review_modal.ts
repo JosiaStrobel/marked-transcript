@@ -24,6 +24,7 @@ import {
 import type { InsertDest } from '../insert_target';
 import { AddToListModal } from './add_to_list_modal';
 import { merge_transcript } from '../transcription/merge';
+import { add_header_button } from './header_button';
 import { LongPressLabels } from './long_press_labels';
 import { MarkedTextArea, mark_label } from './marked_text_area';
 import { SplitLengthModal } from './split_length_modal';
@@ -533,7 +534,7 @@ export class ReviewModal extends Modal {
 		return el;
 	}
 
-	/** Trash button on the left, apart from the insert buttons on the right. */
+	/** Trash button on the left (desktop, tablet: in the title row), apart from the insert buttons. */
 	private add_buttons(parent: HTMLElement): void {
 		const wrap = parent.createDiv({ cls: 'marked-transcript-words-wrap' });
 		const buttons = wrap.createDiv({ cls: 'modal-button-container marked-transcript-review-buttons' });
@@ -547,10 +548,18 @@ export class ReviewModal extends Modal {
 				.onClick(() => {
 					if (!labels.consume_click()) action();
 				});
-		const discard = this.opts.discards_audio ? 'review.discard' : 'review.discard_text';
-		add('trash-2', '', t(discard), () => this.discard())
-			.setClass('marked-transcript-discard')
-			.setDestructive();
+		const discard = t(this.opts.discards_audio ? 'review.discard' : 'review.discard_text');
+		// Desktop and tablet: in the title row left of ×; phone (or × not found): in this row.
+		const in_header =
+			!Platform.isPhone &&
+			add_header_button(this.modalEl, 'trash-2', discard, 'marked-transcript-discard', () =>
+				this.discard(),
+			);
+		if (!in_header) {
+			add('trash-2', '', discard, () => this.discard())
+				.setClass('marked-transcript-discard')
+				.setDestructive();
+		}
 		add('copy', t('review.word_copy'), t('review.copy'), () => void this.copy());
 		const only = this.opts.insert_only === true;
 		if (!only) {

@@ -60,6 +60,9 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 12c: Start rechts mittig, frei ziehen, rastet am näheren Rand ein – getestet 2026-12-23;
     danach alle vier Kanten (`schemaVersion` 3, migriert Version 2) – getestet 2026-12-23
 
+- [x] Review-Fenster: Papierkorb in der Titelzeile links neben × (Desktop und Tablet,
+  `src/views/header_button.ts`), am Handy unten wie bisher – Desktop und Tablet getestet 2026-12-23
+
 - [x] Teilschritt 11: Marker beim Transkribieren
   - [x] 11a: Zeitstempel anfordern und lesen, Absätze mit `[m:ss]`, Umwandlung in Links (`src/transcript_marks.ts`, Tests) – Transkription wie bisher getestet 2026-12-14 (Groq, Mistral), im Fenster noch nicht genutzt
   - [x] 11b: Einstellung (jetzt `autoSplit`), Schalter im Fenster, Links beim Einfügen (`resolve_marks` in `insert_target.ts`, auch API) – Desktop getestet 2026-12-14 (Groq, Mistral), Handy/Tablet und API (journal-prayer) im Alltag
@@ -135,6 +138,10 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
   Namen in `src/transcription/providers.ts` nachziehen (Mistral-Docs, „Models Overview“).
 
 - Review-Fenster am Handy: Höhe über der Tastatur über `--safe-area-inset-bottom` (intern, Obsidian trägt dort am Android-Handy die Tastaturhöhe ein; `visualViewport` ändert sich dort nicht), Stand 1.15.1; nach Obsidian-Updates prüfen.
+
+- Papierkorb in der Titelzeile (Desktop und Tablet, `src/views/header_button.ts`): sucht das interne ×
+  (`.modal-header-button` ab 1.16, `.modal-close-button` davor) und misst seine Lage; fehlt es,
+  bleibt der Knopf unten. Nach Obsidian-Updates prüfen.
 
 ## Zu prüfen
 

@@ -201,6 +201,20 @@ body:not(.is-mobile) .marked-transcript-review .marked-transcript-marked .marked
 	margin-inline-end: auto;
 }
 
+/* Desktop, tablet: trash button in the title row, left of ×, at its height (values from header_button.ts). */
+.marked-transcript-header-button {
+	position: absolute;
+	top: var(--marked-transcript-header-top);
+	right: var(--marked-transcript-header-end);
+	height: var(--marked-transcript-header-size);
+	min-width: var(--marked-transcript-header-size);
+	z-index: var(--layer-modal);
+}
+
+.marked-transcript-header-button.marked-transcript-discard:hover {
+	color: var(--text-error);
+}
+
 /* Icon buttons (bottom row, audio row) with one word while the row is wide enough. */
 .marked-transcript-words-wrap {
 	container-type: inline-size;
