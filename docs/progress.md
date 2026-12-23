@@ -157,9 +157,8 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
 
 ## Nächster Schritt
 
-Teilschritt 12 als 0.2.0 veröffentlichen (0.1.1 ist im Katalog gelistet). Release-Notizen
-(Englisch) vor „Publish release“ in den Draft schreiben (Empfehlung der Katalog-Prüfung; 0.1.0 und
-0.1.1 nachgetragen 2026-12-23). Teilschritt 3 (Offline) zurückgestellt; vor Beginn die
+0.2.0 (Teilschritt 12, Papierkorb in der Titelzeile) veröffentlicht 2026-12-23, mit
+Release-Notizen; Ergebnis der Katalog-Prüfung abwarten. Teilschritt 3 (Offline) zurückgestellt; vor Beginn die
 Entscheidungen im Konzept („Offen“) bestätigen.
 
 ## Notizen zur Sitzung 2026-12-03
