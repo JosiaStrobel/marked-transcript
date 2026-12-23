@@ -99,7 +99,7 @@ export class SettingsTab extends PluginSettingTab {
 				control: {
 					type: 'file',
 					key: 'dumpFile',
-					placeholder: 'Voice Notes/Gedankenablage.md',
+					placeholder: 'Voice Notes/Thought dump.md',
 					filter: (file) => file.extension === 'md',
 				},
 			},

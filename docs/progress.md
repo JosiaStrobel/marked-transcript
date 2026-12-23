@@ -95,8 +95,9 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
   without saving“.
 - [x] Tablet-Durchlauf: entfällt, Plugin seit Wochen am Handy und Tablet im Alltag genutzt,
   keine Probleme aufgefallen (Stand 2026-12-23; Auffälligkeiten meldet der User)
-- [ ] README auf Englisch mit Screenshots; Netzwerkzugriff offenlegen (Audio geht an Mistral/Groq/
-  eigenen Endpunkt, Account bzw. API-Key nötig)
+- [x] README auf Englisch mit Screenshots (`docs/images/`), Abschnitt „Network use and privacy“
+  (2026-12-23). Standardwerte für den Katalog: Language leer (automatisch), Thought dump
+  `Voice Notes/Thought dump.md`; im frischen Vault (BRAT-Test) prüfen
 - [ ] Release nach CLAUDE.md „Veröffentlichen“ (Draft prüfen, BRAT im leeren Test-Vault,
   einreichen über community.obsidian.md)
 
@@ -124,8 +125,8 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
 
 ## Nächster Schritt
 
-Veröffentlichen: README auf Englisch mit Screenshots (Netzwerkzugriff offenlegen), dann Release
-0.1.0 (siehe „Veröffentlichen“). Teilschritt 3 (Offline) zurückgestellt; vor Beginn die
+Release 0.1.0 (siehe „Veröffentlichen“): `npm version`, Draft prüfen, BRAT im leeren Test-Vault
+(dort auch die neuen Standardwerte), einreichen. Teilschritt 3 (Offline) zurückgestellt; vor Beginn die
 Entscheidungen im Konzept („Offen“) bestätigen.
 
 ## Notizen zur Sitzung 2026-12-03

@@ -213,7 +213,7 @@ interface TranscriptionEngine {
   Typ als Einstellung `dumpCallout` (Standard `tip`, auch eigene Typen). Die Notiz wird nicht
   geöffnet, nur Notice „In die Gedankenablage eingefügt“; fehlt sie, wird sie samt Ordner
   angelegt. Audio-Schalter wie beim Einfügen. Einstellung `dumpFile`, Standard
-  `Voice Notes/Gedankenablage.md`.
+  `Voice Notes/Thought dump.md` (bis 2026-12-23 `Gedankenablage.md`; englisch für den Katalog).
 - **API für andere Plugins (2026-12-09):** `plugin.api` (`src/api.ts`, `version: 1`):
   `is_recording()`, `record({ on_text })`, `on_recording_change(listener)` (Start/Ende melden, gibt die Abmeldung zurück). `record` startet eine Aufnahme, deren Text (und die
   Audiodatei bei „Speichern“ und „Verlinken“) nach dem Fenster an `on_text` geht; läuft schon eine,
@@ -320,7 +320,7 @@ interface TranscriptionEngine {
 
 | Einstellung | Standard |
 |---|---|
-| Sprache | `de` |
+| Sprache | leer (Anbieter erkennt sie; bis 2026-12-23 `de`) |
 | Audio-Ordner | `Voice Notes` |
 | Audioordner nach Notizordner (Regeln) | leer |
 | Audio speichern (Vorgabe im Fenster) | an |
@@ -329,7 +329,7 @@ interface TranscriptionEngine {
 | Sprungmarker mit neuem Absatz (sonst inline) | an |
 | API-Key je Anbieter (Name des Secrets in `SecretStorage`) | leer |
 | URL, Modell und Name (nur eigener Endpunkt) | leer |
-| Gedankenablage | `Voice Notes/Gedankenablage.md` |
+| Gedankenablage | `Voice Notes/Thought dump.md` |
 | Callout-Typ der Gedankenablage | `tip` |
 | Notiz mit Ersetzungsliste | `Voice Notes/Replacements.md` |
 | Begriffe an den Anbieter senden | an |

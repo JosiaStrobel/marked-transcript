@@ -39,7 +39,7 @@ describe('parse_settings', () => {
 	it('validates the language code', () => {
 		expect(parse_settings({ language: ' EN ' }).language).toBe('en');
 		expect(parse_settings({ language: '' }).language).toBe('');
-		expect(parse_settings({ language: 'german' }).language).toBe('de');
+		expect(parse_settings({ language: 'german' }).language).toBe('');
 	});
 
 	it('keeps only http(s) URLs for the custom endpoint', () => {
