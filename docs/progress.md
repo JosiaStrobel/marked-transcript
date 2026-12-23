@@ -96,8 +96,8 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
   per Syncthing) Ordner von Hand umbenennen. `data.json` wandert mit, API-Keys (SecretStorage, per
   Name) bleiben. Danach neuen Ordner in VS Code öffnen, neuer Chat.
   Dazu shared-Muster im Preset (Vorlage „aus marked-transcript (vormals voice-notes)“) per
-  Sync-Skript in alle CLAUDE.md übernommen (`josias_notes` committet der User).
-- [x] Echter Vault `josias_notes` (umgestellt und committet 2026-12-23, Commit `3ebbd09`; Plugin-Ordner
+  Sync-Skript in alle CLAUDE.md übernommen (den echten Vault committet der User).
+- [x] Echter Vault (umgestellt und committet 2026-12-23; Plugin-Ordner
   dort per Git versioniert, inkl. `data.json`; User committet): `git mv .obsidian/plugins/voice-notes .obsidian/plugins/marked-transcript`,
   in `.obsidian/community-plugins.json` `"voice-notes"` → `"marked-transcript"` (sonst ist das
   Plugin aus), neue journal-prayer-Version – alles in **einem** Commit. `workspace.json`

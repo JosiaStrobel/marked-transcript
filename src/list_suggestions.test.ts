@@ -57,13 +57,13 @@ describe('format_list_line', () => {
 });
 
 describe('is_in_list', () => {
-	const list = { rules: [{ from: 'Obsi Dian', to: 'Obsidian' }], terms: ['Obsidian', 'Josias'] };
+	const list = { rules: [{ from: 'Obsi Dian', to: 'Obsidian' }], terms: ['Obsidian', 'Anna'] };
 
 	it('finds rules case-insensitively on the left and terms exactly', () => {
 		expect(is_in_list(list, { from: 'obsi dian', to: 'Obsidian' })).toBe(true);
 		expect(is_in_list(list, { from: 'obsi dian', to: 'Obsidians' })).toBe(false);
-		expect(is_in_list(list, { from: '', to: 'Josias' })).toBe(true);
-		expect(is_in_list(list, { from: '', to: 'josias' })).toBe(false);
+		expect(is_in_list(list, { from: '', to: 'Anna' })).toBe(true);
+		expect(is_in_list(list, { from: '', to: 'anna' })).toBe(false);
 	});
 });
 

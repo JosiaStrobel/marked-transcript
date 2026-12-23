@@ -21,8 +21,8 @@ describe('parse_replacement_list', () => {
 			'Some text -> not a rule',
 			'- Obsi Dian -> Obsidian',
 			'* aeh =',
-			'+ Josias',
-			'- Dresden → Dresden',
+			'+ Miriam',
+			'- Hamburg → Hamburg',
 			'  - nested -> Nested',
 			'-',
 		].join('\n');
@@ -30,10 +30,10 @@ describe('parse_replacement_list', () => {
 			rules: [
 				{ from: 'Obsi Dian', to: 'Obsidian' },
 				{ from: 'aeh', to: '' },
-				{ from: 'Dresden', to: 'Dresden' },
+				{ from: 'Hamburg', to: 'Hamburg' },
 				{ from: 'nested', to: 'Nested' },
 			],
-			terms: ['Obsidian', 'Josias', 'Dresden', 'Nested'],
+			terms: ['Obsidian', 'Miriam', 'Hamburg', 'Nested'],
 		});
 	});
 
@@ -109,8 +109,8 @@ describe('apply_replacements', () => {
 	});
 
 	it('marks replaced words at their place after tidying, not unchanged ones', () => {
-		const result = run('Dresden und ripe , gut', 'Dresden -> Dresden', 'ripe -> Ripe');
-		expect(result.text).toBe('Dresden und Ripe, gut');
+		const result = run('Hamburg und ripe , gut', 'Hamburg -> Hamburg', 'ripe -> Ripe');
+		expect(result.text).toBe('Hamburg und Ripe, gut');
 		expect(result.count).toBe(2);
 		expect(result.marks).toEqual([{ start: 12, end: 16, kind: 'replaced', from: 'ripe' }]);
 	});
@@ -126,8 +126,8 @@ describe('apply_replacements', () => {
 
 describe('mark_terms', () => {
 	it('marks whole-word terms the replacements did not write', () => {
-		const result = run('ripe und Josias, Josiasse', 'ripe -> Ripe');
-		expect(mark_terms(result.text, ['Ripe', 'Josias'], result.marks)).toEqual([
+		const result = run('ripe und Miriam, Miriamse', 'ripe -> Ripe');
+		expect(mark_terms(result.text, ['Ripe', 'Miriam'], result.marks)).toEqual([
 			{ start: 0, end: 4, kind: 'replaced', from: 'ripe' },
 			{ start: 9, end: 15, kind: 'term', from: '' },
 		]);
