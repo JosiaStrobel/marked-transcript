@@ -4,7 +4,7 @@ Record voice notes, correct the transcript with your own word list and jump from
 
 Works on desktop and mobile (Android tested; touch and pen friendly).
 
-![Transcript in the review window: words replaced from the list are highlighted, hovering shows what was heard](docs/images/review.png)
+![Review window: player, provider buttons, transcript with jump markers, audio options and insert buttons](docs/images/review.png)
 
 ## Features
 
@@ -15,8 +15,6 @@ Works on desktop and mobile (Android tested; touch and pen friendly).
 - **Existing audio files.** Transcribe any audio file in the vault from the file menu, with the command "Transcribe audio file", or with "Transcribe here" on an embedded audio player.
 - **Thought dump.** Append a quick thought as a timestamped callout to one note, to sort later.
 - **Audio folders by note folder.** Recordings for notes in a given folder can go to their own audio folder.
-
-![Review window: transcript split into paragraphs with jump markers](docs/images/split.png)
 
 ![Note with an embedded recording and jump markers](docs/images/markers.png)
 
@@ -51,6 +49,8 @@ The replacement list is a normal note (default `Voice Notes/Replacements.md`). O
 | `- um ->` | Deletes the word (filler words) |
 
 Arrows `->`, `→` and `=` all work. Only whole words are replaced; the case of the first letter is kept. Rules under a heading named `replace-only` are applied but not sent to the provider.
+
+![Words replaced from the list are highlighted; hovering shows what was heard](docs/images/replacements.png)
 
 ![Dialog "Add to replacement list": a manual correction becomes a new rule](docs/images/word-list-dialog.png)
 
