@@ -19,9 +19,9 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 4b: Begriffe an die Anbieter senden – getestet 2026-12-03 (Groq, Mistral)
   - [x] 4c: Knopf „Zur Liste“ – getestet 2026-12-03
   - [x] 4d: Ersetzte Wörter markieren, gehörtes Wort per Hover/Cursor – getestet 2026-12-03
-    (Desktop, hell und dunkel; Tablet offen)
+    (Desktop, hell und dunkel; Handy/Tablet im Alltag)
   - [x] 4e: Listenbegriffe vom Modell gepunktet unterstreichen, gelöschte Wörter rot – getestet
-    2026-12-03 (Desktop; Tablet offen)
+    2026-12-03 (Desktop; Handy/Tablet im Alltag)
   - [x] 4f: Abschnitt `replace-only`, Schalter „senden“ in „Zur Liste“, Hinweis bei Limit –
     getestet 2026-12-03
 - [x] Teilschritt 5: Vorhandene Audiodateien transkribieren (Kontextmenü, Befehl mit Suchliste und
@@ -43,19 +43,19 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 
 - [x] Befehl „Transcribe audio file“: Ordner durchklicken ohne Suchtext (Start im Audio-Ordner, „..“ zurück, nur Ordner mit Audio; `src/audio_browse.ts` mit Tests), Suche wie bisher – Desktop getestet 2026-12-14
 
-- [x] Teilschritt 9: Knopf „Transcribe here“ am eingebetteten Audio-Player, Text unter die Einbettung, „Link audio“ aus – Desktop getestet 2026-12-14, Tablet offen
+- [x] Teilschritt 9: Knopf „Transcribe here“ am eingebetteten Audio-Player, Text unter die Einbettung, „Link audio“ aus – Desktop getestet 2026-12-14, Handy/Tablet im Alltag
 
 - [ ] Teilschritt 10: Sprungmarker `[[Datei.m4a#t=1:23|1:23]]`
-  - [x] 10a: Marker anspringen (`src/audio_marker.ts` mit Tests, `src/views/audio_markers.ts`), Player wird ins Bild gescrollt – Desktop getestet 2026-12-14, Tablet offen
-  - [x] 10b: Knopf „Add jump marker“, Befehl „Insert audio marker“ – Desktop getestet 2026-12-14, Tablet offen
-  - [x] 10d: Knopf ▶/⏸ hinter jedem Marker, spielt ohne Scrollen (`src/views/marker_buttons.ts`, `src/views/marker_playback.ts`; `@codemirror/view`/`state` als devDependency) – Desktop getestet 2026-12-14, Tablet offen
+  - [x] 10a: Marker anspringen (`src/audio_marker.ts` mit Tests, `src/views/audio_markers.ts`), Player wird ins Bild gescrollt – Desktop getestet 2026-12-14, Handy/Tablet im Alltag
+  - [x] 10b: Knopf „Add jump marker“, Befehl „Insert audio marker“ – Desktop getestet 2026-12-14, Handy/Tablet im Alltag
+  - [x] 10d: Knopf ▶/⏸ hinter jedem Marker, spielt ohne Scrollen (`src/views/marker_buttons.ts`, `src/views/marker_playback.ts`; `@codemirror/view`/`state` als devDependency) – Desktop getestet 2026-12-14, Handy/Tablet im Alltag
   - [ ] 10c: Marker für nicht eingebettete Dateien (später)
 
 - [x] Teilschritt 11: Marker beim Transkribieren
   - [x] 11a: Zeitstempel anfordern und lesen, Absätze mit `[m:ss]`, Umwandlung in Links (`src/transcript_marks.ts`, Tests) – Transkription wie bisher getestet 2026-12-14 (Groq, Mistral), im Fenster noch nicht genutzt
-  - [x] 11b: Einstellung (jetzt `autoSplit`), Schalter im Fenster, Links beim Einfügen (`resolve_marks` in `insert_target.ts`, auch API) – Desktop getestet 2026-12-14 (Groq, Mistral), Tablet und API (journal-prayer) offen
+  - [x] 11b: Einstellung (jetzt `autoSplit`), Schalter im Fenster, Links beim Einfügen (`resolve_marks` in `insert_target.ts`, auch API) – Desktop getestet 2026-12-14 (Groq, Mistral), Handy/Tablet und API (journal-prayer) im Alltag
   - [x] 11c: Teilung auch am Satzende (gleiche Dichte bei Groq und Mistral), Absätze etwa 60–90 s – Desktop getestet 2026-12-14
-  - [x] 11d: Abschnittsgrenzen im Textfeld (immer, wenn Audio gespeichert), Knopf „Marker hier“ (`extract_boundaries`, `mark_position`, `time_at`, `insert_mark` in `src/transcript_marks.ts`), Knopf „Teilen“ mit Menü (jeder Abschnitt, 30 s – 5 min, eigene Länge `src/views/split_length_modal.ts`, „Mit neuem Absatz“/inline mit Einstellung `markerParagraphs`, „Sprungmarker entfernen“, „Rückgängig“-Knopf mit Verlauf `src/edit_history.ts`, pausierter Player folgt dem Cursor; `split_points`, `all_boundary_points`, `apply_splits`, `remove_marks`), automatisch nur mit Option `autoSplit`; „Marker hier“ erst nach Setzen des Cursors sichtbar und hervorgehoben, wenn er auf eine Grenze springt (`snap_boundary`), kein Tooltip an Grenzen – Desktop getestet 2026-12-14, Tablet offen
+  - [x] 11d: Abschnittsgrenzen im Textfeld (immer, wenn Audio gespeichert), Knopf „Marker hier“ (`extract_boundaries`, `mark_position`, `time_at`, `insert_mark` in `src/transcript_marks.ts`), Knopf „Teilen“ mit Menü (jeder Abschnitt, 30 s – 5 min, eigene Länge `src/views/split_length_modal.ts`, „Mit neuem Absatz“/inline mit Einstellung `markerParagraphs`, „Sprungmarker entfernen“, „Rückgängig“-Knopf mit Verlauf `src/edit_history.ts`, pausierter Player folgt dem Cursor; `split_points`, `all_boundary_points`, `apply_splits`, `remove_marks`), automatisch nur mit Option `autoSplit`; „Marker hier“ erst nach Setzen des Cursors sichtbar und hervorgehoben, wenn er auf eine Grenze springt (`snap_boundary`), kein Tooltip an Grenzen – Desktop getestet 2026-12-14, Handy/Tablet im Alltag
 
 ## Veröffentlichen (geplant, später)
 
@@ -85,15 +85,16 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
   Name) bleiben. Danach neuen Ordner in VS Code öffnen, neuer Chat.
   Dazu shared-Muster im Preset (Vorlage „aus marked-transcript (vormals voice-notes)“) per
   Sync-Skript in alle CLAUDE.md übernommen (`josias_notes` committet der User).
-- [ ] Echter Vault `josias_notes` (Plugin-Ordner dort per Git versioniert, inkl. `data.json`; User
-  committet): `git mv .obsidian/plugins/voice-notes .obsidian/plugins/marked-transcript`,
+- [x] Echter Vault `josias_notes` (umgestellt und committet 2026-12-23, Commit `3ebbd09`; Plugin-Ordner
+  dort per Git versioniert, inkl. `data.json`; User committet): `git mv .obsidian/plugins/voice-notes .obsidian/plugins/marked-transcript`,
   in `.obsidian/community-plugins.json` `"voice-notes"` → `"marked-transcript"` (sonst ist das
   Plugin aus), neue journal-prayer-Version – alles in **einem** Commit. `workspace.json`
   (Ribbon-Eintrag `voice-notes:Start/stop recording`) schreibt Obsidian selbst neu; Hotkeys und
   mobile Toolbar ohne Einträge; Pfade in `data.json` (`media/audios`, `Voice Notes/Replacements.md`)
   bleiben. Andere Geräte bekommen es per Git, kein Umbenennen von Hand; nach dem Pull „Reload app
   without saving“.
-- [ ] Tablet-Durchlauf der offenen Tests (siehe „Offen“) vor 0.1.0
+- [x] Tablet-Durchlauf: entfällt, Plugin seit Wochen am Handy und Tablet im Alltag genutzt,
+  keine Probleme aufgefallen (Stand 2026-12-23; Auffälligkeiten meldet der User)
 - [ ] README auf Englisch mit Screenshots; Netzwerkzugriff offenlegen (Audio geht an Mistral/Groq/
   eigenen Endpunkt, Account bzw. API-Key nötig)
 - [ ] Release nach CLAUDE.md „Veröffentlichen“ (Draft prüfen, BRAT im leeren Test-Vault,
@@ -119,23 +120,13 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
 
 ## Offen
 
-- Handy-Test Querformat: Review-Fenster über der Tastatur (Höhe und Tastatur-Schalter am Handy getestet 2026-12-14)
-- Tablet-Test 11: Grenzstriche, „Marker hier“ (Fokus/Tastatur, erst nach Tippen in den Text sichtbar, hervorgehoben nahe einer Grenze), Menü „Teilen“ (bleibt offen beim Umschalten), Fenster „Andere Länge…“ oben, „Rückgängig“-Label, Player folgt dem Cursor
-- Tablet-Test 10d: Knopf trifft (Trefferfläche neben dem Link), ▶/⏸ wechselt, Cursor/Tastatur springt nicht, Label beim Gedrückthalten
-- Tablet-Test 10a/10b: Marker antippen (Live Preview, Lesemodus, weit gescrollt), Knopf mit und ohne Bildschirmtastatur (Fokus bleibt im Editor?), Gedrückthalten zeigt Label
-
-- Test 8b: Aufnahme im Editor in Notiz mit/ohne Regel (Desktop, Tablet); Gruppe „Audio“ am Handy
-
-- Tablet-Test 4d/4e: Tippen in markiertes Wort zeigt „Gehört: …“, Hinterlegung deckungsgleich mit
-  Bildschirmtastatur
-- Tablet-Test von Teilschritt 2: Knöpfe umbrechen, Bildschirmtastatur verdeckt Knöpfe (Textfeld hat
-  beim Öffnen den Fokus)?, webm-Upload, Schlüsselbund auf Android
+- Keine offenen Tests: Handy und Tablet im Alltag genutzt, ohne Probleme (2026-12-23).
 
 ## Nächster Schritt
 
-Tablet-Test von Teilschritt 2 (siehe „Offen“), dann Teilschritt 6 (Tablet: Bedienung, Speicher).
-Teilschritt 3 (Offline) zurückgestellt; vor Beginn die Entscheidungen im Konzept („Offen“)
-bestätigen.
+Veröffentlichen: README auf Englisch mit Screenshots (Netzwerkzugriff offenlegen), dann Release
+0.1.0 (siehe „Veröffentlichen“). Teilschritt 3 (Offline) zurückgestellt; vor Beginn die
+Entscheidungen im Konzept („Offen“) bestätigen.
 
 ## Notizen zur Sitzung 2026-12-03
 
