@@ -69,7 +69,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 11c: Teilung auch am Satzende (gleiche Dichte bei Groq und Mistral), Absätze etwa 60–90 s – Desktop getestet 2026-12-14
   - [x] 11d: Abschnittsgrenzen im Textfeld (immer, wenn Audio gespeichert), Knopf „Marker hier“ (`extract_boundaries`, `mark_position`, `time_at`, `insert_mark` in `src/transcript_marks.ts`), Knopf „Teilen“ mit Menü (jeder Abschnitt, 30 s – 5 min, eigene Länge `src/views/split_length_modal.ts`, „Mit neuem Absatz“/inline mit Einstellung `markerParagraphs`, „Sprungmarker entfernen“, „Rückgängig“-Knopf mit Verlauf `src/edit_history.ts`, pausierter Player folgt dem Cursor; `split_points`, `all_boundary_points`, `apply_splits`, `remove_marks`), automatisch nur mit Option `autoSplit`; „Marker hier“ erst nach Setzen des Cursors sichtbar und hervorgehoben, wenn er auf eine Grenze springt (`snap_boundary`), kein Tooltip an Grenzen – Desktop getestet 2026-12-14, Handy/Tablet im Alltag
 
-## Veröffentlichen (geplant, später)
+## Veröffentlichen
 
 ID `voice-notes` und Name „Voice Notes“ sind im Katalog vergeben (jhm531). Entschieden 2026-12-22:
 neue ID **`marked-transcript`**, Name „Marked Transcript“ (im Katalog frei). Umzug in PluginDev
@@ -120,7 +120,10 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
   `LICENSE` → `THIRD_PARTY_NOTICES.md`), CSS-Warnungen `:has` (durch Klassen ersetzt).
   Warnung `text-decoration` bewusst gelassen (Chromium kann es). 0.1.1 am Desktop und Handy
   getestet 2026-12-23
-- [ ] 0.1.1 erneut einreichen bzw. Prüfung abwarten
+- [x] Release 0.1.1 veröffentlicht (2026-12-23; Attestation mit Eintrag im öffentlichen
+  Transparenz-Log, also öffentliches Sigstore)
+- [x] 0.1.1 im Katalog geprüft (Completed) und gelistet (2026-12-23). Übrig nur Empfehlungen
+  (Vault Enumeration, Clipboard; beide im README erklärt) und die Warnung `text-decoration`
 
 ## Bekannte Probleme
 
@@ -154,8 +157,9 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
 
 ## Nächster Schritt
 
-Teilschritt 12 als 0.2.0 veröffentlichen (nach der Katalog-Prüfung von
-0.1.1, siehe „Veröffentlichen“). Teilschritt 3 (Offline) zurückgestellt; vor Beginn die
+Teilschritt 12 als 0.2.0 veröffentlichen (0.1.1 ist im Katalog gelistet). Release-Notizen
+(Englisch) vor „Publish release“ in den Draft schreiben (Empfehlung der Katalog-Prüfung; 0.1.0 und
+0.1.1 nachgetragen 2026-12-23). Teilschritt 3 (Offline) zurückgestellt; vor Beginn die
 Entscheidungen im Konzept („Offen“) bestätigen.
 
 ## Notizen zur Sitzung 2026-12-03
