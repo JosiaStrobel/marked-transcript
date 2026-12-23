@@ -1,8 +1,8 @@
 /** CSS variable with the visible height in px (screen minus on-screen keyboard, where it shrinks). */
-const HEIGHT_VAR = '--voice-notes-viewport-height';
+const HEIGHT_VAR = '--marked-transcript-viewport-height';
 
 /**
- * Keep `el`'s `--voice-notes-viewport-height` at the height of the visible viewport, for platforms
+ * Keep `el`'s `--marked-transcript-viewport-height` at the height of the visible viewport, for platforms
  * where the on-screen keyboard shrinks it (Obsidian on Android does not: it puts the keyboard
  * height into `--safe-area-inset-bottom`). Returns the function that stops listening.
  */

@@ -5,9 +5,9 @@ import { embed_line } from '../embed_line';
 import { is_audio_extension } from '../voice_note_format';
 import { LongPressLabels } from './long_press_labels';
 
-const BUTTON_CLS = 'voice-notes-embed-button';
+const BUTTON_CLS = 'marked-transcript-embed-button';
 /** Source line of an embed in the reading view, set by the post processor. */
-const LINE_ATTR = 'data-voice-notes-line';
+const LINE_ATTR = 'data-marked-transcript-line';
 
 /** One button shown next to every embedded audio player. */
 export interface EmbedButton {
@@ -126,7 +126,7 @@ function embed_source_line(view: MarkdownView, embed: HTMLElement, lines: string
 			const line = cm ? cm.state.doc.lineAt(cm.posAtDOM(embed)).number - 1 : null;
 			if (line !== null && holds(line)) return line;
 		} catch (e) {
-			console.error('voice-notes: embed position not found', e);
+			console.error('marked-transcript: embed position not found', e);
 		}
 	}
 	return embed_line(lines, src, 0);

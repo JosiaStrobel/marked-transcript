@@ -22,10 +22,10 @@ export class SplitLengthModal extends Modal {
 
 	/** Number field with −/+ and the buttons. */
 	onOpen(): void {
-		this.containerEl.addClass('voice-notes-top-modal');
+		this.containerEl.addClass('marked-transcript-top-modal');
 		this.setTitle(t('split.title'));
 		const { contentEl } = this;
-		const row = contentEl.createDiv({ cls: 'voice-notes-split-length' });
+		const row = contentEl.createDiv({ cls: 'marked-transcript-split-length' });
 		new ButtonComponent(row).setIcon('minus').setTooltip(t('split.less')).onClick(() => this.step(-STEP_S));
 		this.input = new TextComponent(row).setValue(String(this.seconds)).onChange((value) => {
 			const n = Number(value);
@@ -34,7 +34,7 @@ export class SplitLengthModal extends Modal {
 		this.input.inputEl.type = 'number';
 		this.input.inputEl.min = String(MIN_S);
 		this.input.inputEl.max = String(MAX_S);
-		row.createSpan({ cls: 'voice-notes-hint', text: t('split.unit') });
+		row.createSpan({ cls: 'marked-transcript-hint', text: t('split.unit') });
 		new ButtonComponent(row).setIcon('plus').setTooltip(t('split.more')).onClick(() => this.step(STEP_S));
 
 		const buttons = contentEl.createDiv({ cls: 'modal-button-container' });

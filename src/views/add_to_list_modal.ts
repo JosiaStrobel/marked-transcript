@@ -37,12 +37,12 @@ export class AddToListModal extends Modal {
 
 	/** Build one row per suggestion and the buttons. */
 	onOpen(): void {
-		this.containerEl.addClass('voice-notes-top-modal');
+		this.containerEl.addClass('marked-transcript-top-modal');
 		this.setTitle(t('list.title'));
 		const { contentEl } = this;
-		contentEl.createDiv({ cls: 'voice-notes-hint', text: t('list.desc', { path: this.opts.path }) });
-		const list = contentEl.createDiv({ cls: 'voice-notes-list-rows' });
-		this.labels = new LongPressLabels(list, '.voice-notes-icon-button');
+		contentEl.createDiv({ cls: 'marked-transcript-hint', text: t('list.desc', { path: this.opts.path }) });
+		const list = contentEl.createDiv({ cls: 'marked-transcript-list-rows' });
+		this.labels = new LongPressLabels(list, '.marked-transcript-icon-button');
 		for (const rule of this.opts.suggestions) this.add_row(list, rule);
 
 		const buttons = contentEl.createDiv({ cls: 'modal-button-container' });
@@ -63,17 +63,17 @@ export class AddToListModal extends Modal {
 	 * disabled for terms and deletions (terms are always sent, deletions have nothing to send).
 	 */
 	private add_row(parent: HTMLElement, rule: ReplacementRule): void {
-		const el = parent.createDiv({ cls: 'voice-notes-list-row' });
+		const el = parent.createDiv({ cls: 'marked-transcript-list-row' });
 		const checked = new ToggleComponent(el).setValue(true);
 		const from = new TextComponent(el).setPlaceholder(t('list.term_only')).setValue(rule.from);
-		el.createSpan({ cls: 'voice-notes-list-arrow', text: '→' });
+		el.createSpan({ cls: 'marked-transcript-list-arrow', text: '→' });
 		const to = new TextComponent(el).setPlaceholder(t('list.delete')).setValue(rule.to);
 		let send = true;
 		const button = new ButtonComponent(el)
 			.setIcon('send')
 			.setTooltip(t('list.send'))
-			.setClass('voice-notes-icon-button')
-			.setClass('voice-notes-toggle-button');
+			.setClass('marked-transcript-icon-button')
+			.setClass('marked-transcript-toggle-button');
 		const show = () => {
 			const has_from = from.getValue().trim() !== '';
 			const has_to = to.getValue().trim() !== '';
@@ -120,7 +120,7 @@ export class AddToListModal extends Modal {
 			await this.opts.on_add(sent, replace_only);
 			this.close();
 		} catch (e) {
-			console.error('voice-notes: writing the replacement list failed', e);
+			console.error('marked-transcript: writing the replacement list failed', e);
 			new Notice(t('notice.list_failed'));
 		} finally {
 			this.busy = false;

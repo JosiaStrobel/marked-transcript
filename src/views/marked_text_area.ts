@@ -6,10 +6,10 @@ import { type MarkKind, mark_at, shift_marks, type TextMark } from '../text_mark
 
 /** CSS class per mark kind. */
 const MARK_CLASS: Record<MarkKind, string> = {
-	replaced: 'voice-notes-mark',
-	deleted: 'voice-notes-mark mod-deleted',
-	term: 'voice-notes-mark mod-term',
-	boundary: 'voice-notes-mark mod-boundary',
+	replaced: 'marked-transcript-mark',
+	deleted: 'marked-transcript-mark mod-deleted',
+	term: 'marked-transcript-mark mod-term',
+	boundary: 'marked-transcript-mark mod-boundary',
 };
 
 /** Half width in px of the hover area of an empty mark (deleted words without a space left). */
@@ -57,15 +57,15 @@ export class MarkedTextArea {
 		parent: HTMLElement,
 		private readonly opts: MarkedTextAreaOptions,
 	) {
-		const wrap = parent.createDiv({ cls: 'voice-notes-marked' });
-		this.backdrop = wrap.createDiv({ cls: 'voice-notes-marked-backdrop' });
+		const wrap = parent.createDiv({ cls: 'marked-transcript-marked' });
+		this.backdrop = wrap.createDiv({ cls: 'marked-transcript-marked-backdrop' });
 		this.text_area = new TextAreaComponent(wrap)
 			.setPlaceholder(opts.placeholder)
 			.onChange((value) => this.on_input(value));
-		this.tip = wrap.createDiv({ cls: 'voice-notes-mark-tip voice-notes-hidden' });
+		this.tip = wrap.createDiv({ cls: 'marked-transcript-mark-tip marked-transcript-hidden' });
 
 		const input = this.text_area.inputEl;
-		input.addClass('voice-notes-review-text');
+		input.addClass('marked-transcript-review-text');
 		input.addEventListener('scroll', () => this.sync_scroll());
 		input.addEventListener('mousemove', (evt) => this.on_hover(evt));
 		input.addEventListener('mouseleave', () => this.show_tip(null));
@@ -243,7 +243,7 @@ export class MarkedTextArea {
 
 	/** Mouse only: find the highlighted word under the pointer (the textarea covers the spans). */
 	private on_hover(evt: MouseEvent): void {
-		const spans = Array.from(this.backdrop.querySelectorAll<HTMLElement>('.voice-notes-mark'));
+		const spans = Array.from(this.backdrop.querySelectorAll<HTMLElement>('.marked-transcript-mark'));
 		const i = spans.findIndex((span) =>
 			Array.from(span.getClientRects()).some((r) => {
 				const pad = r.width < 1 ? EMPTY_MARK_HOVER_PX : 0;
@@ -266,15 +266,15 @@ export class MarkedTextArea {
 		const mark = found?.kind === 'boundary' ? null : found;
 		if (mark === this.hover_mark) return;
 		this.hover_mark = mark;
-		this.tip.toggleClass('voice-notes-hidden', !hit || !mark);
+		this.tip.toggleClass('marked-transcript-hidden', !hit || !mark);
 		if (!hit || !mark) return;
 		this.tip.setText(mark_label(mark));
 		const box = this.tip.parentElement?.getBoundingClientRect();
 		const rect = hit.span.getClientRects()[0];
 		if (!box || !rect) return;
 		this.tip.setCssProps({
-			'--voice-notes-tip-left': `${rect.left - box.left}px`,
-			'--voice-notes-tip-top': `${rect.top - box.top}px`,
+			'--marked-transcript-tip-left': `${rect.left - box.left}px`,
+			'--marked-transcript-tip-top': `${rect.top - box.top}px`,
 		});
 	}
 }

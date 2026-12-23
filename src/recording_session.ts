@@ -43,7 +43,7 @@ export class RecordingSession {
 		private readonly ribbon_el: HTMLElement,
 	) {
 		this.status_el = plugin.addStatusBarItem();
-		this.status_el.addClass('voice-notes-status', 'mod-clickable', 'voice-notes-hidden');
+		this.status_el.addClass('marked-transcript-status', 'mod-clickable', 'marked-transcript-hidden');
 		plugin.registerDomEvent(this.status_el, 'click', () => void this.toggle());
 	}
 
@@ -70,7 +70,7 @@ export class RecordingSession {
 		try {
 			await this.recorder.start();
 		} catch (e) {
-			console.error('voice-notes: microphone unavailable', e);
+			console.error('marked-transcript: microphone unavailable', e);
 			new Notice(t('notice.mic_error'));
 			return;
 		}
@@ -118,7 +118,7 @@ export class RecordingSession {
 			try {
 				listener(on);
 			} catch (e) {
-				console.error('voice-notes: recording listener failed', e);
+				console.error('marked-transcript: recording listener failed', e);
 			}
 		}
 	}
@@ -141,7 +141,7 @@ export class RecordingSession {
 				await result.blob.arrayBuffer(),
 			);
 		} catch (e) {
-			console.error('voice-notes: saving audio failed', e);
+			console.error('marked-transcript: saving audio failed', e);
 			new Notice(t('notice.save_failed'));
 			return null;
 		}
@@ -186,14 +186,14 @@ export class RecordingSession {
 		try {
 			await this.plugin.app.fileManager.trashFile(audio);
 		} catch (e) {
-			console.error('voice-notes: trashing audio failed', e);
+			console.error('marked-transcript: trashing audio failed', e);
 		}
 	}
 
 	/** Show the recording indicator (status bar, ribbon, notice on mobile) and start the timer. */
 	private show_indicator(): void {
-		this.ribbon_el.addClass('voice-notes-recording');
-		this.status_el.removeClass('voice-notes-hidden');
+		this.ribbon_el.addClass('marked-transcript-recording');
+		this.status_el.removeClass('marked-transcript-hidden');
 		if (Platform.isMobile) {
 			this.notice = new Notice(this.indicator_text(), 0);
 			this.notice.containerEl.addEventListener('click', () => void this.stop());
@@ -208,8 +208,8 @@ export class RecordingSession {
 	private hide_indicator(): void {
 		if (this.timer_id !== null) window.clearInterval(this.timer_id);
 		this.timer_id = null;
-		this.ribbon_el.removeClass('voice-notes-recording');
-		this.status_el.addClass('voice-notes-hidden');
+		this.ribbon_el.removeClass('marked-transcript-recording');
+		this.status_el.addClass('marked-transcript-hidden');
 		this.notice?.hide();
 		this.notice = null;
 		this.set_indicator_on(false);

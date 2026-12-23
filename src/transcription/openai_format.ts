@@ -36,7 +36,7 @@ export interface MultipartBody {
 /** Random boundary that will not occur in text fields or (practically) in audio data. */
 export function random_boundary(): string {
 	const bytes = crypto.getRandomValues(new Uint8Array(12));
-	return `----VoiceNotes${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')}`;
+	return `----MarkedTranscript${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')}`;
 }
 
 /** Escape a value for a quoted Content-Disposition parameter. */

@@ -60,24 +60,39 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 ## Veröffentlichen (geplant, später)
 
 ID `voice-notes` und Name „Voice Notes“ sind im Katalog vergeben (jhm531). Entschieden 2026-12-22:
-neue ID **`marked-transcript`**, Name „Marked Transcript“ (im Katalog frei). Punkte mit
-„Empfehlung“ vor Beginn noch bestätigen.
+neue ID **`marked-transcript`**, Name „Marked Transcript“ (im Katalog frei). Umzug in PluginDev
+am Desktop getestet 2026-12-23 (mit journal-prayer).
 
-- [ ] Code: `manifest.json` (ID, Name, Beschreibung ohne Whisper, etwa „Record voice notes, review
+- [x] Code: `manifest.json` (ID, Name, Beschreibung ohne Whisper, etwa „Record voice notes, review
   and correct the transcript, and transcribe online with Mistral, Groq or a custom endpoint."),
   `package.json`, `src/api.ts`-Kommentar, CLAUDE.md, Doku-Überschriften
-- [ ] Interne Namen auf `marked-transcript` (Empfehlung): CSS-Klassen `voice-notes-*`, Präfix in
+- [x] Interne Namen auf `marked-transcript` (Empfehlung): CSS-Klassen `voice-notes-*`, Präfix in
   `console.error`, Typ `VoiceNotesApi`
-- [ ] Standardordner `Voice Notes` behalten (Empfehlung: beschreibt den Inhalt)
-- [ ] `LICENSE` aus dem Preset (nennt noch Dynalist Inc.), `version-bump.mjs` (Zeilenumbruch am
+- [x] Standardordner `Voice Notes` behalten (Empfehlung: beschreibt den Inhalt)
+- [x] `LICENSE` aus dem Preset (nennt noch Dynalist Inc.), `version-bump.mjs` (Zeilenumbruch am
   Ende) und `release.yml` (`checkout@v7`, `setup-node@v7`) an das Preset angleichen
-- [ ] journal-prayer: `getPlugin('voice-notes')` in `src/shared/voice_notes.ts` → neue ID (Empfehlung:
-  ohne Rückfall; beide Plugins gemeinsam übertragen)
-- [ ] Umbenennen: GitHub-Repo → `JosiaStrobel/marked-transcript` (User, dann `origin` anpassen),
-  Ordner in PluginDev, `PluginDev/.stignore`, `~/.claude/CLAUDE.md` (Plugin-Liste),
-  `PLUGINS` in `sync-plugin-claude.py`, Ordner im echten Vault (`josias_notes`, nicht committen),
-  Tablet (erst Plugin aktualisieren, dann synchronisieren). `data.json` wandert mit, API-Keys
-  (SecretStorage, per Name) bleiben. Danach neuen Ordner in VS Code öffnen, neuer Chat.
+- [x] journal-prayer (umgestellt 2026-12-23, Desktop getestet; einziges Plugin mit Kopplung; die übrigen nicht betroffen, moc-tree nennt
+  voice-notes nur in einem Kommentar in `src/file_actions.ts`), neue Version gemeinsam mit diesem
+  Plugin übertragen:
+  - `getPlugin('voice-notes')` in `src/shared/voice_notes.ts` → neue ID (Empfehlung: ohne Rückfall)
+  - Befehls-ID `voice-notes:toggle-recording` in `src/journal/voice_note.ts` (`RECORD_COMMAND`) →
+    `marked-transcript:toggle-recording` (Befehls-IDs tragen die Plugin-ID als Präfix)
+  - Tooltips „(voice-notes)“ in `src/i18n/en.ts`/`de.ts`, Konzept und Kommentare
+- [x] Umbenennen (2026-12-23, Desktop getestet; offen: Tablet-Ordner von Hand): GitHub-Repo → `JosiaStrobel/marked-transcript` (User, dann `origin` anpassen),
+  Ordner in PluginDev, `PluginDev/.stignore`, `PluginDev/.obsidian/community-plugins.json`,
+  `~/.claude/CLAUDE.md` (Plugin-Liste), `PLUGINS` in `sync-plugin-claude.py`. Am Tablet (PluginDev
+  per Syncthing) Ordner von Hand umbenennen. `data.json` wandert mit, API-Keys (SecretStorage, per
+  Name) bleiben. Danach neuen Ordner in VS Code öffnen, neuer Chat.
+  Dazu shared-Muster im Preset (Vorlage „aus marked-transcript (vormals voice-notes)“) per
+  Sync-Skript in alle CLAUDE.md übernommen (`josias_notes` committet der User).
+- [ ] Echter Vault `josias_notes` (Plugin-Ordner dort per Git versioniert, inkl. `data.json`; User
+  committet): `git mv .obsidian/plugins/voice-notes .obsidian/plugins/marked-transcript`,
+  in `.obsidian/community-plugins.json` `"voice-notes"` → `"marked-transcript"` (sonst ist das
+  Plugin aus), neue journal-prayer-Version – alles in **einem** Commit. `workspace.json`
+  (Ribbon-Eintrag `voice-notes:Start/stop recording`) schreibt Obsidian selbst neu; Hotkeys und
+  mobile Toolbar ohne Einträge; Pfade in `data.json` (`media/audios`, `Voice Notes/Replacements.md`)
+  bleiben. Andere Geräte bekommen es per Git, kein Umbenennen von Hand; nach dem Pull „Reload app
+  without saving“.
 - [ ] Tablet-Durchlauf der offenen Tests (siehe „Offen“) vor 0.1.0
 - [ ] README auf Englisch mit Screenshots; Netzwerkzugriff offenlegen (Audio geht an Mistral/Groq/
   eigenen Endpunkt, Account bzw. API-Key nötig)

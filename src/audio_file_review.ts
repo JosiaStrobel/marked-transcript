@@ -83,7 +83,7 @@ async function review_vault_file(
 	try {
 		recording = new Blob([await app.vault.readBinary(file)], { type: audio_mime(file.extension) });
 	} catch (e) {
-		console.error('voice-notes: reading audio failed', e);
+		console.error('marked-transcript: reading audio failed', e);
 		new Notice(t('notice.read_failed'));
 		return;
 	}
@@ -152,7 +152,7 @@ class DevicePicker {
 		this.dispose();
 		const input = activeDocument.body.createEl('input', {
 			type: 'file',
-			cls: 'voice-notes-hidden',
+			cls: 'marked-transcript-hidden',
 			attr: { accept: `audio/*,${AUDIO_ACCEPT}` },
 		});
 		input.addEventListener('change', () => {

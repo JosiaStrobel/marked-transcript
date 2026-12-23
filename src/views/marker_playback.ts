@@ -150,7 +150,7 @@ export class MarkerPlayback {
 		this.active = { key, audio };
 		this.last_played = audio;
 		audio.currentTime = seconds;
-		audio.play().catch((e: unknown) => console.error('voice-notes: playback failed', e));
+		audio.play().catch((e: unknown) => console.error('marked-transcript: playback failed', e));
 		this.changed();
 	}
 

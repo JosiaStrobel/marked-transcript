@@ -8,8 +8,8 @@ import { t } from '../i18n';
 import { LongPressLabels } from './long_press_labels';
 import type { MarkerPlayback } from './marker_playback';
 
-const BUTTON_CLS = 'voice-notes-marker-play';
-const MARKER_CLS = 'voice-notes-marker';
+const BUTTON_CLS = 'marked-transcript-marker-play';
+const MARKER_CLS = 'marked-transcript-marker';
 const KEY_ATTR = 'data-marker-key';
 
 /** Register the buttons and keep their play/pause state in step with the players. */

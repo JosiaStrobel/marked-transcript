@@ -35,7 +35,7 @@ export class ReplacementNote {
 		try {
 			return parse_replacement_list(await this.app.vault.cachedRead(file));
 		} catch (e) {
-			console.error('voice-notes: reading the replacement list failed', e);
+			console.error('marked-transcript: reading the replacement list failed', e);
 			return EMPTY;
 		}
 	}

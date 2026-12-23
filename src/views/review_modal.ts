@@ -65,7 +65,7 @@ function duration_label(seconds: number): string {
 
 /** Word behind a button icon; hidden by CSS while its row is narrow. */
 function add_word(button: ButtonComponent, word: string): void {
-	if (word) button.buttonEl.createSpan({ cls: 'voice-notes-button-word', text: word });
+	if (word) button.buttonEl.createSpan({ cls: 'marked-transcript-button-word', text: word });
 }
 
 /** How the review window was closed. */
@@ -175,8 +175,8 @@ export class ReviewModal extends Modal {
 
 	/** Build the window content. */
 	onOpen(): void {
-		this.containerEl.addClass('voice-notes-top-modal');
-		this.modalEl.addClass('voice-notes-review');
+		this.containerEl.addClass('marked-transcript-top-modal');
+		this.modalEl.addClass('marked-transcript-review');
 		this.keyboard_on = !Platform.isMobile || this.opts.keyboard_on_tap;
 		this.setTitle(this.opts.title ?? t('review.title'));
 		const { contentEl } = this;
@@ -209,7 +209,7 @@ export class ReviewModal extends Modal {
 			on_cursor: (pos) => this.show_snap(pos),
 		});
 		this.text_area = text_area;
-		this.replaced_el = contentEl.createDiv({ cls: 'voice-notes-hint voice-notes-hidden' });
+		this.replaced_el = contentEl.createDiv({ cls: 'marked-transcript-hint marked-transcript-hidden' });
 
 		this.add_audio_toggles(contentEl);
 		this.add_buttons(contentEl);
@@ -239,7 +239,7 @@ export class ReviewModal extends Modal {
 	private add_player(parent: HTMLElement): void {
 		this.audio_url = URL.createObjectURL(this.opts.recording);
 		this.player = parent.createEl('audio', {
-			cls: 'voice-notes-player',
+			cls: 'marked-transcript-player',
 			attr: { controls: '', preload: 'metadata', src: this.audio_url },
 		});
 	}
@@ -279,12 +279,12 @@ export class ReviewModal extends Modal {
 	 * boundaries.
 	 */
 	private add_mark_buttons(bar: HTMLElement): void {
-		const labels = new LongPressLabels(bar, '.voice-notes-icon-button');
+		const labels = new LongPressLabels(bar, '.marked-transcript-icon-button');
 		const add = (icons: readonly string[], tooltip: string, action: (evt: MouseEvent) => void) =>
 			new ButtonComponent(bar)
 				.setIcon(first_icon(icons))
 				.setTooltip(tooltip)
-				.setClass('voice-notes-icon-button')
+				.setClass('marked-transcript-icon-button')
 				.onClick((evt) => {
 					if (!labels.consume_click()) action(evt);
 				}).buttonEl;
@@ -300,7 +300,7 @@ export class ReviewModal extends Modal {
 		this.undo_button = new ButtonComponent(parent)
 			.setIcon(first_icon(UNDO_ICONS))
 			.setTooltip(t('review.undo_none'))
-			.setClass('voice-notes-icon-button')
+			.setClass('marked-transcript-icon-button')
 			.onClick(() => {
 				if (!labels.consume_click()) this.undo();
 			}).buttonEl;
@@ -321,8 +321,8 @@ export class ReviewModal extends Modal {
 	 */
 	private show_mark_buttons(): void {
 		const has = this.marks().some((m) => m.kind === 'boundary');
-		this.split_button?.toggleClass('voice-notes-hidden', !has);
-		this.mark_here_button?.toggleClass('voice-notes-hidden', !has || !this.cursor_set);
+		this.split_button?.toggleClass('marked-transcript-hidden', !has);
+		this.mark_here_button?.toggleClass('marked-transcript-hidden', !has || !this.cursor_set);
 		const button = this.undo_button;
 		if (!button) return;
 		const kind = this.text_area?.undo_kind() ?? null;
@@ -454,18 +454,18 @@ export class ReviewModal extends Modal {
 			else if (count > 1) parts.push(t('review.replaced_many', { count }));
 			if (sent < total) parts.push(t('review.terms_cut', { sent, total }));
 		}
-		el.toggleClass('voice-notes-hidden', parts.length === 0);
+		el.toggleClass('marked-transcript-hidden', parts.length === 0);
 		el.setText(parts.join(' · '));
 	}
 
 	/** "Add to list" at the right end of the engine row (it compares the transcripts). */
 	private add_list_button(bar: HTMLElement): void {
-		const labels = new LongPressLabels(bar, '.voice-notes-icon-button');
+		const labels = new LongPressLabels(bar, '.marked-transcript-icon-button');
 		new ButtonComponent(bar)
 			.setIcon('list-plus')
 			.setTooltip(t('review.add_to_list'))
-			.setClass('voice-notes-icon-button')
-			.setClass('voice-notes-add-to-list')
+			.setClass('marked-transcript-icon-button')
+			.setClass('marked-transcript-add-to-list')
 			.onClick(() => {
 				if (!labels.consume_click()) void this.add_to_list();
 			});
@@ -478,19 +478,19 @@ export class ReviewModal extends Modal {
 	private add_audio_toggles(parent: HTMLElement): void {
 		const toggles = this.opts.audio_toggles;
 		if (toggles === 'none') return;
-		const wrap = parent.createDiv({ cls: 'voice-notes-words-wrap' });
-		const row = wrap.createDiv({ cls: 'voice-notes-audio-toggles' });
-		const head = row.createDiv({ cls: 'voice-notes-audio-label' });
-		setIcon(head.createSpan({ cls: 'voice-notes-audio-icon' }), first_icon(AUDIO_ICONS));
+		const wrap = parent.createDiv({ cls: 'marked-transcript-words-wrap' });
+		const row = wrap.createDiv({ cls: 'marked-transcript-audio-toggles' });
+		const head = row.createDiv({ cls: 'marked-transcript-audio-label' });
+		setIcon(head.createSpan({ cls: 'marked-transcript-audio-icon' }), first_icon(AUDIO_ICONS));
 		head.createSpan({ text: t('review.word_audio') });
-		const labels = new LongPressLabels(row, '.voice-notes-icon-button');
+		const labels = new LongPressLabels(row, '.marked-transcript-icon-button');
 		// "Link" needs a saved file: shown only while saving.
 		const needs_save: HTMLElement[] = [];
 		if (toggles === 'save-and-link') {
 			const save = { icon: 'save', word: t('review.word_save'), tooltip: t('review.save_audio') };
 			this.add_toggle_button(row, labels, save, this.save_audio, (on) => {
 				this.save_audio = on;
-				for (const el of needs_save) el.toggleClass('voice-notes-hidden', !on);
+				for (const el of needs_save) el.toggleClass('marked-transcript-hidden', !on);
 			});
 		}
 		const link_look = { icon: 'link', word: t('review.word_link'), tooltip: t('review.link_audio') };
@@ -499,8 +499,8 @@ export class ReviewModal extends Modal {
 				this.link_audio = on;
 			}),
 		);
-		for (const el of needs_save) el.toggleClass('voice-notes-hidden', !this.save_audio);
-		if (Platform.isPhone) this.add_edit_tools(row.createDiv({ cls: 'voice-notes-row-end' }), labels);
+		for (const el of needs_save) el.toggleClass('marked-transcript-hidden', !this.save_audio);
+		if (Platform.isPhone) this.add_edit_tools(row.createDiv({ cls: 'marked-transcript-row-end' }), labels);
 	}
 
 	/** Icon button that switches on and off (accent color while on); returns its element. */
@@ -515,8 +515,8 @@ export class ReviewModal extends Modal {
 		const button = new ButtonComponent(row)
 			.setIcon(look.icon)
 			.setTooltip(look.tooltip)
-			.setClass('voice-notes-icon-button')
-			.setClass('voice-notes-toggle-button');
+			.setClass('marked-transcript-icon-button')
+			.setClass('marked-transcript-toggle-button');
 		add_word(button, look.word);
 		const el = button.buttonEl;
 		const show = () => {
@@ -535,21 +535,21 @@ export class ReviewModal extends Modal {
 
 	/** Trash button on the left, apart from the insert buttons on the right. */
 	private add_buttons(parent: HTMLElement): void {
-		const wrap = parent.createDiv({ cls: 'voice-notes-words-wrap' });
-		const buttons = wrap.createDiv({ cls: 'modal-button-container voice-notes-review-buttons' });
-		const labels = new LongPressLabels(buttons, '.voice-notes-icon-button');
+		const wrap = parent.createDiv({ cls: 'marked-transcript-words-wrap' });
+		const buttons = wrap.createDiv({ cls: 'modal-button-container marked-transcript-review-buttons' });
+		const labels = new LongPressLabels(buttons, '.marked-transcript-icon-button');
 		const add = (icon: string, word: string, tooltip: string, action: () => void) =>
 			new ButtonComponent(buttons)
 				.setIcon(icon)
 				.setTooltip(tooltip)
-				.setClass('voice-notes-icon-button')
+				.setClass('marked-transcript-icon-button')
 				.then((button) => add_word(button, word))
 				.onClick(() => {
 					if (!labels.consume_click()) action();
 				});
 		const discard = this.opts.discards_audio ? 'review.discard' : 'review.discard_text';
 		add('trash-2', '', t(discard), () => this.discard())
-			.setClass('voice-notes-discard')
+			.setClass('marked-transcript-discard')
 			.setDestructive();
 		add('copy', t('review.word_copy'), t('review.copy'), () => void this.copy());
 		const only = this.opts.insert_only === true;
@@ -579,7 +579,7 @@ export class ReviewModal extends Modal {
 			this.outcome = { kind: 'inserted', save_audio: this.save_audio };
 			this.close();
 		} catch (e) {
-			console.error('voice-notes: insert failed', e);
+			console.error('marked-transcript: insert failed', e);
 			new Notice(t('notice.insert_failed'));
 		} finally {
 			this.busy = false;
@@ -637,7 +637,7 @@ export class ReviewModal extends Modal {
 			await navigator.clipboard.writeText(this.text.trim());
 			new Notice(t('notice.copied'));
 		} catch (e) {
-			console.error('voice-notes: copy failed', e);
+			console.error('marked-transcript: copy failed', e);
 			new Notice(t('notice.copy_failed'));
 		}
 	}

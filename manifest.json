@@ -1,9 +1,9 @@
 {
-	"id": "voice-notes",
-	"name": "Voice Notes",
+	"id": "marked-transcript",
+	"name": "Marked Transcript",
 	"version": "0.1.0",
 	"minAppVersion": "1.13.2",
-	"description": "Record voice notes, review the transcript, transcribe offline (Whisper) or online (Mistral Voxtral).",
+	"description": "Record voice notes, correct the transcript with your own word list and jump from text to audio with time markers. Transcribes online via Mistral, Groq or a custom endpoint.",
 	"author": "Josias Strobel",
 	"isDesktopOnly": false
 }

@@ -1,4 +1,4 @@
-# Konzept Voice Notes
+# Konzept Marked Transcript (vormals Voice Notes)
 
 _Einzige Stelle für Konzept und Entscheidungen._
 
@@ -256,7 +256,7 @@ interface TranscriptionEngine {
     Cursor, wenn der Editor der Notiz den Fokus hat, sonst in eine neue Zeile unter der Einbettung
     (nach den Markerzeilen, die dort schon stehen). Befehl „Insert audio marker“: zuletzt
     abgespielter Player (sonst der erste in der Notiz), an den Cursor.
-  - Im Lesemodus als kleiner Chip (Klasse `voice-notes-marker`); in Live Preview normaler Link
+  - Im Lesemodus als kleiner Chip (Klasse `marked-transcript-marker`); in Live Preview normaler Link
     (dort fehlt das Linkziel im DOM).
   - Knopf ▶/⏸ direkt hinter jedem Marker (10d, 2026-12-14): spielt ab der Markerzeit **ohne zu
     scrollen** (Lesestelle bleibt) bzw. pausiert; zeigt ⏸, solange der Player von diesem Marker aus

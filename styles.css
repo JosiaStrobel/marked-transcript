@@ -1,31 +1,31 @@
 /* Plugin styles; use Obsidian CSS variables only. */
 
-.voice-notes-hidden {
+.marked-transcript-hidden {
 	display: none;
 }
 
-.voice-notes-status {
+.marked-transcript-status {
 	color: var(--text-error);
 }
 
-.side-dock-ribbon-action.voice-notes-recording {
+.side-dock-ribbon-action.marked-transcript-recording {
 	color: var(--text-error);
 }
 
-.voice-notes-player {
+.marked-transcript-player {
 	display: block;
 	width: 100%;
 	margin-bottom: var(--size-4-2);
 }
 
-.voice-notes-review-text {
+.marked-transcript-review-text {
 	width: 100%;
 	min-height: 8em;
 	resize: vertical;
 }
 
 /* Desktop: 1.5 times the usual dialog width (Obsidian keeps max-width at 80vw). */
-body:not(.is-mobile) .modal.voice-notes-review {
+body:not(.is-mobile) .modal.marked-transcript-review {
 	width: calc(var(--dialog-width) * 1.5);
 }
 
@@ -33,24 +33,24 @@ body:not(.is-mobile) .modal.voice-notes-review {
  * Desktop: the text field grows with its text; once the window reaches the maximum dialog height,
  * the field shrinks to the free room and scrolls.
  */
-body:not(.is-mobile) .voice-notes-review .modal-content {
+body:not(.is-mobile) .marked-transcript-review .modal-content {
 	display: flex;
 	flex-direction: column;
 	min-height: 0;
 }
 
-body:not(.is-mobile) .voice-notes-review .modal-content > * {
+body:not(.is-mobile) .marked-transcript-review .modal-content > * {
 	flex: 0 0 auto;
 }
 
-body:not(.is-mobile) .voice-notes-review .modal-content > .voice-notes-marked {
+body:not(.is-mobile) .marked-transcript-review .modal-content > .marked-transcript-marked {
 	display: flex;
 	flex-direction: column;
 	flex: 0 1 auto;
 	min-height: 8em;
 }
 
-body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review-text {
+body:not(.is-mobile) .marked-transcript-review .marked-transcript-marked .marked-transcript-review-text {
 	flex: 1 1 auto;
 	field-sizing: content;
 	resize: none;
@@ -61,8 +61,8 @@ body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review
  * no extra padding around the bottom row (the window sits at the top, away from the safe area).
  */
 /* Everything but the content, and any × in this window's container (placement differs by app). */
-.is-phone .modal.voice-notes-review > :not(.modal-content),
-.is-phone .modal-container:has(.voice-notes-review) .modal-close-button {
+.is-phone .modal.marked-transcript-review > :not(.modal-content),
+.is-phone .modal-container:has(.marked-transcript-review) .modal-close-button {
 	display: none;
 }
 
@@ -70,98 +70,98 @@ body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review
  * Phone: the window fills the visible height below its top margin, down to the keyboard; the text field takes the room
  * left by the other rows. Obsidian on Android puts the keyboard height into --safe-area-inset-bottom
  * (internal, as of 1.15.1); where the keyboard shrinks the viewport instead, viewport_fit.ts sets
- * --voice-notes-viewport-height. The smaller one counts, so the keyboard is never taken off twice.
+ * --marked-transcript-viewport-height. The smaller one counts, so the keyboard is never taken off twice.
  */
-.is-phone .modal.voice-notes-review {
-	--voice-notes-review-height: calc(
-		min(var(--voice-notes-viewport-height, 100dvh), 100dvh - var(--safe-area-inset-bottom, 0px)) -
+.is-phone .modal.marked-transcript-review {
+	--marked-transcript-review-height: calc(
+		min(var(--marked-transcript-viewport-height, 100dvh), 100dvh - var(--safe-area-inset-bottom, 0px)) -
 			var(--safe-area-inset-top) - var(--size-4-4)
 	);
 	display: flex;
 	flex-direction: column;
-	height: var(--voice-notes-review-height);
-	max-height: var(--voice-notes-review-height);
+	height: var(--marked-transcript-review-height);
+	max-height: var(--marked-transcript-review-height);
 }
 
-.is-phone .voice-notes-review .modal-content {
+.is-phone .marked-transcript-review .modal-content {
 	display: flex;
 	flex-direction: column;
 	flex: 1 1 auto;
 	min-height: 0;
 }
 
-.is-phone .voice-notes-review .modal-content > * {
+.is-phone .marked-transcript-review .modal-content > * {
 	flex: 0 0 auto;
 }
 
-.is-phone .voice-notes-review .modal-content > .voice-notes-marked {
+.is-phone .marked-transcript-review .modal-content > .marked-transcript-marked {
 	display: flex;
 	flex-direction: column;
 	flex: 1 1 0;
 	min-height: 4em;
 }
 
-.is-phone .voice-notes-review .voice-notes-marked .voice-notes-review-text {
+.is-phone .marked-transcript-review .marked-transcript-marked .marked-transcript-review-text {
 	flex: 1 1 auto;
 	min-height: 0;
 	resize: none;
 }
 
-.is-phone .modal-button-container.voice-notes-review-buttons {
+.is-phone .modal-button-container.marked-transcript-review-buttons {
 	margin-top: var(--size-4-3);
 	margin-bottom: 0;
 	padding: 0;
 }
 
 /* Text input: show the window at the top on mobile so the keyboard has room. */
-.is-mobile .modal-container.voice-notes-top-modal {
+.is-mobile .modal-container.marked-transcript-top-modal {
 	align-items: flex-start;
 }
 
-.is-mobile .modal-container.voice-notes-top-modal .modal {
+.is-mobile .modal-container.marked-transcript-top-modal .modal {
 	margin-top: calc(var(--safe-area-inset-top) + var(--size-4-4));
 }
 
 /* Less space above the bottom row than Obsidian's default 1.5em. */
-.modal-button-container.voice-notes-review-buttons {
+.modal-button-container.marked-transcript-review-buttons {
 	margin-top: var(--size-4-3);
 }
 
 /* Mobile stacks modal buttons in a column; keep this row in one line (icons fit). */
-.is-mobile .modal-button-container.voice-notes-review-buttons {
+.is-mobile .modal-button-container.marked-transcript-review-buttons {
 	flex-direction: row;
 	flex-wrap: nowrap;
 }
 
 /* Trash button on the left, away from the insert buttons. */
-.voice-notes-review-buttons .voice-notes-discard {
+.marked-transcript-review-buttons .marked-transcript-discard {
 	margin-inline-end: auto;
 }
 
 /* Icon buttons (bottom row, audio row) with one word while the row is wide enough. */
-.voice-notes-words-wrap {
+.marked-transcript-words-wrap {
 	container-type: inline-size;
 }
 
-.voice-notes-words-wrap .voice-notes-icon-button {
+.marked-transcript-words-wrap .marked-transcript-icon-button {
 	gap: var(--size-4-1);
 }
 
 @container (max-width: 28em) {
-	.voice-notes-button-word {
+	.marked-transcript-button-word {
 		display: none;
 	}
 }
 
 /* Engine buttons above the text field; wraps on narrow screens. */
-.voice-notes-transcribe-bar {
+.marked-transcript-transcribe-bar {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--size-4-2);
 	margin-bottom: var(--size-4-2);
 }
 
-.voice-notes-transcribe-status {
+.marked-transcript-transcribe-status {
 	display: flex;
 	align-items: center;
 	gap: var(--size-4-2);
@@ -169,34 +169,34 @@ body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review
 	color: var(--text-muted);
 }
 
-.voice-notes-transcribe-status.voice-notes-hidden {
+.marked-transcript-transcribe-status.marked-transcript-hidden {
 	display: none;
 }
 
-.voice-notes-hint {
+.marked-transcript-hint {
 	color: var(--text-muted);
 	font-size: var(--font-ui-small);
 }
 
 /* Hint below the text field (replacements, heard word). */
-.voice-notes-review .modal-content > .voice-notes-hint {
+.marked-transcript-review .modal-content > .marked-transcript-hint {
 	margin-top: var(--size-2-2);
 }
 
 /* "Add to list" at the right end of the engine row. */
-.voice-notes-add-to-list {
+.marked-transcript-add-to-list {
 	margin-inline-start: auto;
 }
 
 /* "Audio" with on/off icon buttons "save" and "link". */
-.voice-notes-audio-toggles {
+.marked-transcript-audio-toggles {
 	display: flex;
 	align-items: center;
 	gap: var(--size-4-2);
 	margin-top: var(--size-4-2);
 }
 
-.voice-notes-audio-label {
+.marked-transcript-audio-label {
 	display: flex;
 	align-items: center;
 	gap: var(--size-4-1);
@@ -204,44 +204,44 @@ body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review
 	color: var(--text-muted);
 }
 
-.voice-notes-audio-icon {
+.marked-transcript-audio-icon {
 	display: flex;
 }
 
-.voice-notes-toggle-button {
+.marked-transcript-toggle-button {
 	color: var(--text-faint);
 }
 
-.voice-notes-toggle-button.is-active,
-.voice-notes-toggle-button.is-active:hover,
+.marked-transcript-toggle-button.is-active,
+.marked-transcript-toggle-button.is-active:hover,
 /* "Jump marker here" while the cursor is near a segment boundary (the marker snaps to it). */
-.voice-notes-icon-button.is-active,
-.voice-notes-icon-button.is-active:hover {
+.marked-transcript-icon-button.is-active,
+.marked-transcript-icon-button.is-active:hover {
 	background-color: var(--interactive-accent);
 	color: var(--text-on-accent);
 }
 
 
 /* Suggestions for the replacement list: toggle, heard → written; inputs share the width. */
-.voice-notes-list-rows {
+.marked-transcript-list-rows {
 	display: flex;
 	flex-direction: column;
 	gap: var(--size-4-2);
 	margin-block: var(--size-4-3);
 }
 
-.voice-notes-list-row {
+.marked-transcript-list-row {
 	display: flex;
 	align-items: center;
 	gap: var(--size-4-2);
 }
 
-.voice-notes-list-row input[type='text'] {
+.marked-transcript-list-row input[type='text'] {
 	flex: 1 1 0;
 	min-width: 0;
 }
 
-.voice-notes-list-arrow {
+.marked-transcript-list-arrow {
 	color: var(--text-muted);
 }
 
@@ -249,12 +249,12 @@ body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review
  * Text field with marked replacements: a backdrop behind the transparent textarea mirrors the text
  * and highlights the marks. Both need the same font, padding, border and wrapping.
  */
-.voice-notes-marked {
+.marked-transcript-marked {
 	position: relative;
 }
 
-.voice-notes-marked .voice-notes-review-text,
-.voice-notes-marked-backdrop {
+.marked-transcript-marked .marked-transcript-review-text,
+.marked-transcript-marked-backdrop {
 	box-sizing: border-box;
 	margin: 0;
 	padding: var(--size-4-2) var(--size-4-3);
@@ -272,13 +272,13 @@ body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review
 	scrollbar-gutter: stable;
 }
 
-.voice-notes-marked .voice-notes-review-text {
+.marked-transcript-marked .marked-transcript-review-text {
 	position: relative;
 	display: block;
 	background: transparent;
 }
 
-.voice-notes-marked-backdrop {
+.marked-transcript-marked-backdrop {
 	position: absolute;
 	inset: 0;
 	overflow: hidden;
@@ -288,14 +288,14 @@ body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review
 	pointer-events: none;
 }
 
-.voice-notes-mark {
+.marked-transcript-mark {
 	border-radius: var(--radius-s);
 	/* Obsidian 1.15 defines --highlight-background only; --text-highlight-bg for older versions. */
 	background: var(--highlight-background, var(--text-highlight-bg));
 }
 
 /* List term the model wrote itself: weaker than a replacement. */
-.voice-notes-mark.mod-term {
+.marked-transcript-mark.mod-term {
 	background: none;
 	text-decoration: underline dotted var(--text-accent);
 	text-decoration-thickness: 2px;
@@ -303,16 +303,16 @@ body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review
 }
 
 /* Place of deleted words: the space left there, or a thin bar that takes no room. */
-.voice-notes-mark.mod-deleted {
+.marked-transcript-mark.mod-deleted {
 	background: color-mix(in srgb, var(--color-red) 40%, transparent);
 }
 
-.voice-notes-mark.mod-deleted:empty {
+.marked-transcript-mark.mod-deleted:empty {
 	position: relative;
 	background: none;
 }
 
-.voice-notes-mark.mod-deleted:empty::before {
+.marked-transcript-mark.mod-deleted:empty::before {
 	content: '';
 	position: absolute;
 	top: 0;
@@ -324,10 +324,10 @@ body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review
 }
 
 /* Heard or deleted word (or "list term") above a marked word on mouse hover. */
-.voice-notes-mark-tip {
+.marked-transcript-mark-tip {
 	position: absolute;
-	left: var(--voice-notes-tip-left, 0);
-	top: var(--voice-notes-tip-top, 0);
+	left: var(--marked-transcript-tip-left, 0);
+	top: var(--marked-transcript-tip-top, 0);
 	transform: translateY(calc(-100% - var(--size-4-1)));
 	z-index: 1;
 	/* Same look as Obsidian's tooltips (variables as in .tooltip of app.css). */
@@ -343,66 +343,66 @@ body:not(.is-mobile) .voice-notes-review .voice-notes-marked .voice-notes-review
 }
 
 /* Audio folder rule: note folder → audio folder over the full row width. */
-.voice-notes-rule .setting-item-info {
+.marked-transcript-rule .setting-item-info {
 	display: none;
 }
 
-.voice-notes-rule .setting-item-control {
+.marked-transcript-rule .setting-item-control {
 	flex: 1 1 auto;
 	flex-wrap: nowrap;
 	justify-content: flex-start;
 }
 
-.voice-notes-rule .setting-item-control input {
+.marked-transcript-rule .setting-item-control input {
 	flex: 1 1 0;
 	min-width: 0;
 }
 
-.voice-notes-rule-arrow {
+.marked-transcript-rule-arrow {
 	color: var(--text-muted);
 }
 
 /* "Add rule" button directly below the rules, aligned left. */
-.voice-notes-rule-add .setting-item-info {
+.marked-transcript-rule-add .setting-item-info {
 	display: none;
 }
 
-.voice-notes-rule-add .setting-item-control {
+.marked-transcript-rule-add .setting-item-control {
 	justify-content: flex-start;
 }
 
 /* Folders in the audio file list. */
-.voice-notes-suggest-folder {
+.marked-transcript-suggest-folder {
 	display: flex;
 	align-items: center;
 	gap: var(--size-4-2);
 }
 
-.voice-notes-suggest-icon {
+.marked-transcript-suggest-icon {
 	display: flex;
 	color: var(--text-muted);
 }
 
 /* "Transcribe here" next to embedded audio players. */
-.internal-embed.media-embed:has(> .voice-notes-embed-button) {
+.internal-embed.media-embed:has(> .marked-transcript-embed-button) {
 	display: flex;
 	align-items: center;
 	gap: var(--size-4-1);
 }
 
-.internal-embed.media-embed:has(> .voice-notes-embed-button) audio {
+.internal-embed.media-embed:has(> .marked-transcript-embed-button) audio {
 	flex: 1 1 auto;
 	min-width: 0;
 }
 
-.voice-notes-embed-button {
+.marked-transcript-embed-button {
 	flex: 0 0 auto;
 	min-width: var(--size-4-9);
 	min-height: var(--size-4-9);
 }
 
 /* Jump markers into audio (reading view): small time chips. */
-a.internal-link.voice-notes-marker {
+a.internal-link.marked-transcript-marker {
 	padding: 0 var(--size-4-1);
 	border-radius: var(--radius-s);
 	background-color: var(--background-modifier-hover);
@@ -412,7 +412,7 @@ a.internal-link.voice-notes-marker {
 }
 
 /* Play/pause button behind jump markers; a generous hit area, small icon. */
-.voice-notes-marker-play {
+.marked-transcript-marker-play {
 	display: inline-flex;
 	vertical-align: middle;
 	margin-inline-start: var(--size-2-2);
@@ -422,7 +422,7 @@ a.internal-link.voice-notes-marker {
 	cursor: var(--cursor);
 }
 
-.voice-notes-marker-play.is-playing {
+.marked-transcript-marker-play.is-playing {
 	color: var(--interactive-accent);
 }
 
@@ -430,12 +430,12 @@ a.internal-link.voice-notes-marker {
  * Segment boundary of a timed transcript: a thin accent-colored line that takes no room (the
  * backdrop must match the textarea glyph by glyph); drawn in the middle of the space before the word.
  */
-.voice-notes-mark.mod-boundary {
+.marked-transcript-mark.mod-boundary {
 	position: relative;
 	background: none;
 }
 
-.voice-notes-mark.mod-boundary::before {
+.marked-transcript-mark.mod-boundary::before {
 	content: '';
 	position: absolute;
 	top: 0.15em;
@@ -445,20 +445,20 @@ a.internal-link.voice-notes-marker {
 }
 
 /* Paragraph length dialog: −, number, unit, + in one row. */
-.voice-notes-split-length {
+.marked-transcript-split-length {
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	gap: var(--size-4-2);
 }
 
-.voice-notes-split-length input[type='number'] {
+.marked-transcript-split-length input[type='number'] {
 	width: 6em;
 	text-align: center;
 }
 
 /* Phone: "undo" and the keyboard switch at the right end of the audio row. */
-.voice-notes-row-end {
+.marked-transcript-row-end {
 	display: flex;
 	align-items: center;
 	gap: var(--size-4-2);

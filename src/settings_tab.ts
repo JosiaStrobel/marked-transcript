@@ -70,7 +70,7 @@ export class SettingsTab extends PluginSettingTab {
 					{
 						name: t('settings.audio_rules.add'),
 						render: (setting: Setting) => {
-							setting.settingEl.addClass('voice-notes-rule-add');
+							setting.settingEl.addClass('marked-transcript-rule-add');
 							setting.addButton((button) =>
 								button
 									.setButtonText(t('settings.audio_rules.add'))
@@ -203,7 +203,7 @@ export class SettingsTab extends PluginSettingTab {
 
 	/** One rule row: note folder and audio folder as text fields with folder suggestions. */
 	private render_rule(setting: Setting, index: number): void {
-		setting.settingEl.addClass('voice-notes-rule');
+		setting.settingEl.addClass('marked-transcript-rule');
 		const field = (key: keyof AudioFolderRule, placeholder: string) =>
 			setting.addText((text) => {
 				new FolderSuggest(this.app, text.inputEl);
@@ -220,7 +220,7 @@ export class SettingsTab extends PluginSettingTab {
 					});
 			});
 		field('note_folder', t('settings.audio_rules.note_folder'));
-		setting.controlEl.createSpan({ cls: 'voice-notes-rule-arrow', text: '→' });
+		setting.controlEl.createSpan({ cls: 'marked-transcript-rule-arrow', text: '→' });
 		field('audio_folder', t('settings.audio_rules.audio_folder'));
 		setting.addExtraButton((button) =>
 			button

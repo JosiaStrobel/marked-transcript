@@ -73,8 +73,8 @@ export class AudioFileSuggest extends FuzzySuggestModal<SuggestItem> {
 		const item = match.item;
 		const browsing = this.inputEl.value.trim() === '';
 		if (item.kind === 'folder' || item.kind === 'up') {
-			el.addClass('voice-notes-suggest-folder');
-			setIcon(el.createSpan({ cls: 'voice-notes-suggest-icon' }), item.kind === 'up' ? 'corner-left-up' : 'folder');
+			el.addClass('marked-transcript-suggest-folder');
+			setIcon(el.createSpan({ cls: 'marked-transcript-suggest-icon' }), item.kind === 'up' ? 'corner-left-up' : 'folder');
 			el.createSpan({ text: item.kind === 'up' ? parent_label(this.folder) : base_name(item.path) });
 			return;
 		}

@@ -1,6 +1,6 @@
-# Voice Notes
+# Marked Transcript
 
-Obsidian-Plugin. Record voice notes, review the transcript, transcribe offline (Whisper) or online (Mistral Voxtral).
+Obsidian-Plugin. Record voice notes, correct the transcript with your own word list and jump from text to audio with time markers. Transcribes online via Mistral, Groq or a custom endpoint.
 
 ## Entwicklung
 

@@ -1,5 +1,5 @@
 import { getLanguage, Plugin } from 'obsidian';
-import { create_api, type VoiceNotesApi } from './api';
+import { create_api, type MarkedTranscriptApi } from './api';
 import { register_audio_file_actions, transcribe_embed_button } from './audio_file_review';
 import { set_language, t } from './i18n';
 import { RecordingSession } from './recording_session';
@@ -14,7 +14,7 @@ import { register_embed_buttons } from './views/embed_buttons';
 export default class MainPlugin extends Plugin {
 	settings: PluginSettings = { ...DEFAULT_SETTINGS };
 	/** Versioned API for other plugins (e.g. journal-prayer); set in onload. */
-	api: VoiceNotesApi | null = null;
+	api: MarkedTranscriptApi | null = null;
 
 	async onload(): Promise<void> {
 		set_language(getLanguage());

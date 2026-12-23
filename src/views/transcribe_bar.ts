@@ -48,10 +48,10 @@ export class TranscribeBar {
 		parent: HTMLElement,
 		private readonly opts: TranscribeBarOptions,
 	) {
-		const bar = parent.createDiv({ cls: 'voice-notes-transcribe-bar' });
+		const bar = parent.createDiv({ cls: 'marked-transcript-transcribe-bar' });
 		this.bar_el = bar;
 		if (opts.choices.length === 0) {
-			bar.createDiv({ cls: 'voice-notes-hint', text: t('review.no_engine') });
+			bar.createDiv({ cls: 'marked-transcript-hint', text: t('review.no_engine') });
 		}
 		for (const choice of opts.choices) {
 			const button = new ButtonComponent(bar)
@@ -60,7 +60,7 @@ export class TranscribeBar {
 				.onClick(() => void this.run(choice));
 			this.buttons.push(button);
 		}
-		this.status_el = parent.createDiv({ cls: 'voice-notes-transcribe-status voice-notes-hidden' });
+		this.status_el = parent.createDiv({ cls: 'marked-transcript-transcribe-status marked-transcript-hidden' });
 		this.status_text = this.status_el.createSpan();
 		new ButtonComponent(this.status_el)
 			.setButtonText(t('review.cancel_transcription'))
@@ -109,7 +109,7 @@ export class TranscribeBar {
 	/** Show a user message for a failed run; aborts stay silent. */
 	private report(e: unknown, name: string): void {
 		if (e instanceof TranscriptionError && e.kind === 'aborted') return;
-		console.error(`voice-notes: transcription with ${name} failed`, e);
+		console.error(`marked-transcript: transcription with ${name} failed`, e);
 		if (!(e instanceof TranscriptionError)) {
 			new Notice(t('notice.transcription_failed', { name }));
 			return;
@@ -136,7 +136,7 @@ export class TranscribeBar {
 	/** Disable the buttons and show the status line with a running timer. */
 	private set_running(name: string): void {
 		for (const button of this.buttons) button.setDisabled(true);
-		this.status_el.removeClass('voice-notes-hidden');
+		this.status_el.removeClass('marked-transcript-hidden');
 		const started = Date.now();
 		const update = () => {
 			const seconds = Math.floor((Date.now() - started) / 1000);
@@ -151,6 +151,6 @@ export class TranscribeBar {
 		if (this.timer_id !== null) window.clearInterval(this.timer_id);
 		this.timer_id = null;
 		for (const button of this.buttons) button.setDisabled(false);
-		this.status_el.addClass('voice-notes-hidden');
+		this.status_el.addClass('marked-transcript-hidden');
 	}
 }

@@ -18,8 +18,8 @@ export interface RecordRequest {
 	note_path?: string;
 }
 
-/** Small versioned API for other plugins: `app.plugins.getPlugin('voice-notes').api`. */
-export interface VoiceNotesApi {
+/** Small versioned API for other plugins: `app.plugins.getPlugin('marked-transcript').api`. */
+export interface MarkedTranscriptApi {
 	readonly version: number;
 	/** True while a recording runs. */
 	is_recording(): boolean;
@@ -33,7 +33,7 @@ export interface VoiceNotesApi {
 }
 
 /** API object backed by the plugin's recording session. */
-export function create_api(session: RecordingSession): VoiceNotesApi {
+export function create_api(session: RecordingSession): MarkedTranscriptApi {
 	return {
 		version: API_VERSION,
 		is_recording: () => session.is_recording,
