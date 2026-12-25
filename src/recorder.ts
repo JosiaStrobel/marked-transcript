@@ -3,6 +3,8 @@
  * Adapted from voice-scribe by mrrepac (MIT License, see LICENSE).
  */
 
+import { keep_screen_on } from './keep_awake';
+
 /** Finished recording. */
 export interface RecordingResult {
 	blob: Blob;
@@ -33,6 +35,7 @@ export class Recorder {
 	private chunks: Blob[] = [];
 	private mime = '';
 	private started_at_ms = 0;
+	private allow_screen_off: (() => void) | null = null;
 
 	/** True while a take is running. */
 	get is_recording(): boolean {
@@ -62,6 +65,7 @@ export class Recorder {
 		recorder.start(CHUNK_MS);
 		this.recorder = recorder;
 		this.started_at_ms = Date.now();
+		this.allow_screen_off = keep_screen_on();
 	}
 
 	/** Stop and return the take, or null if nothing was recorded. */
@@ -106,8 +110,10 @@ export class Recorder {
 		this.chunks = [];
 	}
 
-	/** Release the microphone. */
+	/** Release the microphone and let the screen turn off again. */
 	private release(): void {
+		this.allow_screen_off?.();
+		this.allow_screen_off = null;
 		this.stream?.getTracks().forEach((track) => track.stop());
 		this.stream = null;
 		this.recorder = null;

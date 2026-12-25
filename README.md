@@ -2,7 +2,7 @@
 
 Record voice notes, correct the transcript with your own word list and jump from text to audio with time markers. Transcribes online via Mistral, Groq or a custom endpoint.
 
-Works on desktop and mobile (Android tested; touch and pen friendly).
+Works on desktop and mobile, touch and pen friendly. Tested on Linux and Android; iOS, iPadOS, macOS and Windows should work but are untested. Bug reports and feature requests are always welcome: please open an [issue](https://github.com/JosiaStrobel/marked-transcript/issues).
 
 ![Review window: player, provider buttons, transcript with jump markers, audio options and insert buttons](docs/images/review.png)
 
@@ -79,6 +79,8 @@ Arrows `->`, `→` and `=` all work. Only whole words are replaced; the case of 
 ## Mobile
 
 On phones the review window sits at the top, above the on-screen keyboard. The keyboard button lets you place the cursor (for example for jump markers) without the keyboard popping up.
+
+The screen stays on while recording. Do not lock the phone with the power button or switch to another app: the system then cuts off the microphone.
 
 ## For plugin developers
 

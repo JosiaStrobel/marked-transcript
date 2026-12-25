@@ -69,6 +69,10 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Eintrag im „+“-Menü der Navigationsleiste am Handy (`src/views/new_menu_item.ts` mit Tests) –
   Handy getestet 2026-12-25
 
+- [x] Bildschirm bleibt während der Aufnahme an (`src/keep_awake.ts` mit Tests), damit die automatische
+  Sperre die Aufnahme nicht abbricht; Sperren per Einschalttaste lässt sich nicht verhindern –
+  Handy getestet 2026-12-25
+
 - [x] Review-Fenster: Papierkorb in der Titelzeile links neben × (Desktop und Tablet,
   `src/views/header_button.ts`), am Handy unten wie bisher – Desktop und Tablet getestet 2026-12-23
 
@@ -135,6 +139,10 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
   (Vault Enumeration, Clipboard; beide im README erklärt) und die Warnung `text-decoration`
 
 ## Bekannte Probleme
+
+- Bildschirm anlassen bei der Aufnahme: nutzt das interne Capacitor-Plugin `KeepAwake`
+  (`window.Capacitor.Plugins`, Stand 1.16.2), Rückfall `navigator.wakeLock`; nach Obsidian-Updates
+  prüfen.
 
 - `src/views/review_modal.ts` hat ~650 Zeilen: Marker-Knöpfe (Teilen, Marker hier) und Audio-Schalter in eigene Dateien auslagern.
 
