@@ -63,7 +63,7 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Aufnahmeknopf am Handy beim Wischen in die Seitenleisten ausblenden (ohne „Native interface“
   landete er in der Bildschirmmitte) – Handy getestet 2026-12-25
 
-- [ ] Aufnahmeknopf auch im leeren Tab (alle Notizen geschlossen) – ohne Springen beim
+- [x] Aufnahmeknopf auch im leeren Tab (alle Notizen geschlossen) – ohne Springen beim
   Schließen (`margin-top` des leeren Tabs) – Handy getestet 2026-12-25
 
 - [x] Review-Fenster: Papierkorb in der Titelzeile links neben × (Desktop und Tablet,
@@ -166,7 +166,8 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
 
 ## Nächster Schritt
 
-Release 0.2.1 mit den Korrekturen am Aufnahmeknopf (Seitenleisten, leerer Tab).
+0.2.1 (Korrekturen am Aufnahmeknopf: Seitenleisten, leerer Tab) getaggt 2026-12-25; Draft auf GitHub
+prüfen und veröffentlichen, dann Ergebnis der Katalog-Prüfung abwarten.
 
 0.2.0 (Teilschritt 12, Papierkorb in der Titelzeile) veröffentlicht 2026-12-23, mit
 Release-Notizen; Ergebnis der Katalog-Prüfung abwarten. Teilschritt 3 (Offline) zurückgestellt; vor Beginn die

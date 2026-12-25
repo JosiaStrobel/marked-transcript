@@ -1,7 +1,7 @@
 {
 	"id": "marked-transcript",
 	"name": "Marked Transcript",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"minAppVersion": "1.13.2",
 	"description": "Record voice notes, correct the transcript with your own word list and jump from text to audio with time markers. Transcribes online via Mistral, Groq or a custom endpoint.",
 	"author": "Josias Strobel",
