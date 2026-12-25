@@ -3,7 +3,7 @@
  * THIRD_PARTY_NOTICES.md).
  */
 
-import { getIcon, MarkdownView, Platform, setIcon, setTooltip } from 'obsidian';
+import { type App, getIcon, ItemView, MarkdownView, Platform, setIcon, setTooltip } from 'obsidian';
 import { drag_xy, drop_place, type FabArea, type FabPlace, fab_position, fab_xy, parse_fab_place } from '../fab_position';
 import { t } from '../i18n';
 import type MainPlugin from '../main';
@@ -23,12 +23,23 @@ const DRAG_PX = 10;
 const MARGIN_PX = 16;
 /** The click that ends a drag arrives this late at most, in ms. */
 const DRAG_CLICK_MS = 400;
+/**
+ * Set by Obsidian (internal, 1.16.2) on the main area of a phone while a sidebar pushes it aside: from
+ * the first swipe movement until the sidebar is closed again. Without it the button stays visible.
+ */
+const SLIDING_CLS = 'is-sliding-sidebar';
 /** Size before the first layout, in px (as in styles.css). */
 const DEFAULT_SIZE_PX = 52;
 
 /** First available icon of the candidates. */
 function pick_icon(candidates: readonly string[]): string {
 	return candidates.find((id) => getIcon(id) !== null) ?? candidates[0] ?? 'circle';
+}
+
+/** Active note, or the empty tab left when all notes are closed (the text then goes to a new note). */
+function active_area(app: App): HTMLElement | null {
+	const view = app.workspace.getActiveViewOfType(ItemView);
+	return view && (view instanceof MarkdownView || view.getViewType() === 'empty') ? view.contentEl : null;
 }
 
 /** Height Obsidian reserves at the bottom (on Android phones it includes the keyboard), in px. */
@@ -41,17 +52,21 @@ function safe_area_bottom(): number {
  * Round microphone button at the edge of the active note (starts on the right, vertically centred):
  * tap starts or stops a recording, holding shows its label (hover on desktop), dragging moves it
  * anywhere and on release it snaps to the nearest edge (place kept per device). Shown while a note
- * is active, and always while recording (so it can be stopped from anywhere). Settings per device
- * type. Created once, then only shown, hidden and placed.
+ * or an empty tab is active, and always while recording (so it can be stopped from anywhere). While a phone sidebar
+ * pushes the note aside it is hidden, or keeps its place while recording. Settings per device type.
+ * Created once, then only shown, hidden and placed.
  */
 export class RecordButton {
 	private readonly button: HTMLButtonElement;
 	private readonly labels: LongPressLabels;
 	private readonly observer = new ResizeObserver(() => this.place());
+	private readonly slide_observer = new MutationObserver(() => this.update());
 	private recording = false;
 	private icon = '';
 	/** Content area of the active note the button sits in (kept while no note is active). */
 	private anchor: HTMLElement | null = null;
+	/** Main area around the anchor, which phone sidebars push aside. */
+	private root: HTMLElement | null = null;
 	/** Place chosen by dragging, and the top left corner shown now. */
 	private place_choice: FabPlace;
 	private xy = { x: 0, y: 0 };
@@ -73,6 +88,7 @@ export class RecordButton {
 		});
 		plugin.register(() => {
 			this.observer.disconnect();
+			this.slide_observer.disconnect();
 			button.remove();
 		});
 		plugin.register(
@@ -104,9 +120,9 @@ export class RecordButton {
 			: Platform.isTablet
 				? settings.floatingButtonTablet
 				: settings.floatingButtonDesktop;
-		const view = app.workspace.getActiveViewOfType(MarkdownView);
-		if (view) this.set_anchor(view.contentEl);
-		const show = enabled && (this.recording || view !== null);
+		const area = active_area(app);
+		if (area) this.set_anchor(area);
+		const show = enabled && (this.recording || (area !== null && !this.is_sliding()));
 		this.button.toggleClass(HIDDEN_CLS, !show);
 		if (!show) return;
 		this.place();
@@ -126,14 +142,26 @@ export class RecordButton {
 		if (this.anchor) this.observer.unobserve(this.anchor);
 		this.anchor = el;
 		this.observer.observe(el);
+		const root = el.closest<HTMLElement>('.mod-root');
+		if (root === this.root) return;
+		this.root = root;
+		this.slide_observer.disconnect();
+		if (root) this.slide_observer.observe(root, { attributeFilter: ['class'] });
 	}
 
-	/** Free area of the note on screen: note content minus keyboard and navbar; null if hidden. */
+	/** True while a phone sidebar pushes the note aside (its screen position is off then). */
+	private is_sliding(): boolean {
+		return this.root?.hasClass(SLIDING_CLS) ?? false;
+	}
+
+	/** Free area of the note on screen: note content minus keyboard and navbar; null if hidden or pushed aside. */
 	private free_area(): FabArea | null {
-		if (!this.anchor?.isConnected) return null;
+		if (!this.anchor?.isConnected || this.is_sliding()) return null;
 		const rect = this.anchor.getBoundingClientRect();
 		if (rect.width === 0 || rect.height === 0) return null;
-		return { left: rect.left, right: rect.right, top: rect.top, bottom: this.bottom_limit(rect.bottom) };
+		// On phones an empty tab starts below the header (margin), a note at the top: same area for both.
+		const margin_top = parseFloat(getComputedStyle(this.anchor).marginTop) || 0;
+		return { left: rect.left, right: rect.right, top: rect.top - margin_top, bottom: this.bottom_limit(rect.bottom) };
 	}
 
 	/** Button size in px. */

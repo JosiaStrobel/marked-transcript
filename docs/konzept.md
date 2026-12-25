@@ -321,7 +321,10 @@ interface TranscriptionEngine {
   findet (zuerst rechts oben, geändert 2026-12-23). Nicht unten in der Zeile der
   Navigationsleiste, weil journal-prayer in Tagebuchnotizen die unteren Ecken belegt. Zuerst nur mobil geplant; auf Wunsch des Nutzers auch am Desktop,
   mit eigener Einstellung je Variante.
-  - Sichtbar, wenn eine Notiz aktiv ist; während der Aufnahme immer (Stoppen von überall).
+  - Sichtbar, wenn eine Notiz oder ein leerer Tab aktiv ist (alle Notizen geschlossen, 2026-12-25;
+    der Text kommt dann in eine neue Notiz); während der Aufnahme immer (Stoppen von überall).
+  - Am Handy ausgeblendet, solange eine Seitenleiste die Notiz zur Seite schiebt (ohne „Native
+    interface“); während der Aufnahme bleibt er sichtbar an seinem Platz (2026-12-25).
   - Tippen = Aufnahme starten/stoppen wie der Befehl (Ziel ist der Cursor; `pointerdown` mit
     `preventDefault`, damit Editor-Fokus und Tastatur bleiben). Gedrückt halten = Label.
   - Aufnahme läuft: rot, pulsierend, Stopp-Symbol; die Notice mit Timer bleibt.

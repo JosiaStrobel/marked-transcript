@@ -60,6 +60,12 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
   - [x] 12c: Start rechts mittig, frei ziehen, rastet am näheren Rand ein – getestet 2026-12-23;
     danach alle vier Kanten (`schemaVersion` 3, migriert Version 2) – getestet 2026-12-23
 
+- [x] Aufnahmeknopf am Handy beim Wischen in die Seitenleisten ausblenden (ohne „Native interface“
+  landete er in der Bildschirmmitte) – Handy getestet 2026-12-25
+
+- [ ] Aufnahmeknopf auch im leeren Tab (alle Notizen geschlossen) – ohne Springen beim
+  Schließen (`margin-top` des leeren Tabs) – Handy getestet 2026-12-25
+
 - [x] Review-Fenster: Papierkorb in der Titelzeile links neben × (Desktop und Tablet,
   `src/views/header_button.ts`), am Handy unten wie bisher – Desktop und Tablet getestet 2026-12-23
 
@@ -137,6 +143,9 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
   `--safe-area-inset-bottom` (Tastaturhöhe am Android-Handy), Stand 1.15.1; nach Obsidian-Updates
   prüfen.
 
+- Schwebender Aufnahmeknopf: erkennt die offene Seitenleiste am Handy an der internen Klasse
+  `is-sliding-sidebar` an `.mod-root`, Stand 1.16.2; nach Obsidian-Updates prüfen.
+
 - Mistral-Modell fest auf `voxtral-mini-transcribe-3` (wegen `context_bias`): wird es veraltet,
   Namen in `src/transcription/providers.ts` nachziehen (Mistral-Docs, „Models Overview“).
 
@@ -153,9 +162,11 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
 
 ## Offen
 
-- Keine offenen Tests (Stand 2026-12-23).
+- Keine offenen Tests (Stand 2026-12-25).
 
 ## Nächster Schritt
+
+Release 0.2.1 mit den Korrekturen am Aufnahmeknopf (Seitenleisten, leerer Tab).
 
 0.2.0 (Teilschritt 12, Papierkorb in der Titelzeile) veröffentlicht 2026-12-23, mit
 Release-Notizen; Ergebnis der Katalog-Prüfung abwarten. Teilschritt 3 (Offline) zurückgestellt; vor Beginn die
