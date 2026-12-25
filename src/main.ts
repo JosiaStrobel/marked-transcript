@@ -1,4 +1,4 @@
-import { getLanguage, Plugin } from 'obsidian';
+import { getLanguage, Platform, Plugin } from 'obsidian';
 import { create_api, type MarkedTranscriptApi } from './api';
 import { register_audio_file_actions, transcribe_embed_button } from './audio_file_review';
 import { set_language, t } from './i18n';
@@ -9,6 +9,7 @@ import { AudioMarkers } from './views/audio_markers';
 import { register_marker_buttons } from './views/marker_buttons';
 import { MarkerPlayback } from './views/marker_playback';
 import { register_embed_buttons } from './views/embed_buttons';
+import { add_new_menu_item } from './views/new_menu_item';
 import { RecordButton } from './views/record_button';
 
 /** Plugin entry: lifecycle and registration only, logic lives in modules. */
@@ -32,9 +33,11 @@ export default class MainPlugin extends Plugin {
 		this.register(() => (this.api = null));
 		this.record_button = new RecordButton(this, session);
 		this.register(() => (this.record_button = null));
+		if (Platform.isMobile) this.register(add_new_menu_item(this.app, session));
 
 		this.addCommand({
 			id: 'toggle-recording',
+			icon: 'mic',
 			name: t('command.toggle_recording'),
 			callback: () => void session.toggle(),
 		});

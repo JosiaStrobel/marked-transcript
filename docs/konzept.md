@@ -337,6 +337,9 @@ interface TranscriptionEngine {
     übernommen): Kante und Position entlang der Kante als Anteil des freien Bereichs, damit es bei
     geteilten Ansichten und offener Tastatur passt (rückt dann anteilig nach oben, unten sitzt er
     über der Tastatur). Weicht Navigationsleiste und Tastatur aus.
+- **Eintrag im „+“-Menü der Navigationsleiste (Handy, entschieden 2026-12-25):** „Record“
+  bzw. „Stop recording“ neben Note, Base und Canvas; verhält sich wie der schwebende Knopf (Text an
+  den Cursor, ohne offene Notiz in eine neue). Der schwebende Knopf bleibt unabhängig davon.
 
 ## Einstellungen
 

@@ -3,6 +3,7 @@ const en = {
 	'command.toggle_recording': 'Start/stop recording',
 	'fab.start': 'Start recording',
 	'fab.stop': 'Stop recording',
+	'new_menu.record': 'Record',
 	'command.cancel_recording': 'Cancel recording',
 	'command.transcribe_file': 'Transcribe audio file',
 	'command.insert_marker': 'Insert audio marker',

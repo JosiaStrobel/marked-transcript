@@ -66,6 +66,9 @@ _Aktueller Stand, kurz gehalten. Details erledigter Schritte und ältere Notizen
 - [x] Aufnahmeknopf auch im leeren Tab (alle Notizen geschlossen) – ohne Springen beim
   Schließen (`margin-top` des leeren Tabs) – Handy getestet 2026-12-25
 
+- [x] Eintrag im „+“-Menü der Navigationsleiste am Handy (`src/views/new_menu_item.ts` mit Tests) –
+  Handy getestet 2026-12-25
+
 - [x] Review-Fenster: Papierkorb in der Titelzeile links neben × (Desktop und Tablet,
   `src/views/header_button.ts`), am Handy unten wie bisher – Desktop und Tablet getestet 2026-12-23
 
@@ -146,6 +149,10 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
 - Schwebender Aufnahmeknopf: erkennt die offene Seitenleiste am Handy an der internen Klasse
   `is-sliding-sidebar` an `.mod-root`, Stand 1.16.2; nach Obsidian-Updates prüfen.
 
+- Eintrag im „+“-Menü: erweitert die internen Methoden `nativeChrome.getAndroidToolbar` (Android,
+  „Native interface“) und `mobileNavbar.createNewMenu` (sonst), Stand 1.16.2; fehlen sie, fehlt nur
+  der Eintrag. Nach Obsidian-Updates prüfen.
+
 - Mistral-Modell fest auf `voxtral-mini-transcribe-3` (wegen `context_bias`): wird es veraltet,
   Namen in `src/transcription/providers.ts` nachziehen (Mistral-Docs, „Models Overview“).
 
@@ -166,7 +173,7 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
 
 ## Nächster Schritt
 
-0.2.1 (Korrekturen am Aufnahmeknopf: Seitenleisten, leerer Tab) getaggt 2026-12-25; Draft auf GitHub
+0.2.1 (Korrekturen am Aufnahmeknopf: Seitenleisten, leerer Tab; Eintrag im „+“-Menü) getaggt 2026-12-25; Draft auf GitHub
 prüfen und veröffentlichen, dann Ergebnis der Katalog-Prüfung abwarten.
 
 0.2.0 (Teilschritt 12, Papierkorb in der Titelzeile) veröffentlicht 2026-12-23, mit

@@ -5,6 +5,7 @@ const de: Messages = {
 	'command.toggle_recording': 'Aufnahme starten/stoppen',
 	'fab.start': 'Aufnahme starten',
 	'fab.stop': 'Aufnahme stoppen',
+	'new_menu.record': 'Aufnehmen',
 	'command.cancel_recording': 'Aufnahme abbrechen',
 	'command.transcribe_file': 'Audiodatei transkribieren',
 	'command.insert_marker': 'Audio-Sprungmarker einfügen',
