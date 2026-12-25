@@ -173,11 +173,11 @@ am Desktop getestet 2026-12-23 (mit journal-prayer).
 
 ## Nächster Schritt
 
-0.2.1 (Korrekturen am Aufnahmeknopf: Seitenleisten, leerer Tab; Eintrag im „+“-Menü) getaggt 2026-12-25; Draft auf GitHub
-prüfen und veröffentlichen, dann Ergebnis der Katalog-Prüfung abwarten.
+0.2.1 (Korrekturen am Aufnahmeknopf: Seitenleisten, leerer Tab; Eintrag im „+“-Menü) veröffentlicht
+2026-12-25, Katalog-Prüfung durchgelaufen.
 
 0.2.0 (Teilschritt 12, Papierkorb in der Titelzeile) veröffentlicht 2026-12-23, mit
-Release-Notizen; Ergebnis der Katalog-Prüfung abwarten. Teilschritt 3 (Offline) zurückgestellt; vor Beginn die
+Release-Notizen. Teilschritt 3 (Offline) zurückgestellt; vor Beginn die
 Entscheidungen im Konzept („Offen“) bestätigen.
 
 ## Notizen zur Sitzung 2026-12-03
